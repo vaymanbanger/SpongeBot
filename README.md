@@ -1,0 +1,3 @@
+# GithubBotApp
+
+Приложение для github
