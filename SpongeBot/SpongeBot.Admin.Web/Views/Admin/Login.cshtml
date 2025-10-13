@@ -2,25 +2,26 @@
     ViewData["Title"] = "SpongeBot";
 }
 
-<div class="container-fluid d-flex justify-content-center align-items-center min-vh-100 bg-light">
+<div class="container-fluid d-flex justify-content-center align-items-center min-vh-100">
     <div class="card shadow-sm" style="width: 100%; max-width: 400px;">
         <div class="card-body p-4">
             <div class="text-center mb-4">
                     <h1 class="h3 font-weight-normal">Авторизация SpongeBot</h1>
                 </div>
-            <form>
+            <form asp-action="Login" method="post">
                 <div class="form-group">
                     <label for="inputUsername" class="font-weight-bold">Логин</label>
-                    <input type="text" class="form-control form-control-lg" id="inputUsername"
+                    <input type="text" class="form-control form-control-lg" id="inputUsername" name="username"
                            placeholder="Введите логин"
                            required>
                 </div>
                 <div class="form-group">
                     <label for="inputPassword" class="font-weight-bold">Пароль</label>
-                    <input type="password" class="form-control form-control-lg" id="inputPassword"
+                    <input type="password" class="form-control form-control-lg" id="inputPassword" name="password"
                            placeholder="Пароль"
                            required>
                 </div>
+                <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
                 <button type="submit" class="btn btn-primary btn-lg btn-block mt-4">Войти в систему</button>
             </form>
         </div>
