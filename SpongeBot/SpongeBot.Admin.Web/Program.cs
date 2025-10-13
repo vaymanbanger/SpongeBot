@@ -1,7 +1,13 @@
-namespace SpongeBot.Admin.Web;
+namespace NgSoftware.SpongeBot.Admin.Web;
 
+/// <summary>
+/// Основной класс
+/// </summary>
 public class Program
 {
+    /// <summary>
+    /// Точка входа
+    /// </summary>
     public static void Main(string[] args)
     {
         var builder = WebApplication.CreateBuilder(args);
