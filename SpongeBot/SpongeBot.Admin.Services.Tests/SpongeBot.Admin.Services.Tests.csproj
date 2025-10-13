@@ -1,0 +1,16 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net8.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <RootNamespace>NgSoftware.SpongeBot.Admin.Services.Tests</RootNamespace>
+        <AssemblyName>SpongeBot.Admin.Services.Tests</AssemblyName>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\SpongeBot.Admin.Services.Contracts\SpongeBot.Admin.Services.Contracts.csproj" />
+      <ProjectReference Include="..\SpongeBot.Admin.Services\SpongeBot.Admin.Services.csproj" />
+    </ItemGroup>
+
+</Project>

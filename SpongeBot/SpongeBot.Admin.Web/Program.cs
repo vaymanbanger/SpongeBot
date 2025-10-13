@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
 
-namespace SpongeBot.Admin.Web;
+namespace NgSoftware.SpongeBot.Admin.Web;
 
 /// <summary>
 /// Основной класс

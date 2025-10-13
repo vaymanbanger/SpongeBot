@@ -1,0 +1,11 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net8.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <RootNamespace>NgSoftware.SpongeBot.Admin.Services.Contracts</RootNamespace>
+        <AssemblyName>SpongeBot.Admin.Services.Contracts</AssemblyName>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+
+</Project>

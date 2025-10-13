@@ -4,9 +4,9 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using SpongeBot.Admin.Web.Models;
+using NgSoftware.SpongeBot.Admin.Web.Models;
 
-namespace SpongeBot.Admin.Web.Controllers;
+namespace NgSoftware.SpongeBot.Admin.Web.Controllers;
 
 /// <summary>
 /// Контроллер для работы с администратором
