@@ -1,13 +1,35 @@
+using Microsoft.AspNetCore.Authentication.Cookies;
+
 namespace SpongeBot.Admin.Web;
 
+/// <summary>
+/// Основной класс
+/// </summary>
 public class Program
 {
+    /// <summary>
+    /// Точка входа
+    /// </summary>
     public static void Main(string[] args)
     {
         var builder = WebApplication.CreateBuilder(args);
 
         // Add services to the container.
         builder.Services.AddControllersWithViews();
+
+        // Добавление аутентификации и конфигурация куки
+        builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+            .AddCookie(options =>
+            {
+                options.Cookie.Name = "UserLoginCookie";
+                options.LoginPath = "/Admin/Login";
+                options.AccessDeniedPath = "/Admin/AccessDenied";
+                options.ExpireTimeSpan = TimeSpan.FromMinutes(30);
+                options.SlidingExpiration = true;
+            });
+
+        // Регистрация службы доступа к контексту HTTP в DI
+        builder.Services.AddHttpContextAccessor();
 
         var app = builder.Build();
 
@@ -24,11 +46,13 @@ public class Program
 
         app.UseRouting();
 
+        // Добавление middleware аутентификации и авторизации
+        app.UseAuthentication();
         app.UseAuthorization();
 
         app.MapControllerRoute(
             name: "default",
-            pattern: "{controller=Home}/{action=Index}/{id?}");
+            pattern: "{controller=Admin}/{action=Login}/{id?}");
 
         app.Run();
     }

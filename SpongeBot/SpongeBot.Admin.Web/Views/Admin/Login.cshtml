@@ -1,0 +1,28 @@
+﻿@{
+    ViewData["Title"] = "SpongeBot";
+}
+
+<div class="container-fluid d-flex justify-content-center align-items-center min-vh-100 bg-light">
+    <div class="card shadow-sm" style="width: 100%; max-width: 400px;">
+        <div class="card-body p-4">
+            <div class="text-center mb-4">
+                    <h1 class="h3 font-weight-normal">Авторизация SpongeBot</h1>
+                </div>
+            <form>
+                <div class="form-group">
+                    <label for="inputUsername" class="font-weight-bold">Логин</label>
+                    <input type="text" class="form-control form-control-lg" id="inputUsername"
+                           placeholder="Введите логин"
+                           required>
+                </div>
+                <div class="form-group">
+                    <label for="inputPassword" class="font-weight-bold">Пароль</label>
+                    <input type="password" class="form-control form-control-lg" id="inputPassword"
+                           placeholder="Пароль"
+                           required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg btn-block mt-4">Войти в систему</button>
+            </form>
+        </div>
+    </div>
+</div>
