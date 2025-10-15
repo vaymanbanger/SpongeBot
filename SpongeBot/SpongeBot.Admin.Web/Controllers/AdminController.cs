@@ -59,7 +59,7 @@ public class AdminController : Controller
             return Redirect(returnUrl);
         }
 
-        return RedirectToAction("Home");
+        return RedirectToAction("Home","Admin");
     }
 
 

@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
+using NgSoftware.SpongeBot.Admin.Web.Infrastructure;
 
 namespace NgSoftware.SpongeBot.Admin.Web;
 
@@ -13,6 +14,8 @@ public class Program
     public static void Main(string[] args)
     {
         var builder = WebApplication.CreateBuilder(args);
+
+        builder.Services.ConfigureAdminServices(builder.Configuration);
 
         // Add services to the container.
         builder.Services.AddControllersWithViews();
