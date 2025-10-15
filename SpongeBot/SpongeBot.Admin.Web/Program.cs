@@ -55,7 +55,7 @@ public class Program
 
         app.MapControllerRoute(
             name: "default",
-            pattern: "{controller=Admin}/{action=Login}/{id?}");
+            pattern: "{controller=Admin}/{action=Home}/{id?}");
 
         app.Run();
     }
