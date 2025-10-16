@@ -26,7 +26,7 @@ public class Program
             {
                 options.Cookie.Name = "UserLoginCookie";
                 options.LoginPath = "/Admin/Login";
-                options.AccessDeniedPath = "/Admin/AccessDenied";
+                options.AccessDeniedPath = "/Admin/Login";
                 options.ExpireTimeSpan = TimeSpan.FromMinutes(30);
                 options.SlidingExpiration = true;
             });
