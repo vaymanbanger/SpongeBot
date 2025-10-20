@@ -2,7 +2,7 @@ using NgSoftware.SpongeBot.Admin.Services;
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Models;
 using NgSoftware.SpongeBot.Common.Mvc.Extensions;
 
-namespace NgSoftware.SpongeBot.Admin.Web.Infrastructure;
+namespace NgSoftware.SpongeBot.Admin.Web.Infrastructures;
 
 /// <summary>
 /// Методы расширения для регистрации зависимостей

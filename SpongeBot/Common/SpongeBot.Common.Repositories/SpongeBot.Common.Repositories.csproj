@@ -1,0 +1,21 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net8.0</TargetFramework>
+        <RootNamespace>NgSoftware.SpongeBot.Common.Repositories</RootNamespace>
+        <AssemblyName>SpongeBot.Common.Repositories</AssemblyName>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\..\DataAccess\SpongeBot.Context.Contracts\SpongeBot.Context.Contracts.csproj" />
+      <ProjectReference Include="..\..\DataAccess\SpongeBot.Context.Entities.Contracts\SpongeBot.Context.Entities.Contracts.csproj" />
+      <ProjectReference Include="..\SpongeBot.Common.Repositories.Contracts\SpongeBot.Common.Repositories.Contracts.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <PackageReference Include="Microsoft.EntityFrameworkCore" />
+    </ItemGroup>
+
+</Project>

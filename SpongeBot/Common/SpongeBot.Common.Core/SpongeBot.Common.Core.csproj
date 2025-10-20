@@ -1,0 +1,19 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net8.0</TargetFramework>
+        <RootNamespace>NgSoftware.SpongeBot.Common.Core</RootNamespace>
+        <AssemblyName>SpongeBot.Common.Core</AssemblyName>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <Folder Include="Implementations\" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\SpongeBot.Common.Core.Contracts\SpongeBot.Common.Core.Contracts.csproj" />
+    </ItemGroup>
+
+</Project>
