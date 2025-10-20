@@ -1,0 +1,41 @@
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using NgSoftware.SpongeBot.Context.Entities.Contracts;
+using NgSoftware.SpongeBot.Context.EntityFrameworkCore;
+
+namespace NgSoftware.SpongeBot.Admin.Entities.Configurations;
+
+/// <summary>
+/// Конфигурация <see cref="Assignment"/>
+/// </summary>
+public class AssignmentConfiguration : IEntityTypeConfiguration<Assignment>
+{
+    /// <inheritdoc/>
+    public void Configure(EntityTypeBuilder<Assignment> builder)
+    {
+        builder.ToTable("Assignments");
+        builder.HasIdAsKey();
+
+        builder.Property(e => e.Name)
+            .IsRequired()
+            .HasMaxLength(EntityConstants.MediumLength);
+
+        builder.Property(e => e.Description)
+            .IsRequired()
+            .HasMaxLength(EntityConstants.LongLength);
+
+        builder.Property(e => e.Picture)
+            .HasColumnType("bytea");
+
+        builder.Property(e => e.WorkDays)
+            .IsRequired();
+
+        builder.Property(e => e.TelegramPresenter)
+            .IsRequired()
+            .HasMaxLength(EntityConstants.LongLength);
+
+        builder.Property(e => e.Checklist)
+            .IsRequired()
+            .HasMaxLength(EntityConstants.LongLength);
+    }
+}

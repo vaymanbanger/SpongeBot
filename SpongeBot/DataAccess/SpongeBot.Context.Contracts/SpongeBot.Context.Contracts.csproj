@@ -1,0 +1,16 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net8.0</TargetFramework>
+        <RootNamespace>NgSoftware.SpongeBot.Context.Contracts</RootNamespace>
+        <AssemblyName>SpongeBot.Context.Contracts</AssemblyName>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\..\Common\SpongeBot.Common.Core.Contracts\SpongeBot.Common.Core.Contracts.csproj" />
+      <ProjectReference Include="..\SpongeBot.Context.Entities.Contracts\SpongeBot.Context.Entities.Contracts.csproj" />
+    </ItemGroup>
+
+</Project>

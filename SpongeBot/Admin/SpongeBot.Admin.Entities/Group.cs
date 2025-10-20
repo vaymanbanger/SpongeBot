@@ -1,0 +1,32 @@
+using NgSoftware.SpongeBot.Context.Entities.Contracts.Interfaces;
+
+namespace NgSoftware.SpongeBot.Admin.Entities;
+
+/// <summary>
+/// Группа
+/// </summary>
+public class Group : IEntityWithId
+{
+    /// <inheritdoc/>
+    public int Id { get; set; }
+
+    /// <summary>
+    /// Название
+    /// </summary>
+    public string Name { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Описание
+    /// </summary>
+    public string Description { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Уникальный идентификатор Telegram чата группы
+    /// </summary>
+    public long TelegramChatId  { get; set; }
+
+    /// <summary>
+    /// Навигационное свойство: список учеников
+    /// </summary>
+    public ICollection<Learner> Learners { get; set; } = new List<Learner>();
+}

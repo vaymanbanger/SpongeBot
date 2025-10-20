@@ -1,4 +1,4 @@
-using System.Reflection;
+﻿using System.Reflection;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -9,6 +9,27 @@ namespace NgSoftware.SpongeBot.Common.Mvc.Extensions;
 /// </summary>
 public static class ServiceCollectionExtensions
 {
+    /// <summary>
+    /// Регистрирует все интерфейсы указанного типа
+    /// </summary>
+    /// <param name="services"><inheritdoc cref="IServiceCollection"/></param>
+    /// <param name="lifetime"><inheritdoc cref="ServiceLifetime"/></param>
+    /// <typeparam name="TService">Тип, для которого осуществляется регистрация</typeparam>
+    public static void RegisterAsImplementedInterfaces<TService>(this IServiceCollection services, ServiceLifetime lifetime)
+    {
+        services.TryAdd(new ServiceDescriptor(typeof(TService), typeof(TService), lifetime));
+        var interfaces = typeof(TService).GetTypeInfo()
+            .ImplementedInterfaces
+            .Where(i => i != typeof(IDisposable) && (i.IsPublic));
+
+        foreach (Type interfaceType in interfaces)
+        {
+            services.TryAdd(new ServiceDescriptor(interfaceType,
+                provider => provider.GetRequiredService(typeof(TService)),
+                lifetime));
+        }
+    }
+
     /// <summary>
     /// Регистрирует все интерфейсы инстансов в указанной сборке для указанного маркерного интерфейса
     /// </summary>
@@ -37,6 +58,17 @@ public static class ServiceCollectionExtensions
                     provider => provider.GetRequiredService(type),
                     lifetime));
             }
+        }
+    }
+
+    /// <summary>
+    /// Регистрация модуля в <see cref="IServiceCollection"/>
+    /// </summary>
+    public static void RegisterModule<TModule>(this IServiceCollection services)
+    {
+        if (Activator.CreateInstance(typeof(TModule)) is Module module)
+        {
+            module.Configure(services);
         }
     }
 }

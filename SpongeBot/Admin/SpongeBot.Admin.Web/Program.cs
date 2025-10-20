@@ -1,5 +1,9 @@
+using NgSoftware.SpongeBot.Admin.Web.DI;
+using NgSoftware.SpongeBot.Common.Mvc.Extensions;
+using NgSoftware.SpongeBot.Context;
+using NgSoftware.SpongeBot.Context.Extensions;
 using Microsoft.AspNetCore.Authentication.Cookies;
-using NgSoftware.SpongeBot.Admin.Web.Infrastructure;
+using NgSoftware.SpongeBot.Admin.Web.Infrastructures;
 
 namespace NgSoftware.SpongeBot.Admin.Web;
 
@@ -11,14 +15,20 @@ public class Program
     /// <summary>
     /// Точка входа
     /// </summary>
-    public static void Main(string[] args)
+    public static async Task Main(string[] args)
     {
         var builder = WebApplication.CreateBuilder(args);
-
-        builder.Services.ConfigureAdminServices(builder.Configuration);
+        if (args.Length > 1 && args.Contains(SpongeBotDesignTimeContextFactory.MigrateDatabaseKey))
+        {
+            await SpongeBotContextFactory.Migrate(args);
+            return;
+        }
 
         // Add services to the container.
         builder.Services.AddControllersWithViews();
+        builder.Services.AddSpongeBotContext(builder.Environment.IsDevelopment());
+        builder.Services.RegisterModule<ApiModule>();
+        builder.Services.ConfigureAdminServices(builder.Configuration);
 
         // Добавление аутентификации и конфигурация куки
         builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)

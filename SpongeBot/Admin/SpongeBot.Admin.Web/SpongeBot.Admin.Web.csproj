@@ -9,9 +9,18 @@
     </PropertyGroup>
 
     <ItemGroup>
+      <ProjectReference Include="..\..\Common\SpongeBot.Common.Core\SpongeBot.Common.Core.csproj" />
+      <ProjectReference Include="..\..\Common\SpongeBot.Common.Mvc\SpongeBot.Common.Mvc.csproj" />
+      <ProjectReference Include="..\..\DataAccess\SpongeBot.Context\SpongeBot.Context.csproj" />
       <ProjectReference Include="..\SpongeBot.Admin.Services.Contracts\SpongeBot.Admin.Services.Contracts.csproj" />
       <ProjectReference Include="..\SpongeBot.Admin.Services\SpongeBot.Admin.Services.csproj" />
-      <ProjectReference Include="..\SpongeBot.Common.Mvc\SpongeBot.Common.Mvc.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <PackageReference Include="Microsoft.EntityFrameworkCore.Design" >
+        <PrivateAssets>all</PrivateAssets>
+        <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      </PackageReference>
     </ItemGroup>
 
 </Project>
