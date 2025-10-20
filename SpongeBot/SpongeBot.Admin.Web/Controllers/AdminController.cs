@@ -38,11 +38,6 @@ public class AdminController : Controller
     [HttpPost]
     public async Task<IActionResult> Login(LoginViewModel loginViewModel, CancellationToken cancellationToken)
     {
-        if (!ModelState.IsValid)
-        {
-            return View(loginViewModel);
-        }
-
         if (!await authorizeService.CheckCredentials(loginViewModel.Username, loginViewModel.Password, cancellationToken))
         {
             ModelState.AddModelError(string.Empty, "Неверный логин или пароль");
