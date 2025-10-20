@@ -2,7 +2,6 @@ using System.Diagnostics;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using NgSoftware.SpongeBot.Admin.Services.Contracts;
 using NgSoftware.SpongeBot.Admin.Web.Models;
@@ -63,30 +62,7 @@ public class AdminController : Controller
             return Redirect(loginViewModel.ReturnUrl);
         }
 
-        return RedirectToAction("Home","Admin");
-    }
-
-
-    /// <summary>
-    /// Отображение главной формы
-    /// </summary>
-    [Authorize]
-    [HttpGet]
-    public IActionResult Home()
-    {
-        return View();
-    }
-
-    /// <summary>
-    /// Выйти из системы
-    /// </summary>
-    [Authorize]
-    [HttpPost]
-    public async Task<IActionResult> Logout()
-    {
-        await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
-
-        return RedirectToAction("Login");
+        return RedirectToAction("Index","Home");
     }
 
     /// <summary>
