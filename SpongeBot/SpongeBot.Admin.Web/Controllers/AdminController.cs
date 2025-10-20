@@ -29,34 +29,38 @@ public class AdminController : Controller
     [HttpGet]
     public IActionResult Login(string? returnUrl)
     {
-        ViewData["ReturnUrl"] = returnUrl;
-        return View();
+        var model = new LoginViewModel { ReturnUrl = returnUrl };
+        return View(model);
     }
 
     /// <summary>
     /// Авторизация пользователя
     /// </summary>
     [HttpPost]
-    public async Task<IActionResult> Login(string username, string password, string? returnUrl,
-        CancellationToken cancellationToken)
+    public async Task<IActionResult> Login(LoginViewModel loginViewModel, CancellationToken cancellationToken)
     {
-        if (!await authorizeService.CheckCredentials(username, password, cancellationToken))
+        if (!ModelState.IsValid)
+        {
+            return View(loginViewModel);
+        }
+
+        if (!await authorizeService.CheckCredentials(loginViewModel.Username, loginViewModel.Password, cancellationToken))
         {
             ModelState.AddModelError(string.Empty, "Неверный логин или пароль");
-            return View();
+            return View(loginViewModel);
         }
 
         var claim = new List<Claim>
         {
-            new(ClaimTypes.Name, username)
+            new(ClaimTypes.Name, loginViewModel.Username)
         };
         var claimsIdentity = new ClaimsIdentity(claim, CookieAuthenticationDefaults.AuthenticationScheme);
         var claimsPrincipal = new ClaimsPrincipal(claimsIdentity);
 
         await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, claimsPrincipal);
-        if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+        if (!string.IsNullOrEmpty(loginViewModel.ReturnUrl) && Url.IsLocalUrl(loginViewModel.ReturnUrl))
         {
-            return Redirect(returnUrl);
+            return Redirect(loginViewModel.ReturnUrl);
         }
 
         return RedirectToAction("Home","Admin");

@@ -1,6 +1,7 @@
-﻿@{
+﻿@model NgSoftware.SpongeBot.Admin.Web.Models.LoginViewModel
+@{
     ViewData["Title"] = "SpongeBot";
-    ViewData["HideHeader"] = true;
+    Layout = "_UnauthorizedLayout";
 }
 <div class="d-flex justify-content-center align-items-center min-vh-100">
     <div class="d-flex flex-column align-items-center">
@@ -17,13 +18,13 @@
                     }
                     <div class="form-group mb-3">
                         <label for="inputUsername" class="font-weight-bold">Логин</label>
-                        <input type="text" class="form-control" id="inputUsername" name="username" required/>
+                        <input type="text" class="form-control" id="inputUsername" asp-for="Username" required/>
                     </div>
                     <div class="form-group">
                         <label for="inputPassword" class="font-weight-bold">Пароль</label>
-                        <input type="password" class="form-control" id="inputPassword" name="password" required/>
+                        <input type="password" class="form-control" id="inputPassword" asp-for="Password" required/>
                     </div>
-                    <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]"/>
+                    <input type="hidden" asp-for="ReturnUrl"/>
                     <button type="submit" class="btn btn-primary btn-block mt-4">Войти</button>
                 </form>
             </div>
