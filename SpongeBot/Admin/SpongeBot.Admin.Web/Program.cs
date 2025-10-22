@@ -2,11 +2,13 @@ using NgSoftware.SpongeBot.Admin.Web.DI;
 using NgSoftware.SpongeBot.Common.Mvc.Extensions;
 using NgSoftware.SpongeBot.Context;
 using NgSoftware.SpongeBot.Context.Extensions;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using NgSoftware.SpongeBot.Admin.Web.Infrastructures;
 
 namespace NgSoftware.SpongeBot.Admin.Web;
 
 /// <summary>
-/// Программа
+/// Основной класс
 /// </summary>
 public class Program
 {
@@ -26,6 +28,21 @@ public class Program
         builder.Services.AddControllersWithViews();
         builder.Services.AddSpongeBotContext(builder.Environment.IsDevelopment());
         builder.Services.RegisterModule<ApiModule>();
+        builder.Services.ConfigureAdminServices(builder.Configuration);
+
+        // Добавление аутентификации и конфигурация куки
+        builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+            .AddCookie(options =>
+            {
+                options.Cookie.Name = "UserLoginCookie";
+                options.LoginPath = "/Admin/Login";
+                options.AccessDeniedPath = "/Admin/Login";
+                options.ExpireTimeSpan = TimeSpan.FromMinutes(30);
+                options.SlidingExpiration = true;
+            });
+
+        // Регистрация службы доступа к контексту HTTP в DI
+        builder.Services.AddHttpContextAccessor();
 
         var app = builder.Build();
 
@@ -42,6 +59,8 @@ public class Program
 
         app.UseRouting();
 
+        // Добавление middleware аутентификации и авторизации
+        app.UseAuthentication();
         app.UseAuthorization();
 
         app.MapControllerRoute(
