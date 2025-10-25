@@ -8,6 +8,10 @@ html {
   }
 }
 
+.table thead th {
+    border-bottom: 3px solid #dee2e6;
+}
+
 .active {
     color: black;
     font-weight: 700;
