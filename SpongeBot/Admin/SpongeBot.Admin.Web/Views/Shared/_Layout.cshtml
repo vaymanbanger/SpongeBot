@@ -1,4 +1,7 @@
-﻿<!DOCTYPE html>
+﻿@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+}
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8"/>
@@ -15,16 +18,16 @@
         <a class="navbar-brand">SpongeBot</a>
         <div class="collapse navbar-collapse">
             <ul class="navbar-nav mr-auto">
-                <li class="nav-item active ms-3">
+                <li class="nav-item ms-3 @(currentController == "Home" ? "active" : "")">
                     <a class="nav-link" asp-controller="Home" asp-action="Index">Главная</a>
                 </li>
-                <li class="nav-item active ms-3">
-                    <a class="nav-link">Группы</a>
+                <li class="nav-item ms-3 @(currentController == "Groups" ? "active" : "")">
+                    <a class="nav-link" asp-controller="Groups" asp-action="Index">Группы</a>
                 </li>
-                <li class="nav-item active ms-3">
+                <li class="nav-item ms-3">
                     <a class="nav-link">Задания</a>
                 </li>
-                <li class="nav-item active ms-3">
+                <li class="nav-item ms-3">
                     <a class="nav-link">Верифаеры</a>
                 </li>
             </ul>
