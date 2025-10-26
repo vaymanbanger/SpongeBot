@@ -1,4 +1,5 @@
-﻿using NgSoftware.SpongeBot.Common.Core.Implementations;
+﻿using NgSoftware.SpongeBot.Admin.Repositories;
+using NgSoftware.SpongeBot.Common.Core.Implementations;
 using NgSoftware.SpongeBot.Common.Mvc.Extensions;
 using Module = NgSoftware.SpongeBot.Common.Mvc.Module;
 using SpongeBotConfiguration = NgSoftware.SpongeBot.Admin.Web.Infrastructures.SpongeBotConfiguration;
@@ -13,6 +14,7 @@ public class ApiModule : Module
     {
         services.RegisterAsImplementedInterfaces<DateTimeProvider>(ServiceLifetime.Singleton);
         services.RegisterAsImplementedInterfaces<SpongeBotConfiguration>(ServiceLifetime.Singleton);
+        services.RegisterAssemblyInterfacesAssignableTo<IAdminRepositoriesAnchor>(ServiceLifetime.Scoped);
         services.AddHttpContextAccessor();
     }
 }
