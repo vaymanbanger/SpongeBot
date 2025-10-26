@@ -13,8 +13,6 @@
 
     <ItemGroup>
       <ProjectReference Include="..\..\DataAccess\SpongeBot.Context.Contracts\SpongeBot.Context.Contracts.csproj" />
-      <ProjectReference Include="..\Admin\SpongeBot.Admin.Entities\SpongeBot.Admin.Entities.csproj" />
-      <ProjectReference Include="..\DataAccess\SpongeBot.Context.Contracts\SpongeBot.Context.Contracts.csproj" />
       <ProjectReference Include="..\SpongeBot.Admin.Repositories.Contracts\SpongeBot.Admin.Repositories.Contracts.csproj" />
     </ItemGroup>
 
