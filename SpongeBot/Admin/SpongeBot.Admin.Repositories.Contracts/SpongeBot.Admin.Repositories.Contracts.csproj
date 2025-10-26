@@ -1,0 +1,15 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net8.0</TargetFramework>
+        <RootNamespace>NgSoftware.SpongeBot.Admin.Repositories.Contracts</RootNamespace>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\Admin\SpongeBot.Admin.Entities\SpongeBot.Admin.Entities.csproj" />
+      <ProjectReference Include="..\SpongeBot.Admin.Entities\SpongeBot.Admin.Entities.csproj" />
+    </ItemGroup>
+
+</Project>
