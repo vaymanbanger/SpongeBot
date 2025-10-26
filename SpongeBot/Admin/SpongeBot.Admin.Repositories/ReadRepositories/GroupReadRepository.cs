@@ -1,4 +1,5 @@
 ﻿using NgSoftware.SpongeBot.Admin.Entities;
+using NgSoftware.SpongeBot.Admin.Repositories.Contracts.Models;
 using NgSoftware.SpongeBot.Admin.Repositories.Contracts.ReadRepositories;
 using NgSoftware.SpongeBot.Context.Contracts;
 
@@ -17,7 +18,13 @@ public class GroupReadRepository : IGroupReadRepository, IAdminRepositoriesAncho
         this.reader = reader;
     }
 
-    Task<IReadOnlyCollection<Group>> IGroupReadRepository.GetAllAsync(CancellationToken cancellationToken)
-        => reader.Read<Group>()
+    Task<IReadOnlyCollection<GroupWithLearnersCount>> IGroupReadRepository.GetAllAsync(CancellationToken cancellationToken)
+        => reader.Read<Group>().Select(g => new GroupWithLearnersCount
+            {
+                Id = g.Id,
+                Description = g.Description,
+                TelegramChatId = g.TelegramChatId,
+                LearnerCount = g.Learners.Count
+            })
             .ToReadOnlyCollectionAsync(cancellationToken);
 }

@@ -1,4 +1,5 @@
 ﻿using NgSoftware.SpongeBot.Admin.Entities;
+using NgSoftware.SpongeBot.Admin.Repositories.Contracts.Models;
 
 namespace NgSoftware.SpongeBot.Admin.Repositories.Contracts.ReadRepositories;
 
@@ -10,5 +11,5 @@ public interface IGroupReadRepository
     /// <summary>
     /// Получает коллекцию <see cref="Group"/>
     /// </summary>
-    Task<IReadOnlyCollection<Group>> GetAllAsync(CancellationToken cancellationToken);
+    Task<IReadOnlyCollection<GroupWithLearnersCount>> GetAllAsync(CancellationToken cancellationToken);
 }

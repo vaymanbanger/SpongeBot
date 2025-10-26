@@ -1,4 +1,4 @@
-﻿using NgSoftware.SpongeBot.Admin.Entities;
+﻿using NgSoftware.SpongeBot.Admin.Repositories.Contracts.Models;
 using NgSoftware.SpongeBot.Admin.Repositories.Contracts.ReadRepositories;
 using NgSoftware.SpongeBot.Admin.Services.Contracts;
 
@@ -17,7 +17,7 @@ public class GroupService : IGroupService, IAdminServicesAnchor
         this.groupReadRepository = groupReadRepository;
     }
 
-    async Task<IReadOnlyCollection<Group>> IGroupService.GetAllAsync(CancellationToken cancellationToken)
+    async Task<IReadOnlyCollection<GroupWithLearnersCount>> IGroupService.GetAllAsync(CancellationToken cancellationToken)
     {
         var groups = await groupReadRepository.GetAllAsync(cancellationToken);
         return groups;
