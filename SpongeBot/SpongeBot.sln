@@ -38,9 +38,9 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpongeBot.Admin.Entities", 
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpongeBot.Admin.Entities.Configurations", "Admin\SpongeBot.Admin.Entities.Configurations\SpongeBot.Admin.Entities.Configurations.csproj", "{81DD2373-C300-4E03-BAB1-C27BAE8A5EAB}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpongeBot.Admin.Repositories.Contracts", "SpongeBot.Admin.Repositories.Contracts\SpongeBot.Admin.Repositories.Contracts.csproj", "{64493DED-A20A-43B1-A4AD-3788A89602D2}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpongeBot.Admin.Repositories.Contracts", "Admin\SpongeBot.Admin.Repositories.Contracts\SpongeBot.Admin.Repositories.Contracts.csproj", "{64493DED-A20A-43B1-A4AD-3788A89602D2}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpongeBot.Admin.Repositories", "SpongeBot.Admin.Repositories\SpongeBot.Admin.Repositories.csproj", "{611E3240-71D5-47DE-A5A9-96EFD0DC9DB7}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpongeBot.Admin.Repositories", "Admin\SpongeBot.Admin.Repositories\SpongeBot.Admin.Repositories.csproj", "{611E3240-71D5-47DE-A5A9-96EFD0DC9DB7}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
