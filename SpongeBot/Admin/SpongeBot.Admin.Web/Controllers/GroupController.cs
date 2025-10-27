@@ -5,7 +5,7 @@ using NgSoftware.SpongeBot.Admin.Web.Models;
 namespace NgSoftware.SpongeBot.Admin.Web.Controllers;
 
 /// <summary>
-/// Контроллер для работы с контроллером
+/// Контроллер для работы с группами
 /// </summary>
 [Authorize]
 public class GroupController : Controller
