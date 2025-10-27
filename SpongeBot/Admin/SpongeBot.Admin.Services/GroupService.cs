@@ -1,25 +1,29 @@
-﻿using NgSoftware.SpongeBot.Admin.Repositories.Contracts.Models;
+﻿using AutoMapper;
+using NgSoftware.SpongeBot.Admin.Repositories.Contracts.Models;
 using NgSoftware.SpongeBot.Admin.Repositories.Contracts.ReadRepositories;
 using NgSoftware.SpongeBot.Admin.Services.Contracts;
+using NgSoftware.SpongeBot.Admin.Services.Contracts.Models;
 
 namespace NgSoftware.SpongeBot.Admin.Services;
 
 /// <inheritdoc cref="IGroupService" />
 public class GroupService : IGroupService, IAdminServicesAnchor
 {
+    private readonly IMapper mapper;
     private readonly IGroupReadRepository groupReadRepository;
 
     /// <summary>
     /// Инициализирует новый экземпляр <see cref="GroupService"/>
     /// </summary>
-    public GroupService(IGroupReadRepository groupReadRepository)
+    public GroupService(IGroupReadRepository groupReadRepository, IMapper mapper)
     {
         this.groupReadRepository = groupReadRepository;
+        this.mapper = mapper;
     }
 
-    async Task<IReadOnlyCollection<GroupWithLearnersCount>> IGroupService.GetAllAsync(CancellationToken cancellationToken)
+    async Task<IReadOnlyCollection<GroupModel>> IGroupService.GetAllAsync(CancellationToken cancellationToken)
     {
         var groups = await groupReadRepository.GetAllAsync(cancellationToken);
-        return groups;
+        return mapper.Map<IReadOnlyCollection<GroupModel>>(groups);
     }
 }

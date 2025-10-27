@@ -1,7 +1,7 @@
 ﻿namespace NgSoftware.SpongeBot.Admin.Services.Contracts.Models;
 
 /// <summary>
-/// Модель базовой группы
+/// Базовая модель группы
 /// </summary>
 public class GroupBaseModel
 {

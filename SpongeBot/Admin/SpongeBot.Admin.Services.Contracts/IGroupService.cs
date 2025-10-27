@@ -1,5 +1,6 @@
 ﻿using NgSoftware.SpongeBot.Admin.Entities;
 using NgSoftware.SpongeBot.Admin.Repositories.Contracts.Models;
+using NgSoftware.SpongeBot.Admin.Services.Contracts.Models;
 
 namespace NgSoftware.SpongeBot.Admin.Services.Contracts;
 
@@ -9,7 +10,7 @@ namespace NgSoftware.SpongeBot.Admin.Services.Contracts;
 public interface IGroupService
 {
     /// <summary>
-    /// Возвращает список <see cref="Group"/>
+    /// Возвращает список <see cref="GroupModel"/>
     /// </summary>
-    Task<IReadOnlyCollection<GroupWithLearnersCount>> GetAllAsync(CancellationToken cancellationToken);
+    Task<IReadOnlyCollection<GroupModel>> GetAllAsync(CancellationToken cancellationToken);
 }
