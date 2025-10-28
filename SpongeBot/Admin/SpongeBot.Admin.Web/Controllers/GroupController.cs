@@ -25,7 +25,7 @@ public class GroupController : Controller
     }
 
     /// <summary>
-    /// Отображение формы групп
+    /// Отображение формы активных групп
     /// </summary>
     [HttpGet]
     public async Task<IActionResult> Index(CancellationToken cancellationToken)
@@ -33,6 +33,16 @@ public class GroupController : Controller
         var groups = await groupService.GetAllActiveAsync(cancellationToken);
 
         return View(mapper.Map<IReadOnlyCollection<GroupViewModel>>(groups));
+    }
+
+    /// <summary>
+    /// Отображение формы архивных групп
+    /// </summary>
+    [HttpGet("Archive")]
+    public async Task<IActionResult> Archive(CancellationToken cancellationToken)
+    {
+        var groups = await groupService.GetAllArchiveAsync(cancellationToken);
+        return View("Index",mapper.Map<IReadOnlyCollection<GroupViewModel>>(groups));
     }
 }
 
