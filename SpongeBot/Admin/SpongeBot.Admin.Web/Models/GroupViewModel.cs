@@ -23,5 +23,5 @@ public class GroupViewModel
     /// <summary>
     /// Количество учеников
     /// </summary>
-    public int LearnersCount { get; set; }
+    public int LearnerCount { get; set; }
 }

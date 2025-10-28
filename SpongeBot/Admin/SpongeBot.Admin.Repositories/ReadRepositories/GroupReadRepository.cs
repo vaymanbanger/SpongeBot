@@ -22,6 +22,7 @@ public class GroupReadRepository : IGroupReadRepository, IAdminRepositoriesAncho
         => reader.Read<Group>().Select(g => new GroupWithLearnersCount
             {
                 Id = g.Id,
+                Name = g.Name,
                 Description = g.Description,
                 TelegramChatId = g.TelegramChatId,
                 LearnerCount = g.Learners.Count

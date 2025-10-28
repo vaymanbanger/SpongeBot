@@ -31,6 +31,7 @@ public class GroupController : Controller
     public async Task<IActionResult> Index(CancellationToken cancellationToken)
     {
         var groups = await groupService.GetAllAsync(cancellationToken);
+
         return View(mapper.Map<IReadOnlyCollection<GroupViewModel>>(groups));
     }
 }

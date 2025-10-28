@@ -15,7 +15,7 @@ namespace NgSoftware.SpongeBot.Admin.Services.Tests;
 /// </summary>
 public class GroupServiceTests : SpongeBotContextInMemory
 {
-    private IGroupService groupService;
+    private readonly IGroupService groupService;
 
     /// <summary>
     /// Инициализирует новый экземпляр <see cref="GroupServiceTests"/>
