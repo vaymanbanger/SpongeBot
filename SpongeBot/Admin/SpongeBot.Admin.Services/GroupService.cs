@@ -22,7 +22,7 @@ public class GroupService : IGroupService, IAdminServicesAnchor
 
     async Task<IReadOnlyCollection<GroupModel>> IGroupService.GetAllAsync(CancellationToken cancellationToken)
     {
-        var groups = await groupReadRepository.GetAllAsync(cancellationToken);
+        var groups = await groupReadRepository.GetAllActiveAsync(cancellationToken);
         return mapper.Map<IReadOnlyCollection<GroupModel>>(groups);
     }
 }

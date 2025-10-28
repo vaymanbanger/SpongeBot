@@ -37,9 +37,9 @@ public class GroupServiceTests : SpongeBotContextInMemory
     public async Task GetAllAsyncShouldReturnValues()
     {
         // Arrange
-        var group = TestEntityProvider.Shared.Create<Group>();
-        var group1 = TestEntityProvider.Shared.Create<Group>();
-        await Context.AddRangeAsync(group, group1);
+        var testGroup = TestEntityProvider.Shared.Create<Group>();
+        var testGroup1 = TestEntityProvider.Shared.Create<Group>();
+        await Context.AddRangeAsync(testGroup, testGroup1);
         await UnitOfWork.SaveChangesAsync();
 
         // Act

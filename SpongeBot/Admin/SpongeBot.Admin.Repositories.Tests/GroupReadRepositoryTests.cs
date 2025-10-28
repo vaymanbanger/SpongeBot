@@ -6,7 +6,7 @@ using NgSoftware.SpongeBot.Admin.Repositories.ReadRepositories;
 using NgSoftware.SpongeBot.Context.Tests;
 using Xunit;
 
-namespace SpongeBot.Admin.Repositories.Tests;
+namespace NgSoftware.SpongeBot.Admin.Repositories.Tests;
 
 /// <summary>
 /// Тесты на <see cref="GroupReadRepository"/>
@@ -32,7 +32,7 @@ public class GroupReadRepositoryTests : SpongeBotContextInMemory
     {
         // Act
         var result =
-            await groupReadRepository.GetAllAsync(CancellationToken.None);
+            await groupReadRepository.GetAllActiveAsync(CancellationToken.None);
 
         // Assert
         result.Should().BeEmpty();
@@ -52,7 +52,7 @@ public class GroupReadRepositoryTests : SpongeBotContextInMemory
         await UnitOfWork.SaveChangesAsync();
 
         // Act
-        var result = await groupReadRepository.GetAllAsync(CancellationToken.None);
+        var result = await groupReadRepository.GetAllActiveAsync(CancellationToken.None);
 
         // Assert
         result.Should().HaveCount(3);

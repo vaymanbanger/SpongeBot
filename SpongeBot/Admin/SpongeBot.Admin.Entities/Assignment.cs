@@ -5,7 +5,7 @@ namespace NgSoftware.SpongeBot.Admin.Entities;
 /// <summary>
 /// Задание
 /// </summary>
-public class Assignment : IEntityWithId
+public class Assignment : IEntityWithId, IEntitySoftDeleted
 {
     /// <inheritdoc/>
     public int Id { get; set; }
@@ -39,4 +39,7 @@ public class Assignment : IEntityWithId
     /// Список требований к заданию
     /// </summary>
     public string Checklist { get; set; } = string.Empty;
+
+    /// <inheritdoc cref="IEntitySoftDeleted"/>
+    public DateTimeOffset? DeletedAt { get; set; }
 }

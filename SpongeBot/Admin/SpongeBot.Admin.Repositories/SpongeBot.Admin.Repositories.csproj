@@ -9,10 +9,6 @@
     </PropertyGroup>
 
     <ItemGroup>
-      <PackageReference Include="Microsoft.EntityFrameworkCore" />
-    </ItemGroup>
-
-    <ItemGroup>
       <ProjectReference Include="..\..\DataAccess\SpongeBot.Context.Contracts\SpongeBot.Context.Contracts.csproj" />
       <ProjectReference Include="..\SpongeBot.Admin.Repositories.Contracts\SpongeBot.Admin.Repositories.Contracts.csproj" />
     </ItemGroup>

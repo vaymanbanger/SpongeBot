@@ -5,7 +5,7 @@ namespace NgSoftware.SpongeBot.Admin.Entities;
 /// <summary>
 /// Группа
 /// </summary>
-public class Group : IEntityWithId
+public class Group : IEntityWithId, IEntitySoftDeleted
 {
     /// <inheritdoc/>
     public int Id { get; set; }
@@ -29,4 +29,7 @@ public class Group : IEntityWithId
     /// Навигационное свойство: список учеников
     /// </summary>
     public ICollection<Learner> Learners { get; set; } = new List<Learner>();
+
+    /// <inheritdoc cref="IEntitySoftDeleted"/>
+    public DateTimeOffset? DeletedAt { get; set; }
 }

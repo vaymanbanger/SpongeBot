@@ -5,7 +5,7 @@ namespace NgSoftware.SpongeBot.Admin.Repositories.Contracts.Models;
 /// <summary>
 /// Модель группы с количеством учеников
 /// </summary>
-public class GroupWithLearnersCount : IEntityWithId
+public class GroupWithLearnersCount : IEntityWithId, IEntitySoftDeleted
 {
     /// <inheritdoc/>
     public int Id { get; set; }
@@ -29,4 +29,7 @@ public class GroupWithLearnersCount : IEntityWithId
     /// Количество учеников
     /// </summary>
     public int LearnerCount { get; set; }
+
+    /// <inheritdoc cref="IEntitySoftDeleted"/>
+    public DateTimeOffset? DeletedAt { get; set; }
 }
