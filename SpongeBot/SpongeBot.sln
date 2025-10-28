@@ -42,6 +42,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpongeBot.Admin.Repositorie
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpongeBot.Admin.Repositories", "Admin\SpongeBot.Admin.Repositories\SpongeBot.Admin.Repositories.csproj", "{611E3240-71D5-47DE-A5A9-96EFD0DC9DB7}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpongeBot.Admin.Repositories.Tests", "Admin\SpongeBot.Admin.Repositories.Tests\SpongeBot.Admin.Repositories.Tests.csproj", "{A2F06544-5E46-4475-957C-BF623B8CF466}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -66,6 +68,7 @@ Global
 		{81DD2373-C300-4E03-BAB1-C27BAE8A5EAB} = {FA2B99A9-9C3D-4EC4-930B-BD954C92AB0E}
 		{64493DED-A20A-43B1-A4AD-3788A89602D2} = {FA2B99A9-9C3D-4EC4-930B-BD954C92AB0E}
 		{611E3240-71D5-47DE-A5A9-96EFD0DC9DB7} = {FA2B99A9-9C3D-4EC4-930B-BD954C92AB0E}
+		{A2F06544-5E46-4475-957C-BF623B8CF466} = {FA2B99A9-9C3D-4EC4-930B-BD954C92AB0E}
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
 		{09A64F75-2412-4F4F-B3CA-66316BF6F566}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
@@ -140,5 +143,9 @@ Global
 		{611E3240-71D5-47DE-A5A9-96EFD0DC9DB7}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{611E3240-71D5-47DE-A5A9-96EFD0DC9DB7}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{611E3240-71D5-47DE-A5A9-96EFD0DC9DB7}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A2F06544-5E46-4475-957C-BF623B8CF466}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A2F06544-5E46-4475-957C-BF623B8CF466}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A2F06544-5E46-4475-957C-BF623B8CF466}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A2F06544-5E46-4475-957C-BF623B8CF466}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal
