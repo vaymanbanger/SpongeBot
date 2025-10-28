@@ -9,12 +9,12 @@ namespace NgSoftware.SpongeBot.Admin.Repositories.Contracts.ReadRepositories;
 public interface IGroupReadRepository
 {
     /// <summary>
-    /// Получает коллекцию <see cref="GroupWithLearnersCount"/> всех активных групп
+    /// Получает коллекцию активных <see cref="GroupWithLearnersCount"/>
     /// </summary>
     Task<IReadOnlyCollection<GroupWithLearnersCount>> GetAllActiveAsync(CancellationToken cancellationToken);
 
     /// <summary>
-    /// Получает коллекцию <see cref="GroupWithLearnersCount"/> всех архивных групп
+    /// Получает коллекцию архивных <see cref="GroupWithLearnersCount"/>
     /// </summary>
     Task<IReadOnlyCollection<GroupWithLearnersCount>> GetAllArchiveAsync(CancellationToken cancellationToken);
 }

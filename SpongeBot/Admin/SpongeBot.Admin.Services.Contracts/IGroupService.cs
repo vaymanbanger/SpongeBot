@@ -8,7 +8,12 @@ namespace NgSoftware.SpongeBot.Admin.Services.Contracts;
 public interface IGroupService
 {
     /// <summary>
-    /// Возвращает список <see cref="GroupModel"/>
+    /// Возвращает список активных <see cref="GroupModel"/>
     /// </summary>
-    Task<IReadOnlyCollection<GroupModel>> GetAllAsync(CancellationToken cancellationToken);
+    Task<IReadOnlyCollection<GroupModel>> GetAllActiveAsync(CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Возвращает список архивных <see cref="GroupModel"/>
+    /// </summary>
+    Task<IReadOnlyCollection<GroupModel>> GetAllArchiveAsync(CancellationToken cancellationToken);
 }

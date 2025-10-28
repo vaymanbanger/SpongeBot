@@ -22,13 +22,13 @@ public class GroupReadRepository : IGroupReadRepository, IAdminRepositoriesAncho
 
     Task<IReadOnlyCollection<GroupWithLearnersCount>> IGroupReadRepository.GetAllActiveAsync(CancellationToken cancellationToken)
         => reader.Read<Group>()
-            .SelectModelWithLearnersCount()
             .NotDeletedAt()
+            .SelectModelWithLearnersCount()
             .ToReadOnlyCollectionAsync(cancellationToken);
 
     Task<IReadOnlyCollection<GroupWithLearnersCount>> IGroupReadRepository.GetAllArchiveAsync(CancellationToken cancellationToken)
         => reader.Read<Group>()
-            .SelectModelWithLearnersCount()
             .DeletedAt()
+            .SelectModelWithLearnersCount()
             .ToReadOnlyCollectionAsync(cancellationToken);
 }

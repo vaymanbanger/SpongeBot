@@ -20,9 +20,15 @@ public class GroupService : IGroupService, IAdminServicesAnchor
         this.mapper = mapper;
     }
 
-    async Task<IReadOnlyCollection<GroupModel>> IGroupService.GetAllAsync(CancellationToken cancellationToken)
+    async Task<IReadOnlyCollection<GroupModel>> IGroupService.GetAllActiveAsync(CancellationToken cancellationToken)
     {
         var groups = await groupReadRepository.GetAllActiveAsync(cancellationToken);
+        return mapper.Map<IReadOnlyCollection<GroupModel>>(groups);
+    }
+
+    async Task<IReadOnlyCollection<GroupModel>> IGroupService.GetAllArchiveAsync(CancellationToken cancellationToken)
+    {
+        var groups = await groupReadRepository.GetAllArchiveAsync(cancellationToken);
         return mapper.Map<IReadOnlyCollection<GroupModel>>(groups);
     }
 }

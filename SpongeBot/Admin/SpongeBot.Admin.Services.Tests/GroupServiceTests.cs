@@ -31,32 +31,70 @@ public class GroupServiceTests : SpongeBotContextInMemory
     }
 
     /// <summary>
-    /// GetAllAsync должен вернуть значения
+    /// GetAllActiveAsync должен вернуть значения
     /// </summary>
     [Fact]
-    public async Task GetAllAsyncShouldReturnValues()
+    public async Task GetAllActiveAsyncShouldReturnValues()
     {
         // Arrange
         var testGroup = TestEntityProvider.Shared.Create<Group>();
-        var testGroup1 = TestEntityProvider.Shared.Create<Group>();
-        await Context.AddRangeAsync(testGroup, testGroup1);
+        var testGroup1 = TestEntityProvider.Shared.Create<Group>(
+            x => x.DeletedAt = DateTimeOffset.UtcNow);
+        var testGroup2 = TestEntityProvider.Shared.Create<Group>();
+        await Context.AddRangeAsync(testGroup, testGroup1, testGroup2);
         await UnitOfWork.SaveChangesAsync();
 
         // Act
-        var result = await groupService.GetAllAsync(CancellationToken.None);
+        var result = await groupService.GetAllActiveAsync(CancellationToken.None);
 
         // Assert
         result.Should().HaveCount(2);
     }
 
     /// <summary>
-    /// GetAllAsync должен быть пустым
+    /// GetAllActiveAsync должен быть пустым
     /// </summary>
     [Fact]
-    public async Task GetAllAsyncShouldBeEmpty()
+    public async Task GetAllActiveAsyncShouldBeEmpty()
     {
         // Act
-        var result = await groupService.GetAllAsync(CancellationToken.None);
+        var result = await groupService.GetAllActiveAsync(CancellationToken.None);
+
+        // Assert
+        result.Should().BeEmpty();
+    }
+
+
+    /// <summary>
+    /// GetAllArchiveAsync должен вернуть значения
+    /// </summary>
+    [Fact]
+    public async Task GetAllArchiveAsyncShouldReturnValues()
+    {
+        // Arrange
+        var testGroup = TestEntityProvider.Shared.Create<Group>();
+        var testGroup1 = TestEntityProvider.Shared.Create<Group>(
+            x => x.DeletedAt = DateTimeOffset.UtcNow);
+        var testGroup2 = TestEntityProvider.Shared.Create<Group>(
+            x => x.DeletedAt = DateTimeOffset.UtcNow);
+        await Context.AddRangeAsync(testGroup, testGroup1, testGroup2);
+        await UnitOfWork.SaveChangesAsync();
+
+        // Act
+        var result = await groupService.GetAllArchiveAsync(CancellationToken.None);
+
+        // Assert
+        result.Should().HaveCount(2);
+    }
+
+    /// <summary>
+    /// GetAllArchiveAsync должен быть пустым
+    /// </summary>
+    [Fact]
+    public async Task GetAllArchiveAsyncShouldBeEmpty()
+    {
+        // Act
+        var result = await groupService.GetAllArchiveAsync(CancellationToken.None);
 
         // Assert
         result.Should().BeEmpty();
