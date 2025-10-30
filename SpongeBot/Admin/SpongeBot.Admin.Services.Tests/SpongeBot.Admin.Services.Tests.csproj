@@ -13,4 +13,8 @@
       <ProjectReference Include="..\SpongeBot.Admin.Services\SpongeBot.Admin.Services.csproj" />
     </ItemGroup>
 
+    <ItemGroup>
+      <PackageReference Include="Verify.Xunit" />
+    </ItemGroup>
+
 </Project>
