@@ -30,6 +30,12 @@ public class GroupReadRepositoryTests : SpongeBotContextInMemory
     [Fact]
     public async Task GetAllActiveAsyncShouldBeEmpty()
     {
+        // Arrange
+        var group1 = TestEntityProvider.Shared.Create<Group>(
+            x=> x.DeletedAt = DateTimeOffset.UtcNow);
+        Context.AddRange(group1);
+        await UnitOfWork.SaveChangesAsync();
+
         // Act
         var result =
             await groupReadRepository.GetAllActiveAsync(CancellationToken.None);
@@ -57,6 +63,7 @@ public class GroupReadRepositoryTests : SpongeBotContextInMemory
 
         // Assert
         result.Should().HaveCount(2);
+        result.Should().Contain(g => g.Id != group2.Id);
     }
 
 
@@ -66,6 +73,11 @@ public class GroupReadRepositoryTests : SpongeBotContextInMemory
     [Fact]
     public async Task GetAllArchiveAsyncShouldBeEmpty()
     {
+        // Arrange
+        var group1 = TestEntityProvider.Shared.Create<Group>();
+        Context.AddRange(group1);
+        await UnitOfWork.SaveChangesAsync();
+
         // Act
         var result =
             await groupReadRepository.GetAllArchiveAsync(CancellationToken.None);
@@ -94,5 +106,6 @@ public class GroupReadRepositoryTests : SpongeBotContextInMemory
 
         // Assert
         result.Should().HaveCount(2);
+        result.Should().Contain(g => g.Id != group1.Id);
     }
 }

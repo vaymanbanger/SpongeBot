@@ -1,15 +1,12 @@
-using NgSoftware.SpongeBot.Context.Entities.Contracts.Interfaces;
+using NgSoftware.SpongeBot.Context.Entities.Contracts;
 
 namespace NgSoftware.SpongeBot.Admin.Entities;
 
 /// <summary>
 /// Задание
 /// </summary>
-public class Assignment : IEntityWithId, IEntitySoftDeleted
+public class Assignment : BaseAuditEntity
 {
-    /// <inheritdoc/>
-    public int Id { get; set; }
-
     /// <summary>
     /// Название
     /// </summary>
@@ -39,7 +36,4 @@ public class Assignment : IEntityWithId, IEntitySoftDeleted
     /// Список требований к заданию
     /// </summary>
     public string Checklist { get; set; } = string.Empty;
-
-    /// <inheritdoc cref="IEntitySoftDeleted"/>
-    public DateTimeOffset? DeletedAt { get; set; }
 }

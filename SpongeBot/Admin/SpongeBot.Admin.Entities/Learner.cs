@@ -1,15 +1,12 @@
-﻿using NgSoftware.SpongeBot.Context.Entities.Contracts.Interfaces;
+﻿using NgSoftware.SpongeBot.Context.Entities.Contracts;
 
 namespace NgSoftware.SpongeBot.Admin.Entities;
 
 /// <summary>
 /// Ученик
 /// </summary>
-public class Learner : IEntityWithId, IEntitySoftDeleted
+public class Learner : BaseAuditEntity
 {
-    /// <inheritdoc/>
-    public int Id { get; set; }
-
     /// <summary>
     /// Имя
     /// </summary>
@@ -34,7 +31,4 @@ public class Learner : IEntityWithId, IEntitySoftDeleted
     /// Навигационное свойство: группа, к которой принадлежит ученик.
     /// </summary>
     public Group? Group { get; set; }
-
-    /// <inheritdoc cref="IEntitySoftDeleted"/>
-    public DateTimeOffset? DeletedAt { get; set; }
 }

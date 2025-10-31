@@ -49,6 +49,7 @@ public class GroupServiceTests : SpongeBotContextInMemory
 
         // Assert
         result.Should().HaveCount(2);
+        result.Should().Contain(g => g.Id != testGroup1.Id);
     }
 
     /// <summary>
@@ -57,6 +58,12 @@ public class GroupServiceTests : SpongeBotContextInMemory
     [Fact]
     public async Task GetAllActiveAsyncShouldBeEmpty()
     {
+        // Arrange
+        var testGroup = TestEntityProvider.Shared.Create<Group>(
+            x => x.DeletedAt = DateTimeOffset.UtcNow);
+        await Context.AddRangeAsync(testGroup);
+        await UnitOfWork.SaveChangesAsync();
+
         // Act
         var result = await groupService.GetAllActiveAsync(CancellationToken.None);
 
@@ -85,6 +92,7 @@ public class GroupServiceTests : SpongeBotContextInMemory
 
         // Assert
         result.Should().HaveCount(2);
+        result.Should().Contain(g => g.Id != testGroup.Id);
     }
 
     /// <summary>
@@ -93,6 +101,11 @@ public class GroupServiceTests : SpongeBotContextInMemory
     [Fact]
     public async Task GetAllArchiveAsyncShouldBeEmpty()
     {
+        // Arrange
+        var testGroup = TestEntityProvider.Shared.Create<Group>();
+        await Context.AddRangeAsync(testGroup);
+        await UnitOfWork.SaveChangesAsync();
+
         // Act
         var result = await groupService.GetAllArchiveAsync(CancellationToken.None);
 
