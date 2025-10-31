@@ -41,9 +41,6 @@ public class Program
                 options.SlidingExpiration = true;
             });
 
-        // Регистрация службы доступа к контексту HTTP в DI
-        builder.Services.AddHttpContextAccessor();
-
         var app = builder.Build();
 
         // Configure the HTTP request pipeline.

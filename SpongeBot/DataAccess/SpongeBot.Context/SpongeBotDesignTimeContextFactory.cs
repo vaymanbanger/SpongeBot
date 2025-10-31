@@ -19,9 +19,9 @@ public class SpongeBotDesignTimeContextFactory : IDesignTimeDbContextFactory<Spo
     /// <remarks>
     /// 1) dotnet tool install --global dotnet-ef
     /// 2) dotnet tool update --global dotnet-ef
-    /// 3) dotnet ef migrations add [name] --project DataAccess\SpongeBot.Context\SpongeBot.Context.csproj
-    /// 4) dotnet ef database update --project DataAccess\SpongeBot.Context\SpongeBot.Context.csproj
-    /// 5) dotnet ef database update [targetMigrationName] --project DataAccess\SpongeBot.Context\SpongeBot.Context.csproj
+    /// 3) dotnet ef migrations add [name] --project SpongeBot\DataAccess\SpongeBot.Context\SpongeBot.Context.csproj
+    /// 4) dotnet ef database update --project SpongeBot\DataAccess\SpongeBot.Context\SpongeBot.Context.csproj
+    /// 5) dotnet ef database update [targetMigrationName] --project SpongeBot\DataAccess\SpongeBot.Context\SpongeBot.Context.csproj
     /// </remarks>
     public SpongeBotContext CreateDbContext(string[] args)
     {

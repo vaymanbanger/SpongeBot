@@ -1,15 +1,12 @@
-using NgSoftware.SpongeBot.Context.Entities.Contracts.Interfaces;
+using NgSoftware.SpongeBot.Context.Entities.Contracts;
 
 namespace NgSoftware.SpongeBot.Admin.Entities;
 
 /// <summary>
 /// Группа
 /// </summary>
-public class Group : IEntityWithId
+public class Group : BaseAuditEntity
 {
-    /// <inheritdoc/>
-    public int Id { get; set; }
-
     /// <summary>
     /// Название
     /// </summary>

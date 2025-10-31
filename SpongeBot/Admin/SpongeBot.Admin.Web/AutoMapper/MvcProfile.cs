@@ -1,0 +1,19 @@
+﻿using AutoMapper;
+using NgSoftware.SpongeBot.Admin.Services.Contracts.Models;
+using NgSoftware.SpongeBot.Admin.Web.Models;
+
+namespace NgSoftware.SpongeBot.Admin.Web.AutoMapper;
+
+/// <summary>
+/// Маппер для MVC
+/// </summary>
+public class MvcProfile : Profile
+{
+    /// <summary>
+    /// Инициализирует новый экземпляр <see cref="MvcProfile"/>
+    /// </summary>
+    public MvcProfile()
+    {
+        CreateMap<GroupModel, GroupViewModel>(MemberList.Destination).ReverseMap();
+    }
+}
