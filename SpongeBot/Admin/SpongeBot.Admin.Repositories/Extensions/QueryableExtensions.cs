@@ -20,4 +20,10 @@ public static class QueryableExtensions
             TelegramChatId = g.TelegramChatId,
             LearnerCount = g.Learners.Count
         });
+
+    /// <summary>
+    /// Поиск по имени группы, или по фамилии
+    /// </summary>
+    public static IQueryable<Group>  GetByGroupNameOrSurname(this IQueryable<Group> query, string name)
+        => query.Where(g => g.Name == name || g.Learners.Any(l => l.LastName == name));
 }
