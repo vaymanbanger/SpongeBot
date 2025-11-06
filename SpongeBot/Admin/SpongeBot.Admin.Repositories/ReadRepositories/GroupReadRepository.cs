@@ -1,8 +1,8 @@
 ﻿using NgSoftware.SpongeBot.Admin.Entities;
-using NgSoftware.SpongeBot.Admin.Repositories.Contracts;
 using NgSoftware.SpongeBot.Admin.Repositories.Contracts.Models;
 using NgSoftware.SpongeBot.Admin.Repositories.Contracts.ReadRepositories;
 using NgSoftware.SpongeBot.Admin.Repositories.Extensions;
+using NgSoftware.SpongeBot.Common.Repositories;
 using NgSoftware.SpongeBot.Context.Contracts;
 
 namespace NgSoftware.SpongeBot.Admin.Repositories.ReadRepositories;

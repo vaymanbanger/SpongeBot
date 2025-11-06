@@ -6,7 +6,6 @@ using NgSoftware.SpongeBot.Admin.Repositories.ReadRepositories;
 using NgSoftware.SpongeBot.Admin.Services.AutoMapper;
 using NgSoftware.SpongeBot.Admin.Services.Contracts;
 using NgSoftware.SpongeBot.Context.Tests;
-using Xunit;
 
 namespace NgSoftware.SpongeBot.Admin.Services.Tests;
 
