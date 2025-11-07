@@ -102,6 +102,7 @@ public class GroupReadRepositoryTests : SpongeBotContextInMemory
 
         // Assert
         result.Should().Contain(x => x.Name == "ИП-24-3");
+        result.First().Learners.Should().Contain(x => x.LastName == "Петушов");
     }
 
     /// <summary>
