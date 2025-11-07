@@ -1,4 +1,5 @@
-﻿using NgSoftware.SpongeBot.Admin.Entities;
+﻿using Microsoft.EntityFrameworkCore;
+using NgSoftware.SpongeBot.Admin.Entities;
 using NgSoftware.SpongeBot.Admin.Repositories.Contracts.Models;
 using NgSoftware.SpongeBot.Admin.Repositories.Contracts.ReadRepositories;
 using NgSoftware.SpongeBot.Admin.Repositories.Extensions;
@@ -31,6 +32,13 @@ public class GroupReadRepository : IGroupReadRepository, IAdminRepositoriesAncho
             .DeletedAt()
             .SelectModelWithLearnersCount()
             .ToReadOnlyCollectionAsync(cancellationToken);
+
+    Task<GroupWithLearners?> IGroupReadRepository.GetByIdAsync(int id, CancellationToken cancellationToken)
+        => reader.Read<Group>()
+            .NotDeletedAt()
+            .ById(id)
+            .SelectModelWithLearners()
+            .FirstOrDefaultAsync(cancellationToken);
 
     Task<IReadOnlyCollection<GroupWithLearners>> IGroupReadRepository.GetByGroupNameOrSurnameAsync(string name, CancellationToken cancellationToken)
         => reader.Read<Group>()

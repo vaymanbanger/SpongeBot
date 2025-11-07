@@ -3,6 +3,7 @@ using AutoMapper;
 using FluentAssertions;
 using NgSoftware.SpongeBot.Admin.Entities;
 using NgSoftware.SpongeBot.Admin.Repositories.ReadRepositories;
+using NgSoftware.SpongeBot.Admin.Repositories.WriteRepositories;
 using NgSoftware.SpongeBot.Admin.Services.AutoMapper;
 using NgSoftware.SpongeBot.Admin.Services.Contracts;
 using NgSoftware.SpongeBot.Context.Tests;
@@ -26,7 +27,9 @@ public class GroupServiceTests : SpongeBotContextInMemory
             opts.AddProfile<ServiceProfile>();
         });
         var mapper = config.CreateMapper();
-        groupService = new GroupService(new GroupReadRepository(Context), mapper);
+        groupService = new GroupService(new GroupReadRepository(Context), mapper,
+            new GroupWriteRepository(WriterContext),
+            UnitOfWork);
     }
 
     /// <summary>
