@@ -32,9 +32,10 @@ public class GroupReadRepository : IGroupReadRepository, IAdminRepositoriesAncho
             .SelectModelWithLearnersCount()
             .ToReadOnlyCollectionAsync(cancellationToken);
 
-    Task<IReadOnlyCollection<Group>> IGroupReadRepository.GetByGroupNameOrSurnameAsync(string name, CancellationToken cancellationToken)
+    Task<IReadOnlyCollection<GroupWithLearners>> IGroupReadRepository.GetByGroupNameOrSurnameAsync(string name, CancellationToken cancellationToken)
         => reader.Read<Group>()
             .NotDeletedAt()
+            .SelectModelWithLearners()
             .GetByGroupNameOrSurname(name)
             .ToReadOnlyCollectionAsync(cancellationToken);
 }
