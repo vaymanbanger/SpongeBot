@@ -19,6 +19,8 @@ public class ServiceProfile : Profile
             .ForMember(dest => dest.LearnerCount,
                 opt => opt.MapFrom(src => src.Learners.Count))
             .ReverseMap();
-        CreateMap<GroupWithLearnersCount, GroupModel>(MemberList.Destination).ReverseMap();
+        CreateMap<Group, GroupWithLearners>(MemberList.Destination).ReverseMap();
+        CreateMap<GroupWithLearners, GroupModel>(MemberList.Destination).ReverseMap();
+        CreateMap<GroupWithLearnersCount, GroupModelWithLearnersCount>(MemberList.Destination).ReverseMap();
     }
 }

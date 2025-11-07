@@ -14,6 +14,7 @@ public class MvcProfile : Profile
     /// </summary>
     public MvcProfile()
     {
+        CreateMap<GroupModelWithLearnersCount, GroupViewModel>(MemberList.Destination).ReverseMap();
         CreateMap<GroupModel, GroupViewModel>(MemberList.Destination).ReverseMap();
     }
 }

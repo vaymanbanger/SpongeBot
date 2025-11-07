@@ -30,16 +30,16 @@ public class GroupService : IGroupService, IAdminServicesAnchor
         this.unitOfWork = unitOfWork;
     }
 
-    async Task<IReadOnlyCollection<GroupModel>> IGroupService.GetAllActiveAsync(CancellationToken cancellationToken)
+    async Task<IReadOnlyCollection<GroupModelWithLearnersCount>> IGroupService.GetAllActiveAsync(CancellationToken cancellationToken)
     {
         var groups = await groupReadRepository.GetAllActiveAsync(cancellationToken);
-        return mapper.Map<IReadOnlyCollection<GroupModel>>(groups);
+        return mapper.Map<IReadOnlyCollection<GroupModelWithLearnersCount>>(groups);
     }
 
-    async Task<IReadOnlyCollection<GroupModel>> IGroupService.GetAllArchiveAsync(CancellationToken cancellationToken)
+    async Task<IReadOnlyCollection<GroupModelWithLearnersCount>> IGroupService.GetAllArchiveAsync(CancellationToken cancellationToken)
     {
         var groups = await groupReadRepository.GetAllArchiveAsync(cancellationToken);
-        return mapper.Map<IReadOnlyCollection<GroupModel>>(groups);
+        return mapper.Map<IReadOnlyCollection<GroupModelWithLearnersCount>>(groups);
     }
 
     async Task<GroupModel> IGroupService.GetByIdAsync(int id, CancellationToken cancellationToken)
@@ -55,7 +55,6 @@ public class GroupService : IGroupService, IAdminServicesAnchor
             Name = model.Name,
             Description = model.Description,
             TelegramChatId = model.TelegramChatId,
-            Learners = model.LearnersIds.Select(x => new Learner { Id = x }).ToList()
         };
 
         groupWriteRepository.Add(result);
@@ -65,10 +64,28 @@ public class GroupService : IGroupService, IAdminServicesAnchor
         return groupModel;
     }
 
-    Task<GroupModel> IGroupService.UpdateAsync(int id, GroupCreateModel model, CancellationToken cancellationToken)
+    async Task<GroupModel> IGroupService.UpdateAsync(int id, GroupCreateModel model, CancellationToken cancellationToken)
     {
+        var groupModel = await groupReadRepository.GetByIdAsync(id, cancellationToken);
+        var group = mapper.Map<Group>(groupModel);
 
+        group.Description = model.Description;
+        group.TelegramChatId = model.TelegramChatId;
+        group.Name = model.Name;
+
+        groupWriteRepository.Update(group);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+
+        var result = mapper.Map<GroupModel>(groupModel);
+        return result;
     }
 
-    Task<GroupModel> IGroupService.DeleteAsync(int id, CancellationToken cancellationToken) => throw new NotImplementedException();
+    async Task IGroupService.DeleteAsync(int id, CancellationToken cancellationToken)
+    {
+        var groupModel = await groupReadRepository.GetByIdAsync(id, cancellationToken);
+        var group =  mapper.Map<Group>(groupModel);
+
+        groupWriteRepository.Delete(group);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+    }
 }
