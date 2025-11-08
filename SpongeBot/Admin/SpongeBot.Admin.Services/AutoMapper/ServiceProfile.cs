@@ -20,7 +20,15 @@ public class ServiceProfile : Profile
                 opt => opt.MapFrom(src => src.Learners.Count))
             .ReverseMap();
         CreateMap<Group, GroupWithLearners>(MemberList.Destination).ReverseMap();
+        CreateMap<Group, GroupModel>(MemberList.Destination).ReverseMap();
+        CreateMap<GroupCreateModel, Group>(MemberList.Destination).ReverseMap();
+
         CreateMap<GroupWithLearners, GroupModel>(MemberList.Destination).ReverseMap();
         CreateMap<GroupWithLearnersCount, GroupModelWithLearnersCount>(MemberList.Destination).ReverseMap();
+        CreateMap<GroupModel, GroupCreateModel>(MemberList.Destination)
+            .ForMember(dest => dest.LearnersIds,
+                opt => opt.MapFrom(src => src.Learners.Select(l => l.Id)))
+            .ReverseMap();
+
     }
 }

@@ -1,8 +1,10 @@
 ﻿using AutoMapper;
 using NgSoftware.SpongeBot.Admin.Entities;
+using NgSoftware.SpongeBot.Admin.Repositories.Contracts.Models;
 using NgSoftware.SpongeBot.Admin.Repositories.Contracts.ReadRepositories;
 using NgSoftware.SpongeBot.Admin.Repositories.Contracts.WriteRepositories;
 using NgSoftware.SpongeBot.Admin.Services.Contracts;
+using NgSoftware.SpongeBot.Admin.Services.Contracts.Exceptions;
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Models;
 using NgSoftware.SpongeBot.Context.Contracts;
 
@@ -44,7 +46,7 @@ public class GroupService : IGroupService, IAdminServicesAnchor
 
     async Task<GroupModel> IGroupService.GetByIdAsync(int id, CancellationToken cancellationToken)
     {
-        var result = await groupReadRepository.GetByIdAsync(id, cancellationToken);
+        var result = await GetGroupOrThrowIfNotFoundAsync(id, cancellationToken);
         return mapper.Map<GroupModel>(result);
     }
 
@@ -66,7 +68,7 @@ public class GroupService : IGroupService, IAdminServicesAnchor
 
     async Task<GroupModel> IGroupService.UpdateAsync(int id, GroupCreateModel model, CancellationToken cancellationToken)
     {
-        var groupModel = await groupReadRepository.GetByIdAsync(id, cancellationToken);
+        var groupModel = await GetGroupOrThrowIfNotFoundAsync(id, cancellationToken);
         var group = mapper.Map<Group>(groupModel);
 
         group.Description = model.Description;
@@ -82,10 +84,17 @@ public class GroupService : IGroupService, IAdminServicesAnchor
 
     async Task IGroupService.DeleteAsync(int id, CancellationToken cancellationToken)
     {
-        var groupModel = await groupReadRepository.GetByIdAsync(id, cancellationToken);
+        var groupModel = await GetGroupOrThrowIfNotFoundAsync(id, cancellationToken);
         var group =  mapper.Map<Group>(groupModel);
 
         groupWriteRepository.Delete(group);
         await unitOfWork.SaveChangesAsync(cancellationToken);
+    }
+
+    private async Task<GroupWithLearners> GetGroupOrThrowIfNotFoundAsync(int id, CancellationToken cancellationToken)
+    {
+        var group = await groupReadRepository.GetByIdAsync(id, cancellationToken) ??
+                    throw new SpongeBobNotFoundException($"Не удалось найти группу с идентификатором {id}");
+        return group;
     }
 }

@@ -6,6 +6,7 @@ using NgSoftware.SpongeBot.Admin.Repositories.ReadRepositories;
 using NgSoftware.SpongeBot.Admin.Repositories.WriteRepositories;
 using NgSoftware.SpongeBot.Admin.Services.AutoMapper;
 using NgSoftware.SpongeBot.Admin.Services.Contracts;
+using NgSoftware.SpongeBot.Admin.Services.Contracts.Models;
 using NgSoftware.SpongeBot.Context.Tests;
 
 namespace NgSoftware.SpongeBot.Admin.Services.Tests;
@@ -30,6 +31,47 @@ public class GroupServiceTests : SpongeBotContextInMemory
         groupService = new GroupService(new GroupReadRepository(Context), mapper,
             new GroupWriteRepository(WriterContext),
             UnitOfWork);
+    }
+
+    /// <summary>
+    /// GetByIdAsync должен вернуть значение
+    /// </summary>
+    [Fact]
+    public async Task GetByIdAsyncShouldReturnValue()
+    {
+        // Arrange
+        var testGroup = TestEntityProvider.Shared.Create<Group>();
+        await Context.AddRangeAsync(testGroup);
+        await UnitOfWork.SaveChangesAsync();
+
+        // Act
+        var result = await groupService.GetByIdAsync(testGroup.Id, CancellationToken.None);
+
+        // Assert
+        result.Should().BeEquivalentTo(testGroup, options => options.ExcludingMissingMembers());
+    }
+
+
+    /// <summary>
+    /// CreateAsync должен создать группу
+    /// </summary>
+    [Fact]
+    public async Task CreateAsyncShouldCreateGroup()
+    {
+        // Arrange
+        var learner = TestEntityProvider.Shared.Create<Learner>();
+        await Context.AddRangeAsync(learner);
+        await UnitOfWork.SaveChangesAsync();
+        var testGroup = TestEntityProvider.Shared.Create<GroupCreateModel>(x =>
+        {
+            x.LearnersIds = [learner.Id];
+        });
+
+        // Act
+        var result = await groupService.CreateAsync(testGroup, CancellationToken.None);
+
+        // Assert
+        result.Should().BeEquivalentTo(testGroup, options => options.Excluding(x => x.LearnersIds));
     }
 
     /// <summary>
