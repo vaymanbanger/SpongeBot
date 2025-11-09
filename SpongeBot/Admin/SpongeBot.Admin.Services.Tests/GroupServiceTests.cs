@@ -99,19 +99,19 @@ public class GroupServiceTests : SpongeBotContextInMemory
     public async Task CreateAsyncShouldCreateGroup()
     {
         // Arrange
-        var learner = TestEntityProvider.Shared.Create<LearnerCreateModel>();
-        await Context.AddRangeAsync(learner);
-        await UnitOfWork.SaveChangesAsync();
         var testGroup = TestEntityProvider.Shared.Create<GroupCreateModel>(x =>
         {
-            x.Learners = [learner];
+            x.Learners = [
+                new LearnerCreateModel { FirstName = "Василий", LastName = "Соболев", Patronymic = "Мерседесович" },
+                new LearnerCreateModel { FirstName = "Сашко", LastName = "Соболев", Patronymic = null }
+            ];
         });
 
         // Act
         var result = await groupService.CreateAsync(testGroup, CancellationToken.None);
 
         // Assert
-        result.Should().BeEquivalentTo(testGroup, options => options.Excluding(x => x.Learners));
+        result.Should().BeEquivalentTo(testGroup);
     }
 
     /// <summary>
@@ -121,9 +121,8 @@ public class GroupServiceTests : SpongeBotContextInMemory
     public async Task UpdateAsyncShouldUpdateGroup()
     {
         // Arrange
-        var learner = TestEntityProvider.Shared.Create<LearnerCreateModel>();
         var groupTest = TestEntityProvider.Shared.Create<Group>();
-        await Context.AddRangeAsync(groupTest, learner);
+        await Context.AddRangeAsync(groupTest);
         await UnitOfWork.SaveChangesAsync();
 
         var editGroup = TestEntityProvider.Shared.Create<GroupCreateModel>(x =>
@@ -131,26 +130,24 @@ public class GroupServiceTests : SpongeBotContextInMemory
             x.Name = "ИП-21-3";
             x.Description = "Нереальное программирование";
             x.TelegramChatId = 21324;
-            x.Learners = [learner];
         });
 
         // Act
         var result = await groupService.UpdateAsync(groupTest.Id, editGroup, CancellationToken.None);
 
         // Assert
-        result.Should().BeEquivalentTo(editGroup, options => options.Excluding(x => x.Learners));
+        result.Should().BeEquivalentTo(editGroup);
     }
 
     /// <summary>
-    /// UpdateAsync должен выбросить ошибку о несуществующем Id документа
+    /// UpdateAsync должен выбросить ошибку о несуществующем Id группы
     /// </summary>
     [Fact]
     public async Task UpdateAsyncShouldThrowExceptionByGroupId()
     {
         // Arrange
-        var learner = TestEntityProvider.Shared.Create<LearnerCreateModel>();
         var groupTest = TestEntityProvider.Shared.Create<Group>();
-        await Context.AddRangeAsync(groupTest, learner);
+        await Context.AddRangeAsync(groupTest);
         await UnitOfWork.SaveChangesAsync();
 
         var editGroup = TestEntityProvider.Shared.Create<GroupCreateModel>(x =>
@@ -158,35 +155,6 @@ public class GroupServiceTests : SpongeBotContextInMemory
             x.Name = "ИП-21-3";
             x.Description = "Нереальное программирование";
             x.TelegramChatId = 21324;
-            x.Learners = [learner];
-        });
-
-        // Act
-        var result = () => groupService.UpdateAsync(0, editGroup, CancellationToken.None);
-
-        // Assert
-        await result.Should().ThrowAsync<SpongeBobNotFoundException>();
-    }
-
-
-    /// <summary>
-    /// EditAsync должен выбросить ошибку о несуществующем Id группы
-    /// </summary>
-    [Fact]
-    public async Task EditAsyncShouldThrowExceptionByDocumentId()
-    {
-        // Arrange
-        var learner = TestEntityProvider.Shared.Create<LearnerCreateModel>();
-        var groupTest = TestEntityProvider.Shared.Create<Group>();
-        await Context.AddRangeAsync(groupTest, learner);
-        await UnitOfWork.SaveChangesAsync();
-
-        var editGroup = TestEntityProvider.Shared.Create<GroupCreateModel>(x =>
-        {
-            x.Name = "ИП-21-3";
-            x.Description = "Нереальное программирование против петушов";
-            x.TelegramChatId = 21324;
-            x.Learners = [learner];
         });
 
         // Act
