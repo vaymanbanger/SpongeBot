@@ -1,5 +1,4 @@
 ﻿using System.Diagnostics.CodeAnalysis;
-using NgSoftware.SpongeBot.Common.Core.Contracts;
 using NgSoftware.SpongeBot.Common.Repositories.Contracts;
 using NgSoftware.SpongeBot.Context.Contracts;
 using NgSoftware.SpongeBot.Context.Entities.Contracts.Interfaces;
