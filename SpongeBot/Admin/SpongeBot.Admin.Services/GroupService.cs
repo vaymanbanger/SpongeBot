@@ -91,7 +91,7 @@ public class GroupService : IGroupService, IAdminServicesAnchor
     async Task IGroupService.DeleteAsync(int id, CancellationToken cancellationToken)
     {
         var groupModel = await GetGroupOrThrowIfNotFoundAsync(id, cancellationToken);
-        var group =  mapper.Map<Group>(groupModel);
+        var group = mapper.Map<Group>(groupModel);
 
         groupWriteRepository.Delete(group);
         await unitOfWork.SaveChangesAsync(cancellationToken);

@@ -246,4 +246,40 @@ public class GroupServiceTests : SpongeBotContextInMemory
         // Assert
         result.Should().BeEmpty();
     }
+
+    /// <summary>
+    /// DeleteAsync должен удалить группу
+    /// </summary>
+    [Fact]
+    public async Task DeleteAsyncShouldDeleteGroup()
+    {
+        // Arrange
+        var testGroup = TestEntityProvider.Shared.Create<Group>();
+        await Context.AddRangeAsync(testGroup);
+        await UnitOfWork.SaveChangesAsync();
+
+        // Act
+        await groupService.DeleteAsync(testGroup.Id, CancellationToken.None);
+
+        // Assert
+        var result = Context.Set<Group>()
+            .Single(x => x.Id == testGroup.Id);
+        result.DeletedAt.Should().NotBeNull();
+    }
+
+    /// <summary>
+    /// DeleteAsync должен выбросить ошибку
+    /// </summary>
+    [Fact]
+    public async Task DeleteAsyncShouldThrowException()
+    {
+        // Arrange
+        var groupId = 0;
+
+        // Act
+        var result = () => groupService.DeleteAsync(groupId, CancellationToken.None);
+
+        // Assert
+        await result.Should().ThrowAsync<SpongeBobNotFoundException>();
+    }
 }

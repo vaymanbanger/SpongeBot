@@ -1,4 +1,5 @@
 ﻿using System.Diagnostics.CodeAnalysis;
+using NgSoftware.SpongeBot.Common.Core.Contracts;
 using NgSoftware.SpongeBot.Common.Repositories.Contracts;
 using NgSoftware.SpongeBot.Context.Contracts;
 using NgSoftware.SpongeBot.Context.Entities.Contracts.Interfaces;
@@ -31,5 +32,15 @@ public abstract class BaseWriteRepository<T> : IDbWriter<T> where T : class, IEn
 
     /// <inheritdoc cref="IDbWriter{T}"/>
     public void Delete([NotNull] T entity)
-        => writerContext.Writer.Delete(entity);
+    {
+        if (entity is IEntitySoftDeleted softDeletedEntity)
+        {
+            softDeletedEntity.DeletedAt = writerContext.DateTimeProvider.UtcNow;
+            writerContext.Writer.Update(entity);
+        }
+        else
+        {
+            writerContext.Writer.Delete(entity);
+        }
+    }
 }
