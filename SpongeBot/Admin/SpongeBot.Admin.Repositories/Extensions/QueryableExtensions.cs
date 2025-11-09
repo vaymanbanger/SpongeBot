@@ -43,6 +43,6 @@ public static class QueryableExtensions
     /// <summary>
     /// Поиск по имени группы, или по фамилии
     /// </summary>
-    public static IQueryable<GroupWithLearners>  GetByGroupNameOrSurname(this IQueryable<GroupWithLearners> query, string name)
+    public static IQueryable<Group>  GetByGroupNameOrSurname(this IQueryable<Group> query, string name)
         => query.Where(g => g.Name == name || g.Learners.Any(l => l.LastName == name));
 }
