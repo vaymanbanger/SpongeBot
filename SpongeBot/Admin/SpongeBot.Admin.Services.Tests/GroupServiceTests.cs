@@ -6,7 +6,9 @@ using NgSoftware.SpongeBot.Admin.Repositories.ReadRepositories;
 using NgSoftware.SpongeBot.Admin.Repositories.WriteRepositories;
 using NgSoftware.SpongeBot.Admin.Services.AutoMapper;
 using NgSoftware.SpongeBot.Admin.Services.Contracts;
-using NgSoftware.SpongeBot.Admin.Services.Contracts.Models;
+using NgSoftware.SpongeBot.Admin.Services.Contracts.Exceptions;
+using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.Group;
+using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.Learner;
 using NgSoftware.SpongeBot.Context.Tests;
 
 namespace NgSoftware.SpongeBot.Admin.Services.Tests;
@@ -34,6 +36,44 @@ public class GroupServiceTests : SpongeBotContextInMemory
     }
 
     /// <summary>
+    /// GetByIdAsync должен выбросить ошибку о несуществующем Id группы с мягким удалением
+    /// </summary>
+    [Fact]
+    public async Task GetByIdAsyncShouldThrowExceptionBySoftDelete()
+    {
+        // Arrange
+        var testGroup = TestEntityProvider.Shared.Create<Group>(x =>
+            x.DeletedAt = DateTimeOffset.UtcNow);
+        await Context.AddRangeAsync(testGroup);
+        await UnitOfWork.SaveChangesAsync();
+
+        // Act
+        var result= () => groupService.GetByIdAsync(testGroup.Id, CancellationToken.None);
+
+        // Assert
+        await result.Should().ThrowAsync<SpongeBobNotFoundException>();
+    }
+
+    /// <summary>
+    /// GetByIdAsync олжен выбросить ошибку о несуществующем Id группы
+    /// </summary>
+    [Fact]
+    public async Task GetByIdAsyncShouldThrowExceptionByGroupId()
+    {
+        // Arrange
+        var testGroup = TestEntityProvider.Shared.Create<Group>();
+        await Context.AddRangeAsync(testGroup);
+        await UnitOfWork.SaveChangesAsync();
+
+        // Act
+        var result= () => groupService.GetByIdAsync(0, CancellationToken.None);
+
+        // Assert
+        await result.Should().ThrowAsync<SpongeBobNotFoundException>();
+    }
+
+
+    /// <summary>
     /// GetByIdAsync должен вернуть значение
     /// </summary>
     [Fact]
@@ -59,19 +99,101 @@ public class GroupServiceTests : SpongeBotContextInMemory
     public async Task CreateAsyncShouldCreateGroup()
     {
         // Arrange
-        var learner = TestEntityProvider.Shared.Create<Learner>();
+        var learner = TestEntityProvider.Shared.Create<LearnerCreateModel>();
         await Context.AddRangeAsync(learner);
         await UnitOfWork.SaveChangesAsync();
         var testGroup = TestEntityProvider.Shared.Create<GroupCreateModel>(x =>
         {
-            x.LearnersIds = [learner.Id];
+            x.Learners = [learner];
         });
 
         // Act
         var result = await groupService.CreateAsync(testGroup, CancellationToken.None);
 
         // Assert
-        result.Should().BeEquivalentTo(testGroup, options => options.Excluding(x => x.LearnersIds));
+        result.Should().BeEquivalentTo(testGroup, options => options.Excluding(x => x.Learners));
+    }
+
+    /// <summary>
+    /// UpdateAsync должен отредактировать группу
+    /// </summary>
+    [Fact]
+    public async Task UpdateAsyncShouldUpdateGroup()
+    {
+        // Arrange
+        var learner = TestEntityProvider.Shared.Create<LearnerCreateModel>();
+        var groupTest = TestEntityProvider.Shared.Create<Group>();
+        await Context.AddRangeAsync(groupTest, learner);
+        await UnitOfWork.SaveChangesAsync();
+
+        var editGroup = TestEntityProvider.Shared.Create<GroupCreateModel>(x =>
+        {
+            x.Name = "ИП-21-3";
+            x.Description = "Нереальное программирование";
+            x.TelegramChatId = 21324;
+            x.Learners = [learner];
+        });
+
+        // Act
+        var result = await groupService.UpdateAsync(groupTest.Id, editGroup, CancellationToken.None);
+
+        // Assert
+        result.Should().BeEquivalentTo(editGroup, options => options.Excluding(x => x.Learners));
+    }
+
+    /// <summary>
+    /// UpdateAsync должен выбросить ошибку о несуществующем Id документа
+    /// </summary>
+    [Fact]
+    public async Task UpdateAsyncShouldThrowExceptionByGroupId()
+    {
+        // Arrange
+        var learner = TestEntityProvider.Shared.Create<LearnerCreateModel>();
+        var groupTest = TestEntityProvider.Shared.Create<Group>();
+        await Context.AddRangeAsync(groupTest, learner);
+        await UnitOfWork.SaveChangesAsync();
+
+        var editGroup = TestEntityProvider.Shared.Create<GroupCreateModel>(x =>
+        {
+            x.Name = "ИП-21-3";
+            x.Description = "Нереальное программирование";
+            x.TelegramChatId = 21324;
+            x.Learners = [learner];
+        });
+
+        // Act
+        var result = () => groupService.UpdateAsync(0, editGroup, CancellationToken.None);
+
+        // Assert
+        await result.Should().ThrowAsync<SpongeBobNotFoundException>();
+    }
+
+
+    /// <summary>
+    /// EditAsync должен выбросить ошибку о несуществующем Id группы
+    /// </summary>
+    [Fact]
+    public async Task EditAsyncShouldThrowExceptionByDocumentId()
+    {
+        // Arrange
+        var learner = TestEntityProvider.Shared.Create<LearnerCreateModel>();
+        var groupTest = TestEntityProvider.Shared.Create<Group>();
+        await Context.AddRangeAsync(groupTest, learner);
+        await UnitOfWork.SaveChangesAsync();
+
+        var editGroup = TestEntityProvider.Shared.Create<GroupCreateModel>(x =>
+        {
+            x.Name = "ИП-21-3";
+            x.Description = "Нереальное программирование против петушов";
+            x.TelegramChatId = 21324;
+            x.Learners = [learner];
+        });
+
+        // Act
+        var result = () => groupService.UpdateAsync(0, editGroup, CancellationToken.None);
+
+        // Assert
+        await result.Should().ThrowAsync<SpongeBobNotFoundException>();
     }
 
     /// <summary>

@@ -1,4 +1,4 @@
-﻿using NgSoftware.SpongeBot.Admin.Services.Contracts.Models;
+﻿using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.Group;
 
 namespace NgSoftware.SpongeBot.Admin.Services.Contracts;
 

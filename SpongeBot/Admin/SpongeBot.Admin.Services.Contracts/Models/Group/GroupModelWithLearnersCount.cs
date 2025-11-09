@@ -1,4 +1,4 @@
-﻿namespace NgSoftware.SpongeBot.Admin.Services.Contracts.Models;
+﻿namespace NgSoftware.SpongeBot.Admin.Services.Contracts.Models.Group;
 
 /// <summary>
 /// Модель группы

@@ -1,6 +1,4 @@
-﻿using NgSoftware.SpongeBot.Admin.Entities;
-
-namespace NgSoftware.SpongeBot.Admin.Services.Contracts.Models;
+﻿namespace NgSoftware.SpongeBot.Admin.Services.Contracts.Models.Group;
 
 /// <summary>
 /// Модель группы
@@ -15,5 +13,5 @@ public class GroupModel : GroupBaseModel
     /// <summary>
     /// Навигационное свойство: список учеников
     /// </summary>
-    public ICollection<Learner> Learners { get; set; } = new List<Learner>();
+    public ICollection<Entities.Learner> Learners { get; set; } = new List<Entities.Learner>();
 }

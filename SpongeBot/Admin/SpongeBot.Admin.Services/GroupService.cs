@@ -5,7 +5,7 @@ using NgSoftware.SpongeBot.Admin.Repositories.Contracts.ReadRepositories;
 using NgSoftware.SpongeBot.Admin.Repositories.Contracts.WriteRepositories;
 using NgSoftware.SpongeBot.Admin.Services.Contracts;
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Exceptions;
-using NgSoftware.SpongeBot.Admin.Services.Contracts.Models;
+using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.Group;
 using NgSoftware.SpongeBot.Context.Contracts;
 
 namespace NgSoftware.SpongeBot.Admin.Services;
@@ -57,6 +57,12 @@ public class GroupService : IGroupService, IAdminServicesAnchor
             Name = model.Name,
             Description = model.Description,
             TelegramChatId = model.TelegramChatId,
+            Learners = model.Learners.Select(x =>  new Learner
+            {
+                FirstName = x.FirstName,
+                LastName = x.LastName,
+                Patronymic = x.Patronymic,
+            }).ToList()
         };
 
         groupWriteRepository.Add(result);
@@ -78,7 +84,7 @@ public class GroupService : IGroupService, IAdminServicesAnchor
         groupWriteRepository.Update(group);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        var result = mapper.Map<GroupModel>(groupModel);
+        var result = mapper.Map<GroupModel>(group);
         return result;
     }
 
