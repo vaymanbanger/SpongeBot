@@ -1,4 +1,3 @@
-using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using NgSoftware.SpongeBot.Admin.Entities;
 using NgSoftware.SpongeBot.Admin.Repositories.Contracts.Models;
@@ -11,28 +10,38 @@ namespace NgSoftware.SpongeBot.Admin.Repositories.ReadRepositories;
 /// <inheritdoc cref="IAddGroupRequestReadRepository"/>
 public class AddGroupRequestReadRepository(IReader reader) : IAddGroupRequestReadRepository, IAdminRepositoriesAnchor
 {
-    Task<IReadOnlyCollection<AddGroupRequestTableModel>> IAddGroupRequestReadRepository.GetAll(CancellationToken cancellationToken)
-        => reader.Read<AddGroupRequest>()
+    async Task<IReadOnlyCollection<AddGroupRequestTableModel>> IAddGroupRequestReadRepository.GetAll(CancellationToken cancellationToken)
+    {
+        var requests = await reader.Read<AddGroupRequest>()
             .NotDeletedAt()
-            .Select(TableModel())
-            .ToReadOnlyCollectionAsync(cancellationToken);
+            .ToListAsync(cancellationToken);
 
-    Task<IReadOnlyCollection<AddGroupRequestTableModel>> IAddGroupRequestReadRepository.GetByName(string name, CancellationToken cancellationToken)
-        => reader.Read<AddGroupRequest>()
+        return requests.Select(TableModel).ToList();
+    }
+
+    async Task<IReadOnlyCollection<AddGroupRequestTableModel>> IAddGroupRequestReadRepository.GetByName(string name, CancellationToken cancellationToken)
+    {
+        var requests = await reader.Read<AddGroupRequest>()
             .NotDeletedAt()
-            .Select(TableModel())
             .Where(x => x.Name == name)
-            .ToReadOnlyCollectionAsync(cancellationToken);
+            .ToListAsync(cancellationToken);
+
+        return requests.Select(TableModel).ToList();
+    }
 
     Task<AddGroupRequest?> IAddGroupRequestReadRepository.GetById(int id, CancellationToken cancellationToken)
         => reader.Read<AddGroupRequest>()
             .NotDeletedAt()
             .SingleOrDefaultAsync(x => x.Id == id, cancellationToken);
 
-    private static Expression<Func<AddGroupRequest, AddGroupRequestTableModel>> TableModel() => x => new()
+    private static AddGroupRequestTableModel TableModel(AddGroupRequest x)
     {
-        Name = x.Name,
-        Description = x.Description,
-        LearnersCount = x.Learners.Count(c => c == '\n')
-    };
+        return new()
+        {
+            Name = x.Name,
+            Description = x.Description,
+            LearnersCount = x.Learners.Split('\n')
+                .Count(string.IsNullOrWhiteSpace)
+        };
+    }
 }

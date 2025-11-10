@@ -5,8 +5,8 @@ using NgSoftware.SpongeBot.Context.Contracts;
 
 namespace NgSoftware.SpongeBot.Admin.Repositories.WriteRepositories;
 
-/// <inheritdoc cref="IAddGroupWriteRepository" />
-public class AddGroupRequestWriteRepository : BaseWriteRepository<AddGroupRequest>, IAdminRepositoriesAnchor, IAddGroupWriteRepository
+/// <inheritdoc cref="IAddGroupRequestWriteRepository" />
+public class AddGroupRequestWriteRepository : BaseWriteRepository<AddGroupRequest>, IAdminRepositoriesAnchor, IAddGroupRequestWriteRepository
 {
     /// <summary>
     /// Создаёт новый экземпляр <see cref="AddGroupRequestWriteRepository"/>

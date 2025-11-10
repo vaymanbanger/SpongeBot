@@ -6,4 +6,4 @@ namespace NgSoftware.SpongeBot.Admin.Repositories.Contracts.WriteRepositories;
 /// <summary>
 /// Репозиторий на запись <see cref="AddGroupRequest"/>
 /// </summary>
-public interface IAddGroupWriteRepository : IDbWriter<AddGroupRequest>;
+public interface IAddGroupRequestWriteRepository : IDbWriter<AddGroupRequest>;
