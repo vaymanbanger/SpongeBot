@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using System.Linq.Expressions;
+using Microsoft.EntityFrameworkCore;
 using NgSoftware.SpongeBot.Admin.Entities;
 using NgSoftware.SpongeBot.Admin.Repositories.Contracts.Models;
 using NgSoftware.SpongeBot.Admin.Repositories.Contracts.ReadRepositories;
@@ -23,66 +24,49 @@ public class GroupReadRepository : IGroupReadRepository, IAdminRepositoriesAncho
     Task<IReadOnlyCollection<GroupWithLearnersCount>> IGroupReadRepository.GetAllActiveAsync(CancellationToken cancellationToken)
         => reader.Read<Group>()
             .NotDeletedAt()
-            .Select(g => new GroupWithLearnersCount
-                {
-                    Id = g.Id,
-                    Name = g.Name,
-                    Description = g.Description,
-                    TelegramChatId = g.TelegramChatId,
-                    LearnerCount = g.Learners.Count
-                })
+            .Select(ToGroupWithLearnersCountProjection)
             .ToReadOnlyCollectionAsync(cancellationToken);
 
     Task<IReadOnlyCollection<GroupWithLearnersCount>> IGroupReadRepository.GetAllArchiveAsync(CancellationToken cancellationToken)
         => reader.Read<Group>()
             .DeletedAt()
-            .Select(g => new GroupWithLearnersCount
-            {
-                Id = g.Id,
-                Name = g.Name,
-                Description = g.Description,
-                TelegramChatId = g.TelegramChatId,
-                LearnerCount = g.Learners.Count
-            })
+            .Select(ToGroupWithLearnersCountProjection)
             .ToReadOnlyCollectionAsync(cancellationToken);
 
     Task<GroupWithLearners?> IGroupReadRepository.GetByIdAsync(int id, CancellationToken cancellationToken)
         => reader.Read<Group>()
             .NotDeletedAt()
             .ById(id)
-            .Select(g => new GroupWithLearners()
-            {
-                Id = g.Id,
-                Name = g.Name,
-                Description = g.Description,
-                TelegramChatId = g.TelegramChatId,
-                Learners = g.Learners.Select(l => new Learner
-                {
-                    Id = l.Id,
-                    FirstName = l.FirstName,
-                    LastName = l.LastName,
-                    GroupId = l.GroupId,
-                })
-            })
+            .Select(ToGroupWithLearnersProjection)
             .FirstOrDefaultAsync(cancellationToken);
 
     Task<IReadOnlyCollection<GroupWithLearners>> IGroupReadRepository.GetByGroupNameOrSurnameAsync(string name, CancellationToken cancellationToken)
         => reader.Read<Group>()
             .NotDeletedAt()
             .Where(g => g.Name == name || g.Learners.Any(l => l.LastName == name))
-            .Select(g => new GroupWithLearners()
-            {
-                Id = g.Id,
-                Name = g.Name,
-                Description = g.Description,
-                TelegramChatId = g.TelegramChatId,
-                Learners = g.Learners.Select(l => new Learner
-                {
-                    Id = l.Id,
-                    FirstName = l.FirstName,
-                    LastName = l.LastName,
-                    GroupId = l.GroupId,
-                })
-            })
+            .Select(ToGroupWithLearnersProjection)
             .ToReadOnlyCollectionAsync(cancellationToken);
+
+    private static Expression<Func<Group, GroupWithLearners>> ToGroupWithLearnersProjection
+        => g => new GroupWithLearners()
+        {
+            Id = g.Id,
+            Name = g.Name,
+            Description = g.Description,
+            TelegramChatId = g.TelegramChatId,
+            Learners = g.Learners.Select(l => new Learner
+            {
+                Id = l.Id, FirstName = l.FirstName, LastName = l.LastName, GroupId = l.GroupId,
+            })
+        };
+
+    private static Expression<Func<Group, GroupWithLearnersCount>> ToGroupWithLearnersCountProjection
+        => g => new GroupWithLearnersCount
+        {
+            Id = g.Id,
+            Name = g.Name,
+            Description = g.Description,
+            TelegramChatId = g.TelegramChatId,
+            LearnerCount = g.Learners.Count
+        };
 }
