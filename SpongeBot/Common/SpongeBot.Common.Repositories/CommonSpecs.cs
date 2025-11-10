@@ -11,6 +11,20 @@ namespace NgSoftware.SpongeBot.Common.Repositories;
 public static class CommonSpecs
 {
     /// <summary>
+    /// Активные. Не удаленные.
+    /// </summary>
+    public static IQueryable<TEntity> NotDeletedAt<TEntity>(this IQueryable<TEntity> query)
+        where TEntity : class, IEntitySoftDeleted
+        => query.Where(x => x.DeletedAt == null);
+
+    /// <summary>
+    /// Архивные. Удаленные.
+    /// </summary>
+    public static IQueryable<TEntity> DeletedAt<TEntity>(this IQueryable<TEntity> query)
+        where TEntity : class, IEntitySoftDeleted
+        => query.Where(x => x.DeletedAt != null);
+
+    /// <summary>
     /// По идентификатору
     /// </summary>
     public static IQueryable<TEntity> ById<TEntity>(this IQueryable<TEntity> query, int id)

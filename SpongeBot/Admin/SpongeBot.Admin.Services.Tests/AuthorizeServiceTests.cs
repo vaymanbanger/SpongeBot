@@ -1,7 +1,6 @@
 ﻿using FluentAssertions;
 using NgSoftware.SpongeBot.Admin.Services.Contracts;
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Models;
-using Xunit;
 
 namespace NgSoftware.SpongeBot.Admin.Services.Tests;
 

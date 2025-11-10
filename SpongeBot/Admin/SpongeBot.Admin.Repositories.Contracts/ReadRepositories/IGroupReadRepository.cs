@@ -17,4 +17,15 @@ public interface IGroupReadRepository
     /// Получает коллекцию архивных <see cref="GroupWithLearnersCount"/>
     /// </summary>
     Task<IReadOnlyCollection<GroupWithLearnersCount>> GetAllArchiveAsync(CancellationToken cancellationToken);
+
+
+    /// <summary>
+    /// Получает <see cref="Group"/> по идентификатору
+    /// </summary>
+    Task<GroupWithLearners?> GetByIdAsync(int id, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Получает <see cref="GroupWithLearners"/> по имени группы, или фамилии
+    /// </summary>
+    Task<IReadOnlyCollection<GroupWithLearners>> GetByGroupNameOrSurnameAsync(string name, CancellationToken cancellationToken);
 }

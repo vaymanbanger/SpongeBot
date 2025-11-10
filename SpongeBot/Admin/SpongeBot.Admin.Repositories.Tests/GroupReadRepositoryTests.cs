@@ -23,6 +23,87 @@ public class GroupReadRepositoryTests : SpongeBotContextInMemory
         groupReadRepository = new GroupReadRepository(Context);
     }
 
+    /// <summary>
+    /// GetByGroupNameOrSurname должен вернуть пустой список
+    /// </summary>
+    [Fact]
+    public async Task GetByGroupNameOrSurnameShouldBeEmpty()
+    {
+        // Arrange
+        var group1 = TestEntityProvider.Shared.Create<Group>(x =>
+        {
+            x.Name = "ИП-22-3";
+            x.DeletedAt = DateTimeOffset.UtcNow;
+        });
+        var group2 = TestEntityProvider.Shared.Create<Group>(
+            x => x.Name = "ИП-24-3");
+        Context.AddRange(group1, group2);
+        await UnitOfWork.SaveChangesAsync();
+
+        // Act
+        var result =
+            await groupReadRepository.GetByGroupNameOrSurnameAsync("ИП-22-3", CancellationToken.None);
+
+        // Assert
+        result.Should().BeEmpty();
+    }
+
+    /// <summary>
+    /// GetByGroupNameOrSurname должен вернуть значение по имени группы
+    /// </summary>
+    [Fact]
+    public async Task GetByGroupNameOrSurnameShouldReturnValueByGroupName()
+    {
+        // Arrange
+        var group1 = TestEntityProvider.Shared.Create<Group>(
+            x=> x.DeletedAt = DateTimeOffset.UtcNow);
+        var group2 = TestEntityProvider.Shared.Create<Group>(
+            x => x.Name = "ИП-24-3");
+        Context.AddRange(group1, group2);
+        await UnitOfWork.SaveChangesAsync();
+
+        // Act
+        var result =
+            await groupReadRepository.GetByGroupNameOrSurnameAsync("ИП-24-3", CancellationToken.None);
+
+        // Assert
+        result.Should().Contain(x => x.Name == "ИП-24-3");
+    }
+
+    /// <summary>
+    /// GetByGroupNameOrSurname должен вернуть значение по фамилии ученика
+    /// </summary>
+    [Fact]
+    public async Task GetByGroupNameOrSurnameShouldReturnValueBySurname()
+    {
+        // Arrange
+        var group1 = TestEntityProvider.Shared.Create<Group>(
+            x=> x.DeletedAt = DateTimeOffset.UtcNow);
+        var group2 = TestEntityProvider.Shared.Create<Group>(
+            x => x.Name = "ИП-24-3");
+        var learner = TestEntityProvider.Shared.Create<Learner>(x =>
+        {
+            x.LastName = "Петушов";
+            x.GroupId = group2.Id;
+            x.Group = group2;
+        });
+        var learner2 = TestEntityProvider.Shared.Create<Learner>(x =>
+        {
+            x.LastName = "Бердников";
+            x.GroupId = group2.Id;
+            x.Group = group2;
+        });
+        Context.AddRange(group1, group2, learner, learner2);
+        await UnitOfWork.SaveChangesAsync();
+
+        // Act
+        var result =
+            await groupReadRepository.GetByGroupNameOrSurnameAsync("Петушов", CancellationToken.None);
+
+        // Assert
+        result.Should().Contain(x => x.Name == "ИП-24-3");
+        result.First().Learners.Should().Contain(x => x.LastName == "Петушов");
+    }
 
     /// <summary>
     /// GetAllActiveAsync должен вернуть пустой список

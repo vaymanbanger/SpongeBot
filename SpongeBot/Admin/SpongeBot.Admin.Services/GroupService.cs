@@ -1,7 +1,12 @@
 ﻿using AutoMapper;
+using NgSoftware.SpongeBot.Admin.Entities;
 using NgSoftware.SpongeBot.Admin.Repositories.Contracts.ReadRepositories;
+using NgSoftware.SpongeBot.Admin.Repositories.Contracts.WriteRepositories;
 using NgSoftware.SpongeBot.Admin.Services.Contracts;
-using NgSoftware.SpongeBot.Admin.Services.Contracts.Models;
+using NgSoftware.SpongeBot.Admin.Services.Contracts.Exceptions;
+using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.Group;
+using NgSoftware.SpongeBot.Common.Core;
+using NgSoftware.SpongeBot.Context.Contracts;
 
 namespace NgSoftware.SpongeBot.Admin.Services;
 
@@ -10,25 +15,88 @@ public class GroupService : IGroupService, IAdminServicesAnchor
 {
     private readonly IMapper mapper;
     private readonly IGroupReadRepository groupReadRepository;
+    private readonly IGroupWriteRepository groupWriteRepository;
+    private readonly IUnitOfWork unitOfWork;
 
     /// <summary>
     /// Инициализирует новый экземпляр <see cref="GroupService"/>
     /// </summary>
-    public GroupService(IGroupReadRepository groupReadRepository, IMapper mapper)
+    public GroupService(IGroupReadRepository groupReadRepository,
+        IMapper mapper,
+        IGroupWriteRepository groupWriteRepository,
+        IUnitOfWork unitOfWork)
     {
         this.groupReadRepository = groupReadRepository;
         this.mapper = mapper;
+        this.groupWriteRepository = groupWriteRepository;
+        this.unitOfWork = unitOfWork;
     }
 
-    async Task<IReadOnlyCollection<GroupModel>> IGroupService.GetAllActiveAsync(CancellationToken cancellationToken)
+    async Task<IReadOnlyCollection<GroupModelWithLearnersCount>> IGroupService.GetAllActiveAsync(CancellationToken cancellationToken)
     {
         var groups = await groupReadRepository.GetAllActiveAsync(cancellationToken);
-        return mapper.Map<IReadOnlyCollection<GroupModel>>(groups);
+        return mapper.Map<IReadOnlyCollection<GroupModelWithLearnersCount>>(groups);
     }
 
-    async Task<IReadOnlyCollection<GroupModel>> IGroupService.GetAllArchiveAsync(CancellationToken cancellationToken)
+    async Task<IReadOnlyCollection<GroupModelWithLearnersCount>> IGroupService.GetAllArchiveAsync(CancellationToken cancellationToken)
     {
         var groups = await groupReadRepository.GetAllArchiveAsync(cancellationToken);
-        return mapper.Map<IReadOnlyCollection<GroupModel>>(groups);
+        return mapper.Map<IReadOnlyCollection<GroupModelWithLearnersCount>>(groups);
+    }
+
+    async Task<GroupModel> IGroupService.GetByIdAsync(int id, CancellationToken cancellationToken)
+    {
+        var result = await groupReadRepository.GetByIdAsync(id, cancellationToken)
+            .OrThrowIfNull(() => new SpongeBobNotFoundException($"Не удалось найти группу с идентификатором {id}"));
+        return mapper.Map<GroupModel>(result);
+    }
+
+    async Task<GroupModel> IGroupService.CreateAsync(GroupCreateModel model, CancellationToken cancellationToken)
+    {
+        var result = new Group
+        {
+            Name = model.Name,
+            Description = model.Description,
+            TelegramChatId = model.TelegramChatId,
+            Learners = model.Learners.Select(x =>  new Learner
+            {
+                FirstName = x.FirstName,
+                LastName = x.LastName,
+                Patronymic = x.Patronymic,
+            }).ToList()
+        };
+
+        groupWriteRepository.Add(result);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+
+        var groupModel = mapper.Map<GroupModel>(result);
+        return groupModel;
+    }
+
+    async Task<GroupModel> IGroupService.UpdateAsync(int id, GroupCreateModel model, CancellationToken cancellationToken)
+    {
+        var groupModel = await groupReadRepository.GetByIdAsync(id, cancellationToken)
+            .OrThrowIfNull(() => new SpongeBobNotFoundException($"Не удалось найти группу с идентификатором {id}"));
+        var group = mapper.Map<Group>(groupModel);
+
+        group.Description = model.Description;
+        group.TelegramChatId = model.TelegramChatId;
+        group.Name = model.Name;
+
+        groupWriteRepository.Update(group);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+
+        var result = mapper.Map<GroupModel>(group);
+        return result;
+    }
+
+    async Task IGroupService.DeleteAsync(int id, CancellationToken cancellationToken)
+    {
+        var groupModel = await groupReadRepository.GetByIdAsync(id, cancellationToken)
+            .OrThrowIfNull(() => new SpongeBobNotFoundException($"Не удалось найти группу с идентификатором {id}"));
+        var group = mapper.Map<Group>(groupModel);
+
+        groupWriteRepository.Delete(group);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 }

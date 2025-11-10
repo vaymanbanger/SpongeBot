@@ -1,4 +1,4 @@
-﻿namespace NgSoftware.SpongeBot.Admin.Services.Contracts.Models;
+﻿namespace NgSoftware.SpongeBot.Admin.Services.Contracts.Models.Group;
 
 /// <summary>
 /// Модель группы
@@ -11,7 +11,7 @@ public class GroupModel : GroupBaseModel
     public int Id { get; set; }
 
     /// <summary>
-    /// Количество учеников
+    /// Навигационное свойство: список учеников
     /// </summary>
-    public int LearnerCount { get; set; }
+    public ICollection<Entities.Learner> Learners { get; set; } = new List<Entities.Learner>();
 }
