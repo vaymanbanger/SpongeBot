@@ -6,6 +6,11 @@ namespace NgSoftware.SpongeBot.Admin.Repositories.Contracts.Models;
 public class AddGroupRequestTableModel
 {
     /// <summary>
+    /// Идентификатор
+    /// </summary>
+    public int Id { get; set; }
+
+    /// <summary>
     /// Название (номер) группы
     /// </summary>
     public string Name { get; set; } = string.Empty;

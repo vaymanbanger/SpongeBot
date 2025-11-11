@@ -23,7 +23,7 @@ public class AddGroupRequestReadRepository(IReader reader) : IAddGroupRequestRea
     {
         var requests = await reader.Read<AddGroupRequest>()
             .NotDeletedAt()
-            .Where(x => x.Name == name)
+            .Where(x => x.Name.Contains(name))
             .ToListAsync(cancellationToken);
 
         return requests.Select(TableModel).ToList();
@@ -38,6 +38,7 @@ public class AddGroupRequestReadRepository(IReader reader) : IAddGroupRequestRea
     {
         return new()
         {
+            Id = x.Id,
             Name = x.Name,
             Description = x.Description,
             LearnersCount = x.Learners.Split('\n')
