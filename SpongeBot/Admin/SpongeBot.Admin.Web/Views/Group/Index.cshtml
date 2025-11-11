@@ -34,7 +34,8 @@
                 <input type="text" class="form-control border-start-0 ps-0">
             </div>
             <div class="btn-group" role="group">
-                <button class="btn btn-outline-secondary">
+                <button class="btn btn-outline-secondary" type="button" data-bs-toggle="offcanvas"
+                        data-bs-target="#offcanvasRight">
                     <i class="bi bi-plus"></i> Добавить
                 </button>
                 <button class="btn btn-outline-secondary">
@@ -62,3 +63,37 @@
         </tr>
     }
 </table>
+
+<div class="offcanvas offcanvas-end shadow-lg border border-2 border-secondary rounded-3" tabindex="-1"
+     id="offcanvasRight" aria-labelledby="offcanvasRightLabel">
+    <div class="offcanvas-header bg-white border-bottom">
+        <h5 id="offcanvasRightLabel">Добавление группы</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Закрыть"></button>
+    </div>
+    <div class="offcanvas-body p-4">
+        <div class="p-4 bg-light rounded-3 h-100 d-flex flex-column border p-2">
+            <p class="text-dark small mb-4">При добавлении группы вы можете перечислить Ф.И.О. участников, которые будут автоматически добавлены
+                в созданную группу. Пишите каждого участника с новой строки, а так же обязательно в формате:
+                Фамилия Имя Отчество</p>
+
+            <div class="mb-3">
+                <input type="text" class="form-control shadow-sm" placeholder="Наименование группы">
+            </div>
+
+            <div class="mb-3">
+                <input class="form-control shadow-sm" rows="2" placeholder="Описание">
+            </div>
+
+            <div class="mb-3">
+                <textarea class="form-control shadow-sm" rows="8" placeholder="Перечислите участников" style="resize: none;"></textarea>
+            </div>
+
+            <div class="mb-3">
+                <input type="text" class="form-control shadow-sm" placeholder="Chat_id канала группы">
+            </div>
+
+            <button type="button" class="btn btn-primary  py-2 shadow-sm" style="width: 60%;">Добавить группу</button>
+        </div>
+    </div>
+</div>
+
