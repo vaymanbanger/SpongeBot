@@ -14,6 +14,14 @@ erDiagram
         int WorkDays
         string TelegramPresenter
     }
+    
+    AddGroupRequest {
+        int Id PK "auto-increments"
+        string Name
+        string Description
+        string Learners
+        long TelegramChatId
+    }
 
     Groups {
         int Id PK "auto-increments"
