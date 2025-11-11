@@ -14,6 +14,7 @@ public class AddGroupRequestReadRepository(IReader reader) : IAddGroupRequestRea
     {
         var requests = await reader.Read<AddGroupRequest>()
             .NotDeletedAt()
+            .OrderBy(x => x.Name)
             .ToListAsync(cancellationToken);
 
         return requests.Select(TableModel).ToList();
@@ -24,6 +25,7 @@ public class AddGroupRequestReadRepository(IReader reader) : IAddGroupRequestRea
         var requests = await reader.Read<AddGroupRequest>()
             .NotDeletedAt()
             .Where(x => x.Name.Contains(name))
+            .OrderBy(x => x.Name)
             .ToListAsync(cancellationToken);
 
         return requests.Select(TableModel).ToList();

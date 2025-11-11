@@ -33,8 +33,8 @@ public class AddGroupRequestReadRepositoryTests : SpongeBotContextInMemory
     public async Task GetAllShouldReturnValues()
     {
         // Arrange
-        var first = entityProvider.Create<AddGroupRequest>();
-        var second = entityProvider.Create<AddGroupRequest>();
+        var first = entityProvider.Create<AddGroupRequest>(x => x.Name = "a");
+        var second = entityProvider.Create<AddGroupRequest>(x => x.Name = "b");
         var deleted = entityProvider.Create<AddGroupRequest>(x => x.DeletedAt = DateTimeOffset.Now);
         Context.AddRange(first, second, deleted);
         await UnitOfWork.SaveChangesAsync();
@@ -151,8 +151,9 @@ public class AddGroupRequestReadRepositoryTests : SpongeBotContextInMemory
         result.Should().BeNull();
     }
 
-    private EquivalencyAssertionOptions<AddGroupRequest> TableModelEquivalencyOpts(EquivalencyAssertionOptions<AddGroupRequest> opts)
+    private static EquivalencyAssertionOptions<AddGroupRequest> TableModelEquivalencyOpts(EquivalencyAssertionOptions<AddGroupRequest> opts)
         => opts
+            .WithStrictOrdering()
             .Excluding(x => x.Learners)
             .Excluding(x => x.TelegramChatId)
             .Excluding(x => x.DeletedAt);
