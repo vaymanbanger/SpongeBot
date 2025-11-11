@@ -13,7 +13,7 @@ public interface IIdentityProvider
     /// <summary>
     /// Идентификатор пользователя
     /// </summary>
-    Guid Id { get; }
+    int Id { get; }
 
     /// <summary>
     /// Клеймы

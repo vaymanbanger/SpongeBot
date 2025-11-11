@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
 using NgSoftware.SpongeBot.Admin.Services.Contracts;
+using NgSoftware.SpongeBot.Admin.Web.Infrastructures.Constants;
 using NgSoftware.SpongeBot.Admin.Web.Models;
 
 namespace NgSoftware.SpongeBot.Admin.Web.Controllers;
@@ -46,7 +47,7 @@ public class AdminController : Controller
 
         var claim = new List<Claim>
         {
-            new(ClaimTypes.Name, loginViewModel.Username)
+            new(WebConstants.Identity.Name, loginViewModel.Username)
         };
         var claimsIdentity = new ClaimsIdentity(claim, CookieAuthenticationDefaults.AuthenticationScheme);
         var claimsPrincipal = new ClaimsPrincipal(claimsIdentity);
