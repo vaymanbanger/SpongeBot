@@ -2,10 +2,11 @@
 using NgSoftware.SpongeBot.Admin.Repositories;
 using NgSoftware.SpongeBot.Admin.Services.AutoMapper;
 using NgSoftware.SpongeBot.Admin.Web.AutoMapper;
+using NgSoftware.SpongeBot.Admin.Web.Infrastructures;
 using NgSoftware.SpongeBot.Common.Core.Implementations;
 using NgSoftware.SpongeBot.Common.Mvc.Extensions;
 using Module = NgSoftware.SpongeBot.Common.Mvc.Module;
-using SpongeBotConfiguration = NgSoftware.SpongeBot.Admin.Web.Infrastructures.SpongeBotConfiguration;
+using SpongeBotConfiguration = NgSoftware.SpongeBot.Admin.Web.Infrastructures.Configuration.SpongeBotConfiguration;
 
 namespace NgSoftware.SpongeBot.Admin.Web.DI;
 
@@ -17,6 +18,8 @@ public class ApiModule : Module
     {
         services.RegisterAsImplementedInterfaces<DateTimeProvider>(ServiceLifetime.Singleton);
         services.RegisterAsImplementedInterfaces<SpongeBotConfiguration>(ServiceLifetime.Singleton);
+        services.RegisterAsImplementedInterfaces<IdentityProvider>(ServiceLifetime.Scoped);
+        services.RegisterAsImplementedInterfaces<DbWriterContext>(ServiceLifetime.Scoped);
         services.RegisterAssemblyInterfacesAssignableTo<IAdminRepositoriesAnchor>(ServiceLifetime.Scoped);
         services.AddSingleton<IMapper>(_ =>
         {

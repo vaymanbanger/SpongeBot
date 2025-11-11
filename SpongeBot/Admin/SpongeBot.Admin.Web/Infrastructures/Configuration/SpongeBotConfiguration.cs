@@ -1,4 +1,4 @@
-﻿namespace NgSoftware.SpongeBot.Admin.Web.Infrastructures;
+﻿namespace NgSoftware.SpongeBot.Admin.Web.Infrastructures.Configuration;
 
 /// <summary>
 /// Конфигурирование проекта
