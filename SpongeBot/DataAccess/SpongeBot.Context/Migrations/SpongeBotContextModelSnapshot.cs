@@ -22,6 +22,40 @@ namespace NgSoftware.SpongeBot.Context.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("NgSoftware.SpongeBot.Admin.Entities.AddGroupRequest", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(4095)
+                        .HasColumnType("character varying(4095)");
+
+                    b.Property<string>("Learners")
+                        .IsRequired()
+                        .HasMaxLength(4095)
+                        .HasColumnType("character varying(4095)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<long>("TelegramChatId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("AddGroupRequests", (string)null);
+                });
+
             modelBuilder.Entity("NgSoftware.SpongeBot.Admin.Entities.Assignment", b =>
                 {
                     b.Property<int>("Id")
