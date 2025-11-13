@@ -1,3 +1,4 @@
+@using NgSoftware.SpongeBot.Context.Entities.Contracts
 @model IReadOnlyCollection<NgSoftware.SpongeBot.Admin.Web.Models.GroupViewModel>
 @{
     ViewData["Title"] = "SpongeBot - Группы";
@@ -70,6 +71,7 @@
         <h5 id="offcanvasRightLabel">Добавление группы</h5>
         <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Закрыть"></button>
     </div>
+    <form class="row g-3 needs-validation" novalidate method="post" >
     <div class="offcanvas-body p-4">
         <div class="p-4 bg-light rounded-3 h-100 d-flex flex-column border p-2">
             <p class="text-dark small mb-4">При добавлении группы вы можете перечислить Ф.И.О. участников, которые будут автоматически добавлены
@@ -77,11 +79,16 @@
                 Фамилия Имя Отчество</p>
 
             <div class="mb-3">
-                <input type="text" class="form-control shadow-sm" placeholder="Наименование группы">
+                <input type="text" class="form-control shadow-sm" placeholder="Наименование группы"
+                       required
+                       maxlength="@EntityConstants.MediumLength">
+                <div class="invalid-feedback">
+                    Введите название группы
+                </div>
             </div>
 
             <div class="mb-3">
-                <input class="form-control shadow-sm" rows="2" placeholder="Описание">
+                <input class="form-control shadow-sm" rows="2" placeholder="Описание" maxlength="@EntityConstants.LongLength">
             </div>
 
             <div class="mb-3">
@@ -89,11 +96,16 @@
             </div>
 
             <div class="mb-3">
-                <input type="text" class="form-control shadow-sm" placeholder="Chat_id канала группы">
+                <input type="text" class="form-control shadow-sm" placeholder="Chat_id   канала группы">
             </div>
 
-            <button type="button" class="btn btn-primary  py-2 shadow-sm" style="width: 60%;">Добавить группу</button>
+            <button type="submit" class="btn btn-primary  py-2 shadow-sm" style="width: 60%;">Добавить группу</button>
         </div>
     </div>
+    </form>
 </div>
 
+@section Scripts
+{
+    <script src="~/js/site.js"></script>
+}
