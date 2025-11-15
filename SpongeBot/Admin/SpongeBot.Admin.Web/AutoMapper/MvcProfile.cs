@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.Group;
 using NgSoftware.SpongeBot.Admin.Web.Models;
+using NgSoftware.SpongeBot.Admin.Web.Models.Group;
 
 namespace NgSoftware.SpongeBot.Admin.Web.AutoMapper;
 

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using NgSoftware.SpongeBot.Admin.Services.Contracts;
 using NgSoftware.SpongeBot.Admin.Web.Models;
+using NgSoftware.SpongeBot.Admin.Web.Models.Group;
 
 namespace NgSoftware.SpongeBot.Admin.Web.Controllers;
 
