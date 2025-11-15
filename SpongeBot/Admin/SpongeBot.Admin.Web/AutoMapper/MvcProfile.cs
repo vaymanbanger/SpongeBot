@@ -1,6 +1,6 @@
 ﻿using AutoMapper;
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.Group;
-using NgSoftware.SpongeBot.Admin.Web.Models;
+using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.Learner;
 using NgSoftware.SpongeBot.Admin.Web.Models.Group;
 
 namespace NgSoftware.SpongeBot.Admin.Web.AutoMapper;
@@ -17,5 +17,7 @@ public class MvcProfile : Profile
     {
         CreateMap<GroupModelWithLearnersCount, GroupViewModel>(MemberList.Destination).ReverseMap();
         CreateMap<GroupModel, GroupViewModel>(MemberList.Destination).ReverseMap();
+
+        CreateMap<GroupCreateModel, GroupCreateViewModel>(MemberList.Destination).ReverseMap();
     }
 }

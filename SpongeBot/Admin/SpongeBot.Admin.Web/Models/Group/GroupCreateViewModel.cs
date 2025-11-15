@@ -1,7 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
-using NgSoftware.SpongeBot.Admin.Web.Models.Learner;
-
-namespace NgSoftware.SpongeBot.Admin.Web.Models.Group;
+﻿namespace NgSoftware.SpongeBot.Admin.Web.Models.Group;
 
 /// <summary>
 /// Модель для создания/редактирования группы
@@ -9,8 +6,7 @@ namespace NgSoftware.SpongeBot.Admin.Web.Models.Group;
 public class GroupCreateViewModel : GroupBaseViewModel
 {
     /// <summary>
-    /// Идентификаторы <see cref="Learner"/>
+    /// Ученики
     /// </summary>
-    [Required(AllowEmptyStrings = true)]
-    public ICollection<LearnerCreateViewModel> Learners { get; set; } =  new List<LearnerCreateViewModel>();
+    public string Learners { get; set; } =  string.Empty;
 }
