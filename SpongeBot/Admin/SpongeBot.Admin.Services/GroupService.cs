@@ -65,7 +65,10 @@ public class GroupService : IGroupService, IAdminServicesAnchor
                 Patronymic = x.Patronymic,
             }).ToList()
         };
-
+        foreach (var learner in result.Learners)
+        {
+            learnerWriteRepository.Add(learner);
+        }
         groupWriteRepository.Add(result);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 

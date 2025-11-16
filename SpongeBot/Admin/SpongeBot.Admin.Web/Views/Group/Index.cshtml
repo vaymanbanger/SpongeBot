@@ -95,10 +95,10 @@
             </div>
 
             <div class="mb-3">
-                <textarea class="form-control shadow-sm" rows="8"
+                <textarea class="form-control shadow-sm" id="learnersTextArea" rows="8"
                         placeholder="Перечислите участников" style="resize: none;"
                         asp-for="GroupCreateViewModel.Learners"></textarea>
-                <span class="text-danger" asp-validation-for="GroupCreateViewModel.Learners"></span>
+                <span id="learnersError" class="text-danger" asp-validation-for="GroupCreateViewModel.Learners"></span>
             </div>
 
             <div class="mb-3">

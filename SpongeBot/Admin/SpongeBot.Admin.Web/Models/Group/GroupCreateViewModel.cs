@@ -1,4 +1,5 @@
-﻿namespace NgSoftware.SpongeBot.Admin.Web.Models.Group;
+﻿
+namespace NgSoftware.SpongeBot.Admin.Web.Models.Group;
 
 /// <summary>
 /// Модель для создания/редактирования группы
@@ -8,5 +9,5 @@ public class GroupCreateViewModel : GroupBaseViewModel
     /// <summary>
     /// Ученики
     /// </summary>
-    public string Learners { get; set; } =  string.Empty;
+    public string? Learners { get; set; }
 }

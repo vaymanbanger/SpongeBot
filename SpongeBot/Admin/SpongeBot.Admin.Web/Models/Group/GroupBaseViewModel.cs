@@ -20,10 +20,10 @@ public class GroupBaseViewModel
     /// Описание
     /// </summary>
     [StringLengthWithConstants(EntityConstants.LongLength)]
-    public string Description { get; set; } = string.Empty;
+    public string? Description { get; set; }
 
     /// <summary>
     /// Уникальный идентификатор Telegram чата группы
     /// </summary>
-    public long TelegramChatId  { get; set; }
+    public long? TelegramChatId  { get; set; }
 }
