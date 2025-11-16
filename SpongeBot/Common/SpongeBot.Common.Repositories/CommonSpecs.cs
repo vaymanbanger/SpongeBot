@@ -13,7 +13,7 @@ public static class CommonSpecs
     /// <summary>
     /// Активные. Не удаленные.
     /// </summary>
-    public static IQueryable<TEntity> NotDeletedAt<TEntity>(this IQueryable<TEntity> query)
+    public static IQueryable<TEntity> NotDeletedAt<TEntity>(this IQueryable<TEntity> query, bool apply = true)
         where TEntity : class, IEntitySoftDeleted
         => query.Where(x => x.DeletedAt == null);
 

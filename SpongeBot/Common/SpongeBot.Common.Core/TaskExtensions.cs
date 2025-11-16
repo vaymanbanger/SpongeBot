@@ -17,6 +17,7 @@ public static class TaskExtensions
     /// </summary>
     public static Task AndThrowIfTrue<TException>(this Task<bool> task, Func<TException> exception)
         where TException : Exception
+    // ReSharper disable once ParameterOnlyUsedForPreconditionCheck.Local
         => task.ContinueWith(x =>
         {
             if (x.Result)
