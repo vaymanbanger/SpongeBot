@@ -17,6 +17,7 @@ public class GroupService : IGroupService, IAdminServicesAnchor
     private readonly IGroupReadRepository groupReadRepository;
     private readonly IGroupWriteRepository groupWriteRepository;
     private readonly IUnitOfWork unitOfWork;
+    private readonly ILearnerWriteRepository learnerWriteRepository;
 
     /// <summary>
     /// Инициализирует новый экземпляр <see cref="GroupService"/>
@@ -24,12 +25,14 @@ public class GroupService : IGroupService, IAdminServicesAnchor
     public GroupService(IGroupReadRepository groupReadRepository,
         IMapper mapper,
         IGroupWriteRepository groupWriteRepository,
-        IUnitOfWork unitOfWork)
+        IUnitOfWork unitOfWork,
+        ILearnerWriteRepository learnerWriteRepository)
     {
         this.groupReadRepository = groupReadRepository;
         this.mapper = mapper;
         this.groupWriteRepository = groupWriteRepository;
         this.unitOfWork = unitOfWork;
+        this.learnerWriteRepository = learnerWriteRepository;
     }
 
     async Task<IReadOnlyCollection<GroupModelWithLearnersCount>> IGroupService.GetAllActiveAsync(CancellationToken cancellationToken)
@@ -65,11 +68,14 @@ public class GroupService : IGroupService, IAdminServicesAnchor
                 Patronymic = x.Patronymic,
             }).ToList()
         };
+        groupWriteRepository.Add(result);
+
         foreach (var learner in result.Learners)
         {
+            learner.GroupId = result.Id;
             learnerWriteRepository.Add(learner);
         }
-        groupWriteRepository.Add(result);
+
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
         var groupModel = mapper.Map<GroupModel>(result);

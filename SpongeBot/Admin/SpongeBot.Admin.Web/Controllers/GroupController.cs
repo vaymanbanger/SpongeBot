@@ -75,7 +75,7 @@ public class GroupController : Controller
             requestModel.Learners = ParseLearners(model.GroupCreateViewModel.Learners);
         }
 
-        var groups = await groupService.CreateAsync(requestModel, cancellationToken);
+        await groupService.CreateAsync(requestModel, cancellationToken);
 
         return RedirectToAction("Index");
     }
