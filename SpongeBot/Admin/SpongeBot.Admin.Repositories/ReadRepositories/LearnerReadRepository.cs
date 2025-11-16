@@ -19,12 +19,12 @@ public class LearnerReadRepository : ILearnerReadRepository, IAdminRepositoriesA
         this.reader = reader;
     }
 
-    Task<IReadOnlyCollection<Learner>> ILearnerReadRepository.GetAllAsync(int groupId, CancellationToken cancellationToken)
+    Task<IReadOnlyCollection<Learner>> ILearnerReadRepository.GetAllByGroupIdAsync(int groupId, CancellationToken cancellationToken)
         => reader.Read<Learner>()
             .Where(x => x.GroupId == groupId)
             .ToReadOnlyCollectionAsync(cancellationToken);
 
-    Task<Learner?> ILearnerReadRepository.GetByIdAsync(int id, CancellationToken cancellationToken) 
+    Task<Learner?> ILearnerReadRepository.GetByIdAsync(int id, CancellationToken cancellationToken)
         => reader.Read<Learner>()
             .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
 }

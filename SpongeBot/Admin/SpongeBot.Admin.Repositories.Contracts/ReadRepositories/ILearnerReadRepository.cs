@@ -10,8 +10,8 @@ public interface ILearnerReadRepository
     /// <summary>
     /// Получает коллекцию <see cref="Learner"/> по id группы
     /// </summary>
-    Task<IReadOnlyCollection<Learner>> GetAllAsync(int groupId, CancellationToken cancellationToken);
-    
+    Task<IReadOnlyCollection<Learner>> GetAllByGroupIdAsync(int groupId, CancellationToken cancellationToken);
+
     /// <summary>
     /// Получает <see cref="Learner"/> по идентификатору
     /// </summary>
