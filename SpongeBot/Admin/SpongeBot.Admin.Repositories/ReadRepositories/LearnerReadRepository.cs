@@ -1,0 +1,30 @@
+﻿using Microsoft.EntityFrameworkCore;
+using NgSoftware.SpongeBot.Admin.Entities;
+using NgSoftware.SpongeBot.Admin.Repositories.Contracts.ReadRepositories;
+using NgSoftware.SpongeBot.Common.Repositories;
+using NgSoftware.SpongeBot.Context.Contracts;
+
+namespace NgSoftware.SpongeBot.Admin.Repositories.ReadRepositories;
+
+/// <inheritdoc cref="ILearnerReadRepository"/>
+public class LearnerReadRepository : ILearnerReadRepository, IAdminRepositoriesAnchor
+{
+    private readonly IReader reader;
+
+    /// <summary>
+    /// Инициализирует новый экземпляр <see cref="LearnerReadRepository"/>
+    /// </summary>
+    public LearnerReadRepository(IReader reader)
+    {
+        this.reader = reader;
+    }
+
+    Task<IReadOnlyCollection<Learner>> ILearnerReadRepository.GetAllAsync(int groupId, CancellationToken cancellationToken)
+        => reader.Read<Learner>()
+            .Where(x => x.GroupId == groupId)
+            .ToReadOnlyCollectionAsync(cancellationToken);
+
+    Task<Learner?> ILearnerReadRepository.GetByIdAsync(int id, CancellationToken cancellationToken) 
+        => reader.Read<Learner>()
+            .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+}
