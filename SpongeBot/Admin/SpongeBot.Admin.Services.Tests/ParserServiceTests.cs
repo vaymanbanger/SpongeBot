@@ -37,7 +37,7 @@ public class ParserServiceTests
 
 
     /// <summary>
-    /// ParseLearners должен вернуть значение
+    /// ParseLearners должен быть пустым
     /// </summary>
     [Fact]
     public void ParseLearnersShouldBeEmpty()
