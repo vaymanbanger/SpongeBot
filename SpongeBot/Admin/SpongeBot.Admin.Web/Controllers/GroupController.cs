@@ -76,6 +76,8 @@ public class GroupController : Controller
             requestModel.Learners = parserService.ParseLearners(model.GroupCreateViewModel.Learners);
         }
 
+        // TODO:  После вливания в мастер задачи #43 будет выполнена задача
+
         await groupService.CreateAsync(requestModel, cancellationToken);
 
         return RedirectToAction("Index");
