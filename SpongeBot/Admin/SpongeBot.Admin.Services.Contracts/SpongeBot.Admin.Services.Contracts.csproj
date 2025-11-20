@@ -9,6 +9,7 @@
     </PropertyGroup>
 
     <ItemGroup>
+      <ProjectReference Include="..\..\Common\SpongeBot.Common.Core.Contracts\SpongeBot.Common.Core.Contracts.csproj" />
       <ProjectReference Include="..\SpongeBot.Admin.Entities\SpongeBot.Admin.Entities.csproj" />
       <ProjectReference Include="..\SpongeBot.Admin.Repositories.Contracts\SpongeBot.Admin.Repositories.Contracts.csproj" />
     </ItemGroup>
