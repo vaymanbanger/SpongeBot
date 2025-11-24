@@ -1,4 +1,4 @@
-﻿using Ahatornn.TestGenerator;
+using Ahatornn.TestGenerator;
 using FluentValidation.TestHelper;
 using NgSoftware.SpongeBot.Admin.Repositories.ReadRepositories;
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.Group;
