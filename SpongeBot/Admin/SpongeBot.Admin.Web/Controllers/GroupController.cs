@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using NgSoftware.SpongeBot.Admin.Services.Contracts;
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.Group;
 using NgSoftware.SpongeBot.Admin.Web.Models.Group;
+using NgSoftware.SpongeBot.Common.Core.Contracts;
 
 namespace NgSoftware.SpongeBot.Admin.Web.Controllers;
 
@@ -16,15 +17,18 @@ public class GroupController : Controller
     private readonly IGroupService  groupService;
     private readonly IMapper mapper;
     private readonly IParserService parserService;
+    private readonly IValidateService validateService;
 
     /// <summary>
     /// Инициализирует новый экземпляр <see cref="GroupController"/>
     /// </summary>
-    public GroupController(IGroupService groupService, IMapper mapper, IParserService parserService)
+    public GroupController(IGroupService groupService, IMapper mapper, IParserService parserService,
+        IValidateService validateService)
     {
         this.groupService = groupService;
         this.mapper = mapper;
         this.parserService = parserService;
+        this.validateService = validateService;
     }
 
     /// <summary>
@@ -76,8 +80,8 @@ public class GroupController : Controller
             requestModel.Learners = parserService.ParseLearners(model.GroupCreateViewModel.Learners);
         }
 
-        // TODO:  После вливания в мастер задачи #43 будет выполнена задача #46
-
+        await validateService.ValidateAsync(requestModel, cancellationToken);
+        await validateService.ValidateAsync(requestModel.Learners, cancellationToken);
         await groupService.CreateAsync(requestModel, cancellationToken);
 
         return RedirectToAction("Index");
