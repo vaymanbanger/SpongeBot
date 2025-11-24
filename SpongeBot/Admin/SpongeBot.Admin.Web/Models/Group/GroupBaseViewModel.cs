@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using NgSoftware.SpongeBot.Admin.Web.Attributes;
 using NgSoftware.SpongeBot.Context.Entities.Contracts;
 
@@ -25,5 +25,5 @@ public class GroupBaseViewModel
     /// <summary>
     /// Уникальный идентификатор Telegram чата группы
     /// </summary>
-    public long? TelegramChatId  { get; set; }
+    public long? TelegramChatId { get; set; }
 }

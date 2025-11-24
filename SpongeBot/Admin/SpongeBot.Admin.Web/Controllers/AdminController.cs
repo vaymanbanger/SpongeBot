@@ -58,7 +58,7 @@ public class AdminController : Controller
             return Redirect(loginViewModel.ReturnUrl);
         }
 
-        return RedirectToAction("Index","Home");
+        return RedirectToAction("Index", "Home");
     }
 
     /// <summary>

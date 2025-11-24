@@ -48,5 +48,7 @@
     <PackageVersion Include="FluentAssertions" Version="[7.1.0]" />
     <PackageVersion Include="Ahatornn.TestGenerator" Version="1.0.18" />
     <PackageVersion Include="Moq" Version="4.20.70" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.NetAnalyzers" Version="9.0.0" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp.CodeStyle" Version="4.11.0" />
   </ItemGroup>
 </Project>

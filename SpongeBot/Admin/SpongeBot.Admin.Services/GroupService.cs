@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using NgSoftware.SpongeBot.Admin.Entities;
 using NgSoftware.SpongeBot.Admin.Repositories.Contracts.ReadRepositories;
 using NgSoftware.SpongeBot.Admin.Repositories.Contracts.WriteRepositories;
@@ -61,7 +61,7 @@ public class GroupService : IGroupService, IAdminServicesAnchor
             Name = model.Name,
             Description = model.Description,
             TelegramChatId = model.TelegramChatId,
-            Learners = model.Learners.Select(x =>  new Learner
+            Learners = model.Learners.Select(x => new Learner
             {
                 FirstName = x.FirstName,
                 LastName = x.LastName,
