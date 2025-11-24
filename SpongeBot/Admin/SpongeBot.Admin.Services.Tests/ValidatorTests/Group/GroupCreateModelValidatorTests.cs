@@ -24,6 +24,14 @@ public class GroupCreateModelValidatorTests : SpongeBotContextInMemory
     {
         validator = new(new GroupReadRepository(Context));
         entityProvider = TestGeneratorFactory.Create();
+        entityProvider.AddPreset<GroupCreateModel>(x => x.Learners =
+            [
+                new LearnerCreateModel
+                {
+                    FirstName = "Мага",
+                    LastName = "Абдулгаджиев"
+                }
+            ]);
     }
 
     /// <summary>
@@ -122,7 +130,6 @@ public class GroupCreateModelValidatorTests : SpongeBotContextInMemory
         {
             x.Learners =
             [
-                new LearnerCreateModel { FirstName = "Мага", LastName = "Абдулгаджиев"},
                 new LearnerCreateModel { FirstName = "Магистр", LastName = ""}
             ];
         });
@@ -145,8 +152,7 @@ public class GroupCreateModelValidatorTests : SpongeBotContextInMemory
         {
             x.Learners =
             [
-                new LearnerCreateModel { FirstName = new string('a', EntityConstants.ShortLength + 1), LastName = "Абдулгаджиев"},
-                new LearnerCreateModel { FirstName = "Магистр", LastName = "Чукчаев"}
+                new LearnerCreateModel { FirstName = new string('a', EntityConstants.ShortLength + 1), LastName = "Абдулгаджиев"}
             ];
         });
 
@@ -168,7 +174,6 @@ public class GroupCreateModelValidatorTests : SpongeBotContextInMemory
         {
             x.Learners =
             [
-                new LearnerCreateModel { FirstName = "Мага", LastName = "Абдулгаджиев"},
                 new LearnerCreateModel { FirstName = "Магистр", LastName = new string('a', EntityConstants.ShortLength + 1)}
             ];
         });
@@ -191,7 +196,6 @@ public class GroupCreateModelValidatorTests : SpongeBotContextInMemory
         {
             x.Learners =
             [
-                new LearnerCreateModel { FirstName = "Мага", LastName = "Абдулгаджиев"},
                 new LearnerCreateModel { FirstName = "Магистр", LastName = "Азаматов",
                     Patronymic = new string('a', EntityConstants.ShortLength + 1)}
             ];
