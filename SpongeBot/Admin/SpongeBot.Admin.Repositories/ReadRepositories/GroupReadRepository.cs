@@ -1,4 +1,4 @@
-﻿using System.Linq.Expressions;
+using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using NgSoftware.SpongeBot.Admin.Entities;
 using NgSoftware.SpongeBot.Admin.Repositories.Contracts.Models;
@@ -56,7 +56,10 @@ public class GroupReadRepository : IGroupReadRepository, IAdminRepositoriesAncho
             TelegramChatId = g.TelegramChatId,
             Learners = g.Learners.Select(l => new Learner
             {
-                Id = l.Id, FirstName = l.FirstName, LastName = l.LastName, GroupId = l.GroupId,
+                Id = l.Id,
+                FirstName = l.FirstName,
+                LastName = l.LastName,
+                GroupId = l.GroupId,
             })
         };
 

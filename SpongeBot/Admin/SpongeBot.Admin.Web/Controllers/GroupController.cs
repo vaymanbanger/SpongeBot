@@ -14,7 +14,7 @@ namespace NgSoftware.SpongeBot.Admin.Web.Controllers;
 [Authorize]
 public class GroupController : Controller
 {
-    private readonly IGroupService  groupService;
+    private readonly IGroupService groupService;
     private readonly IMapper mapper;
     private readonly IParserService parserService;
     private readonly IValidateService validateService;
@@ -60,18 +60,18 @@ public class GroupController : Controller
             GroupViewModels = mapper.Map<IReadOnlyCollection<GroupViewModel>>(groups)
         };
 
-        return View("Index",groupIndex);
+        return View("Index", groupIndex);
     }
 
     /// <summary>
     /// Добавление группы
     /// </summary>
     [HttpPost]
-    public async Task<IActionResult> Create(GroupIndexViewModel model,CancellationToken cancellationToken)
+    public async Task<IActionResult> Create(GroupIndexViewModel model, CancellationToken cancellationToken)
     {
         if (!ModelState.IsValid)
         {
-            return View("Index",model);
+            return View("Index", model);
         }
 
         var requestModel = mapper.Map<GroupCreateModel>(model.GroupCreateViewModel);

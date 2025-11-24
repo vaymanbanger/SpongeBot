@@ -30,5 +30,8 @@ public class AddGroupRequestConfiguration : IEntityTypeConfiguration<AddGroupReq
 
         builder.Property(x => x.TelegramChatId)
             .IsRequired();
+        builder.HasIndex(x => x.Name)
+            .IsUnique()
+            .HasDatabaseName($"IX_{nameof(AddGroupRequest)}_{nameof(AddGroupRequest.Name)}");
     }
 }

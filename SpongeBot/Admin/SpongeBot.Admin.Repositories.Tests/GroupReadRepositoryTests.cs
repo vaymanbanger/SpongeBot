@@ -1,4 +1,4 @@
-﻿using Ahatornn.TestGenerator;
+using Ahatornn.TestGenerator;
 using FluentAssertions;
 using NgSoftware.SpongeBot.Admin.Entities;
 using NgSoftware.SpongeBot.Admin.Repositories.Contracts.ReadRepositories;
@@ -56,7 +56,7 @@ public class GroupReadRepositoryTests : SpongeBotContextInMemory
     {
         // Arrange
         var group1 = TestEntityProvider.Shared.Create<Group>(
-            x=> x.DeletedAt = DateTimeOffset.UtcNow);
+            x => x.DeletedAt = DateTimeOffset.UtcNow);
         var group2 = TestEntityProvider.Shared.Create<Group>(
             x => x.Name = "ИП-24-3");
         Context.AddRange(group1, group2);
@@ -78,7 +78,7 @@ public class GroupReadRepositoryTests : SpongeBotContextInMemory
     {
         // Arrange
         var group1 = TestEntityProvider.Shared.Create<Group>(
-            x=> x.DeletedAt = DateTimeOffset.UtcNow);
+            x => x.DeletedAt = DateTimeOffset.UtcNow);
         var group2 = TestEntityProvider.Shared.Create<Group>(
             x => x.Name = "ИП-24-3");
         var learner = TestEntityProvider.Shared.Create<Learner>(x =>
@@ -113,7 +113,7 @@ public class GroupReadRepositoryTests : SpongeBotContextInMemory
     {
         // Arrange
         var group1 = TestEntityProvider.Shared.Create<Group>(
-            x=> x.DeletedAt = DateTimeOffset.UtcNow);
+            x => x.DeletedAt = DateTimeOffset.UtcNow);
         Context.AddRange(group1);
         await UnitOfWork.SaveChangesAsync();
 
@@ -134,7 +134,7 @@ public class GroupReadRepositoryTests : SpongeBotContextInMemory
         // Arrange
         var group1 = TestEntityProvider.Shared.Create<Group>();
         var group2 = TestEntityProvider.Shared.Create<Group>(
-            x=> x.DeletedAt = DateTimeOffset.UtcNow);
+            x => x.DeletedAt = DateTimeOffset.UtcNow);
         var group3 = TestEntityProvider.Shared.Create<Group>();
         Context.AddRange(group1, group2, group3);
         await UnitOfWork.SaveChangesAsync();
@@ -176,9 +176,9 @@ public class GroupReadRepositoryTests : SpongeBotContextInMemory
         // Arrange
         var group1 = TestEntityProvider.Shared.Create<Group>();
         var group2 = TestEntityProvider.Shared.Create<Group>(
-            x=> x.DeletedAt = DateTimeOffset.UtcNow);
+            x => x.DeletedAt = DateTimeOffset.UtcNow);
         var group3 = TestEntityProvider.Shared.Create<Group>(
-            x=> x.DeletedAt = DateTimeOffset.UtcNow);
+            x => x.DeletedAt = DateTimeOffset.UtcNow);
         Context.AddRange(group1, group2, group3);
         await UnitOfWork.SaveChangesAsync();
 

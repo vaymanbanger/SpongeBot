@@ -1,4 +1,4 @@
-﻿using Ahatornn.TestGenerator;
+using Ahatornn.TestGenerator;
 using AutoMapper;
 using FluentAssertions;
 using NgSoftware.SpongeBot.Admin.Entities;
@@ -49,14 +49,14 @@ public class GroupServiceTests : SpongeBotContextInMemory
         await UnitOfWork.SaveChangesAsync();
 
         // Act
-        var result= () => groupService.GetByIdAsync(testGroup.Id, CancellationToken.None);
+        var result = () => groupService.GetByIdAsync(testGroup.Id, CancellationToken.None);
 
         // Assert
         await result.Should().ThrowAsync<SpongeBobNotFoundException>();
     }
 
     /// <summary>
-    /// GetByIdAsync олжен выбросить ошибку о несуществующем Id группы
+    /// GetByIdAsync должен выбросить ошибку о несуществующем Id группы
     /// </summary>
     [Fact]
     public async Task GetByIdAsyncShouldThrowExceptionByGroupId()
@@ -67,7 +67,7 @@ public class GroupServiceTests : SpongeBotContextInMemory
         await UnitOfWork.SaveChangesAsync();
 
         // Act
-        var result= () => groupService.GetByIdAsync(0, CancellationToken.None);
+        var result = () => groupService.GetByIdAsync(0, CancellationToken.None);
 
         // Assert
         await result.Should().ThrowAsync<SpongeBobNotFoundException>();
