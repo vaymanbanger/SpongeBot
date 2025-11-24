@@ -1,6 +1,7 @@
+using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using NgSoftware.SpongeBot.Admin.Entities;
-using NgSoftware.SpongeBot.Admin.Repositories.Contracts.Models;
+using NgSoftware.SpongeBot.Admin.Repositories.Contracts.Models.AddGroupRequest;
 using NgSoftware.SpongeBot.Admin.Repositories.Contracts.ReadRepositories;
 using NgSoftware.SpongeBot.Common.Repositories;
 using NgSoftware.SpongeBot.Context.Contracts;
@@ -10,41 +11,34 @@ namespace NgSoftware.SpongeBot.Admin.Repositories.ReadRepositories;
 /// <inheritdoc cref="IAddGroupRequestReadRepository"/>
 public class AddGroupRequestReadRepository(IReader reader) : IAddGroupRequestReadRepository, IAdminRepositoriesAnchor
 {
-    async Task<IReadOnlyCollection<AddGroupRequestTableModel>> IAddGroupRequestReadRepository.GetAll(CancellationToken cancellationToken)
+    Task<IReadOnlyCollection<AddGroupRequestTableModel>> IAddGroupRequestReadRepository.GetAll(AddGroupRequestFilter filter,
+        CancellationToken cancellationToken)
     {
-        var requests = await reader.Read<AddGroupRequest>()
+        return reader.Read<AddGroupRequest>()
             .NotDeletedAt()
             .OrderBy(x => x.Name)
-            .ToListAsync(cancellationToken);
+            .Where(x => x.Name.Contains(filter.Name))
+            .Select(TableModel())
+            .ToReadOnlyCollectionAsync(cancellationToken);
 
-        return requests.Select(TableModel).ToList();
     }
 
-    async Task<IReadOnlyCollection<AddGroupRequestTableModel>> IAddGroupRequestReadRepository.GetByName(string name, CancellationToken cancellationToken)
-    {
-        var requests = await reader.Read<AddGroupRequest>()
+    Task<AddGroupRequest?> IAddGroupRequestReadRepository.GetByName(string name, CancellationToken cancellationToken)
+        => reader.Read<AddGroupRequest>()
             .NotDeletedAt()
-            .Where(x => x.Name.Contains(name))
-            .OrderBy(x => x.Name)
-            .ToListAsync(cancellationToken);
-
-        return requests.Select(TableModel).ToList();
-    }
+            .SingleOrDefaultAsync(x => x.Name == name, cancellationToken);
 
     Task<AddGroupRequest?> IAddGroupRequestReadRepository.GetById(int id, CancellationToken cancellationToken)
         => reader.Read<AddGroupRequest>()
             .NotDeletedAt()
             .SingleOrDefaultAsync(x => x.Id == id, cancellationToken);
 
-    private static AddGroupRequestTableModel TableModel(AddGroupRequest x)
-    {
-        return new()
+    private static Expression<Func<AddGroupRequest, AddGroupRequestTableModel>> TableModel()
+        => x => new()
         {
             Id = x.Id,
             Name = x.Name,
             Description = x.Description,
-            LearnersCount = x.Learners.Split('\n')
-                .Count(string.IsNullOrWhiteSpace)
+            LearnersCount = x.LearnersCount,
         };
-    }
 }

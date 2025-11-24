@@ -1,6 +1,7 @@
 using NgSoftware.SpongeBot.Common.Core.Contracts.Models;
 
 namespace NgSoftware.SpongeBot.Admin.Services.Contracts.Exceptions;
+
 /// <summary>
 /// Ошибки валидации
 /// </summary>

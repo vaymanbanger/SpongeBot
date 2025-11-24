@@ -14,11 +14,11 @@ public class ParserService : IParserService, IAdminServicesAnchor
             return learners;
         }
 
-        var lines = input.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries);
+        var lines = input.Split(new char[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
 
         foreach (var line in lines)
         {
-            var words = line.Trim().Split([' '], StringSplitOptions.RemoveEmptyEntries);
+            var words = line.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
 
             switch (words.Length)
             {

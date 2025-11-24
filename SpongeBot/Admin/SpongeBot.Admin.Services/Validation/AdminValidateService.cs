@@ -13,6 +13,7 @@ public class AdminValidateService : ValidateService, IAdminValidateService, IAdm
     /// Инициализирует новый экземпляр <see cref="AdminValidateService"/>
     /// </summary>
     public AdminValidateService(IEnumerable<IAdminValidator> validators) : base(validators) { }
+
     /// <inheritdoc />
     protected override Task ErrorsHandle(IEnumerable<ValidationFailure> validationFailures)
     {
