@@ -1,4 +1,4 @@
-﻿using NgSoftware.SpongeBot.Admin.Entities;
+using NgSoftware.SpongeBot.Admin.Entities;
 using NgSoftware.SpongeBot.Admin.Repositories.Contracts.WriteRepositories;
 using NgSoftware.SpongeBot.Common.Repositories;
 using NgSoftware.SpongeBot.Context.Contracts;

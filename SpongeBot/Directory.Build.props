@@ -20,8 +20,6 @@
     <PackageReference Include="xunit" />
     <PackageReference Include="xunit.runner.visualstudio" />
     <PackageReference Include="FluentAssertions" />
-    <PackageReference Include="System.Net.Http" />
-    <PackageReference Include="System.Text.RegularExpressions" />
     <PackageReference Include="Ahatornn.TestGenerator" />
     <PackageReference Include="Newtonsoft.Json" />
     <PackageReference Include="Moq" />

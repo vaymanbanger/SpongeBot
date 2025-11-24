@@ -1,0 +1,17 @@
+﻿namespace NgSoftware.SpongeBot.Admin.Web.Models.Group;
+
+/// <summary>
+/// Модель для отображения в индексе
+/// </summary>
+public class GroupIndexViewModel
+{
+    /// <summary>
+    /// Модель группы
+    /// </summary>
+    public IReadOnlyCollection<GroupViewModel> GroupViewModels { get; set; } = new List<GroupViewModel>();
+
+    /// <summary>
+    /// Модель создания группы
+    /// </summary>
+    public GroupCreateViewModel GroupCreateViewModel { get; set; } = new();
+}
