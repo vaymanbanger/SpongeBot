@@ -81,7 +81,6 @@ public class GroupController : Controller
         }
 
         await validateService.ValidateAsync(requestModel, cancellationToken);
-        await validateService.ValidateAsync(requestModel.Learners, cancellationToken);
         await groupService.CreateAsync(requestModel, cancellationToken);
 
         return RedirectToAction("Index");

@@ -18,7 +18,7 @@ public class GroupConfiguration : IEntityTypeConfiguration<Group>
 
         builder.Property(e => e.Name)
             .IsRequired()
-            .HasMaxLength(EntityConstants.MediumLength);
+            .HasMaxLength(EntityConstants.ShortLength);
 
         builder.Property(e => e.Description)
             .IsRequired()

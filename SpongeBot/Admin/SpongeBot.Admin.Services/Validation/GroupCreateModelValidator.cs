@@ -22,16 +22,22 @@ public class GroupCreateModelValidator : AbstractValidator<GroupCreateModel>, IA
                 return !found.Any();
             }).WithMessage("Наименованиие группы уже занято")
             .NotEmpty().WithMessage("Наименование группы не может быть пустым")
-            .MaximumLength(EntityConstants.MediumLength)
-            .WithMessage($"У наименования должно быть меньше {EntityConstants.MediumLength} символов");
+            .MaximumLength(EntityConstants.ShortLength)
+            .WithMessage($"У наименования должно быть меньше {EntityConstants.ShortLength} символов");
 
         RuleFor(x => x.Description)
             .MaximumLength(EntityConstants.LongLength)
             .WithMessage($"У описания должно быть меньше {EntityConstants.LongLength} символов");
 
         RuleFor(x => x.Learners)
-            .Must(x => x.All(y => string.IsNullOrWhiteSpace(y.FirstName)
-                                  && string.IsNullOrWhiteSpace(y.LastName)))
-            .WithMessage("Список учащихся должен содержать по одному ФИО на строку. В ФИО должны быть хотя бы имя и фамилия");
+            .Must(x => x.All(y =>
+                !string.IsNullOrWhiteSpace(y.FirstName)
+                && !string.IsNullOrWhiteSpace(y.LastName)))
+            .WithMessage("Список учащихся должен содержать по одному ФИО на строку. В ФИО должны быть хотя бы имя и фамилия")
+            .Must(x => x.All(y =>
+                y.FirstName.Length <= EntityConstants.ShortLength &&
+                y.LastName.Length <= EntityConstants.ShortLength &&
+                (string.IsNullOrWhiteSpace(y.Patronymic) || y.Patronymic.Length <= EntityConstants.ShortLength)))
+            .WithMessage($"Имя, фамилия и отчество (если указано) не должны превышать {EntityConstants.ShortLength} символов");
     }
 }
