@@ -226,7 +226,7 @@ dotnet_analyzer_diagnostic.category-Performance.severity = suggestion
 
 # Verifier library settings for approval testing
 [*.{received,verified}.{json,txt,xml}]
-charset = utf-8-bom
+charset = utf-8
 end_of_line = lf
 indent_size = unset
 indent_style = unset
