@@ -1,0 +1,183 @@
+using Ahatornn.TestGenerator;
+using AutoMapper;
+using FluentAssertions;
+using FluentAssertions.Equivalency;
+using NgSoftware.SpongeBot.Admin.Entities;
+using NgSoftware.SpongeBot.Admin.Repositories.ReadRepositories;
+using NgSoftware.SpongeBot.Admin.Repositories.WriteRepositories;
+using NgSoftware.SpongeBot.Admin.Services.AutoMapper;
+using NgSoftware.SpongeBot.Admin.Services.Contracts;
+using NgSoftware.SpongeBot.Admin.Services.Contracts.Exceptions;
+using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.Learner;
+using NgSoftware.SpongeBot.Context.Tests;
+
+namespace NgSoftware.SpongeBot.Admin.Services.Tests;
+
+/// <summary>
+/// Тесты на <see cref="LearnerService"/>
+/// </summary>
+public class LearnerServiceTests : SpongeBotContextInMemory
+{
+    private readonly ILearnerService service;
+    private readonly TestEntityProvider entityProvider;
+
+    /// <summary>
+    /// Инициализирует новый экземпляр <see cref="LearnerServiceTests"/>
+    /// </summary>
+    public LearnerServiceTests()
+    {
+        var mapper = new MapperConfiguration(opts => opts.AddProfile<ServiceProfile>()).CreateMapper();
+        service = new LearnerService(new LearnerReadRepository(Context),
+            new LearnerWriteRepository(WriterContext),
+            new GroupReadRepository(Context),
+            mapper,
+            UnitOfWork);
+        var nameChar = 'a';
+        entityProvider = TestGeneratorFactory.Create().AddPreset<Learner>(x =>
+        {
+            x.FirstName = nameChar.ToString();
+            x.LastName = nameChar.ToString();
+            nameChar++;
+        });
+    }
+
+    /// <summary>
+    /// Получение всех студентов группы должно возвращать студентов вместе с удаленными
+    /// </summary>
+    [Fact]
+    public async Task GetAllShouldReturnAllWithDeleted()
+    {
+        // Arrange
+        var group = entityProvider.Create<Group>();
+        var first = entityProvider.Create<Learner>(x => x.Group = group);
+        var deleted = entityProvider.Create<Learner>(x =>
+        {
+            x.DeletedAt = DateTimeOffset.Now;
+            x.Group = group;
+        });
+        Context.AddRange(first, deleted, group);
+        await UnitOfWork.SaveChangesAsync();
+
+        // Act
+        var result = await service.GetAll(group.Id, new(), CancellationToken.None);
+
+        // Assert
+        result.Should().BeEquivalentTo([first, deleted], ServiceTableModelEquivalencyOpts);
+    }
+
+    /// <summary>
+    /// Получение всех студентов группы должно возвращать студентов без удалённых
+    /// </summary>
+    [Fact]
+    public async Task GetAllShouldReturnAllWithoutDeleted()
+    {
+        // Arrange
+        var group = entityProvider.Create<Group>();
+        var first = entityProvider.Create<Learner>(x => x.Group = group);
+        var deleted = entityProvider.Create<Learner>(x =>
+        {
+            x.DeletedAt = DateTimeOffset.Now;
+            x.Group = group;
+        });
+        Context.AddRange(first, deleted, group);
+        await UnitOfWork.SaveChangesAsync();
+
+        // Act
+        var result = await service.GetAll(group.Id, new(false), CancellationToken.None);
+
+        // Assert
+        result.Should().BeEquivalentTo([first], ServiceTableModelEquivalencyOpts);
+    }
+
+    /// <summary>
+    /// Получение всех студентов группы должно возвращать пустую коллекцию
+    /// </summary>
+    [Fact]
+    public async Task GetAllShouldReturnEmpty()
+    {
+        // Arrange
+        var group = entityProvider.Create<Group>();
+        var deleted = entityProvider.Create<Learner>(x =>
+        {
+            x.DeletedAt = DateTimeOffset.Now;
+            x.Group = group;
+        });
+        Context.AddRange(deleted, group);
+        await UnitOfWork.SaveChangesAsync();
+
+        // Act
+        var result = await service.GetAll(group.Id, new(false), CancellationToken.None);
+
+        // Assert
+        result.Should().BeEmpty();
+    }
+
+    /// <summary>
+    /// Обновление должно работать
+    /// </summary>
+    [Fact]
+    public async Task UpdateShouldWork()
+    {
+        // Arrange
+        var group = entityProvider.Create<Group>();
+        var entity = entityProvider.Create<Learner>(x => x.Group = group);
+        Context.AddRange(entity, group);
+        await UnitOfWork.SaveChangesAsync();
+        var request = entityProvider.Create<LearnerModelWithId>(x => x.Id = entity.Id);
+
+        // Act
+        var result = await service.Update(request, CancellationToken.None);
+
+        // Assert
+        var entityAfterAct = Context.Set<Learner>().First();
+        result.Should().BeEquivalentTo(request);
+        result.Should().BeEquivalentTo(entityAfterAct, ServiceTableModelEquivalencyOpts);
+    }
+
+    /// <summary>
+    /// Обновление должно бросать исключение для несуществующей записи
+    /// </summary>
+    [Fact]
+    public async Task UpdateShouldThrowForNonExist()
+    {
+        // Arrange
+        var group = entityProvider.Create<Group>();
+        var entity = entityProvider.Create<Learner>(x => x.Group = group);
+        Context.AddRange(entity, group);
+        await UnitOfWork.SaveChangesAsync();
+        var request = entityProvider.Create<LearnerModelWithId>();
+
+        // Act
+        var act = () => service.Update(request, CancellationToken.None);
+
+        // Assert
+        await act.Should().ThrowAsync<SpongeBobNotFoundException>();
+        var entityAfterAct = Context.Set<Learner>().First();
+        entityAfterAct.Should().BeEquivalentTo(entity, opts => opts.Excluding(x => x.Group));
+    }
+
+    /// <summary>
+    /// Создание должно работать
+    /// </summary>
+    [Fact]
+    public async Task CreateShouldWork()
+    {
+        // Arrange
+        var group = entityProvider.Create<Group>();
+        Context.AddRange(group);
+        await UnitOfWork.SaveChangesAsync();
+        var request = entityProvider.Create<GroupLearnerCreateModel>(x => x.GroupId = group.Id);
+
+        // Act
+        await service.Create(request, CancellationToken.None);
+
+        // Assert
+        var entity = Context.Set<Learner>().FirstOrDefault();
+        entity.Should().BeEquivalentTo(request);
+    }
+
+    private static EquivalencyAssertionOptions<Learner> ServiceTableModelEquivalencyOpts(EquivalencyAssertionOptions<Learner> opts)
+        => opts.Excluding(x => x.GroupId)
+            .Excluding(x => x.Group)
+            .WithStrictOrdering();
+}

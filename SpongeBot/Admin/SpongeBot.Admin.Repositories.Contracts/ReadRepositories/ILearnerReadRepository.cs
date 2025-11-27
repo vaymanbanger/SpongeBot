@@ -1,5 +1,5 @@
 using NgSoftware.SpongeBot.Admin.Entities;
-using NgSoftware.SpongeBot.Admin.Repositories.Contracts.Models.Learners;
+using NgSoftware.SpongeBot.Admin.Repositories.Contracts.Models;
 
 namespace NgSoftware.SpongeBot.Admin.Repositories.Contracts.ReadRepositories;
 
@@ -11,7 +11,7 @@ public interface ILearnerReadRepository
     /// <summary>
     /// Получить всех студентов
     /// </summary>
-    Task<LearnersPage> GetAll(LearnersPagedRequest request, CancellationToken cancellationToken);
+    Task<IReadOnlyCollection<Learner>> GetAll(int id, LearnerFilter filter, CancellationToken cancellationToken);
 
     /// <summary>
     /// Найти студента по идентификатору

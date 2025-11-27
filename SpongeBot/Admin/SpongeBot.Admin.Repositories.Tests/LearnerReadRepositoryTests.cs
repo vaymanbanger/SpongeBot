@@ -29,7 +29,7 @@ public class LearnerReadRepositoryTests : SpongeBotContextInMemory
         {
             x.FirstName = ch.ToString();
             x.LastName = ch.ToString();
-            ch = (char)(ch + 1);
+            ch++;
         });
     }
 
@@ -51,11 +51,10 @@ public class LearnerReadRepositoryTests : SpongeBotContextInMemory
         await Context.SaveChangesAsync();
 
         // Act
-        var result = await repository.GetAll(new(1, 2, group.Id, new()), CancellationToken.None);
+        var result = await repository.GetAll(group.Id, new(), CancellationToken.None);
 
         // Assert
-        result.Items.Should().BeEquivalentTo([first, deleted], LearnerEquivalencyOpts);
-        result.TotalCount.Should().Be(2);
+        result.Should().BeEquivalentTo([first, deleted], LearnerEquivalencyOpts);
     }
 
     /// <summary>
@@ -76,11 +75,10 @@ public class LearnerReadRepositoryTests : SpongeBotContextInMemory
         await Context.SaveChangesAsync();
 
         // Act
-        var result = await repository.GetAll(new(1, 2, group.Id, new(WithDeleted: false)), CancellationToken.None);
+        var result = await repository.GetAll(group.Id, new(false), CancellationToken.None);
 
         // Assert
-        result.Items.Should().BeEquivalentTo([first], LearnerEquivalencyOpts);
-        result.TotalCount.Should().Be(1);
+        result.Should().BeEquivalentTo([first], LearnerEquivalencyOpts);
     }
 
     /// <summary>
@@ -100,11 +98,10 @@ public class LearnerReadRepositoryTests : SpongeBotContextInMemory
         await Context.SaveChangesAsync();
 
         // Act
-        var result = await repository.GetAll(new(1, 2, group.Id, new(WithDeleted: false)), CancellationToken.None);
+        var result = await repository.GetAll(group.Id, new(false), CancellationToken.None);
 
         // Assert
-        result.Items.Should().BeEmpty();
-        result.TotalCount.Should().Be(0);
+        result.Should().BeEmpty();
     }
 
     /// <summary>

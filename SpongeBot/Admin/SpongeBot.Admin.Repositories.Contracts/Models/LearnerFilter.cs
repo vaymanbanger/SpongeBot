@@ -1,4 +1,4 @@
-namespace NgSoftware.SpongeBot.Admin.Repositories.Contracts.ReadRepositories;
+namespace NgSoftware.SpongeBot.Admin.Repositories.Contracts.Models;
 
 /// <summary>
 /// Фильтр студентов

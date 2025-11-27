@@ -10,7 +10,7 @@ public interface ILearnerService
     /// <summary>
     /// Получить всех студентов группы
     /// </summary>
-    Task<LearnerModelsPage> GetAll(LearnersPagedRequestModel request, CancellationToken cancellationToken);
+    Task<IReadOnlyCollection<LearnerServiceTableModel>> GetAll(int id, LearnerModelFilter filter, CancellationToken cancellationToken);
 
     /// <summary>
     /// Добавить студента в группу
