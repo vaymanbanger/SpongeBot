@@ -61,7 +61,8 @@
     {
         <tr>
             <td>
-                <a href="#" class="text-primary text-decoration-none" style="cursor: pointer;">
+                <a class="text-primary text-decoration-none" style="cursor: pointer;" asp-controller="Group"
+                   asp-action="Details" asp-route-groupId="@group.Id">
                     @group.Name
                 </a>
             </td>
@@ -76,7 +77,8 @@
                             <i class="bi bi-wrench-adjustable"></i>
                         </button>
                         <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-                            <a class="dropdown-item" href="#">Просмотр</a>
+                            <a class="dropdown-item" asp-controller="Group"
+                               asp-action="Details" asp-route-groupId="@group.Id">Просмотр</a>
                             <a class="dropdown-item" href="#" data-bs-toggle="modal"
                                data-bs-target="#groupModal_@group.Id">Восстановить</a>
                         </ul>
