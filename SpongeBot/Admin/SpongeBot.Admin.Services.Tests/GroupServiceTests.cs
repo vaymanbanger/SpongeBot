@@ -37,6 +37,38 @@ public class GroupServiceTests : SpongeBotContextInMemory
     }
 
     /// <summary>
+    /// GetArchiveByIdAsync должен выбросить ошибку о несуществующем Id группы
+    /// </summary>
+    [Fact]
+    public async Task GetArchiveByIdAsyncShouldThrowExceptionByGroupId()
+    {
+        // Act
+        var result = () => groupService.GetArchiveByIdAsync(0, CancellationToken.None);
+
+        // Assert
+        await result.Should().ThrowAsync<SpongeBobNotFoundException>();
+    }
+
+
+    /// <summary>
+    /// GetArchiveByIdAsync должен вернуть значение
+    /// </summary>
+    [Fact]
+    public async Task GetArchiveByIdAsyncShouldReturnValue()
+    {
+        // Arrange
+        var testGroup = TestEntityProvider.Shared.Create<Group>();
+        await Context.AddRangeAsync(testGroup);
+        await UnitOfWork.SaveChangesAsync();
+
+        // Act
+        var result = await groupService.GetArchiveByIdAsync(testGroup.Id, CancellationToken.None);
+
+        // Assert
+        result.Should().BeEquivalentTo(testGroup, options => options.ExcludingMissingMembers());
+    }
+
+    /// <summary>
     /// GetByIdAsync должен выбросить ошибку о несуществующем Id группы с мягким удалением
     /// </summary>
     [Fact]

@@ -23,6 +23,11 @@ public interface IGroupService
     Task<GroupModel> GetByIdAsync(int id, CancellationToken cancellationToken);
 
     /// <summary>
+    /// Возвращает все, а так же удаленные <see cref="GroupModel"/> по идентификатору
+    /// </summary>
+    Task<GroupModel> GetArchiveByIdAsync(int id, CancellationToken cancellationToken);
+
+    /// <summary>
     /// Добавляет новый <see cref="GroupModel"/>
     /// </summary>
     Task<GroupModel> CreateAsync(GroupCreateModel model, CancellationToken cancellationToken);

@@ -54,6 +54,13 @@ public class GroupService : IGroupService, IAdminServicesAnchor
         return mapper.Map<GroupModel>(result);
     }
 
+    async Task<GroupModel> IGroupService.GetArchiveByIdAsync(int id, CancellationToken cancellationToken)
+    {
+        var result = await groupReadRepository.GetDeletedByIdAsync(id, cancellationToken)
+            .OrThrowIfNull(() => new SpongeBobNotFoundException($"Не удалось найти группу с идентификатором {id}"));
+        return mapper.Map<GroupModel>(result);
+    }
+
     async Task<GroupModel> IGroupService.CreateAsync(GroupCreateModel model, CancellationToken cancellationToken)
     {
         var result = new Group
