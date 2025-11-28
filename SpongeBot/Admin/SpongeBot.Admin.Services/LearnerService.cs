@@ -29,7 +29,8 @@ public class LearnerService(
 
     async Task<LearnerServiceTableModel> ILearnerService.Create(GroupLearnerCreateModel model, CancellationToken cancellationToken)
     {
-        _ = groupReadRepository.GetByIdAsync(model.GroupId, cancellationToken).OrThrowIfNull(() => new SpongeBobNotFoundException($"Группа с идентификатором {model.GroupId} не найдена"));
+        _ = await groupReadRepository.GetByIdAsync(model.GroupId, cancellationToken)
+            .OrThrowIfNull(() => new SpongeBobNotFoundException($"Группа с идентификатором {model.GroupId} не найдена"));
 
         var entity = mapper.Map<Learner>(model);
         learnerWriteRepository.Add(entity);

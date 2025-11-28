@@ -20,6 +20,7 @@ public class LearnerServiceTests : SpongeBotContextInMemory
 {
     private readonly ILearnerService service;
     private readonly TestEntityProvider entityProvider;
+    private readonly Group group;
 
     /// <summary>
     /// Инициализирует новый экземпляр <see cref="LearnerServiceTests"/>
@@ -33,11 +34,14 @@ public class LearnerServiceTests : SpongeBotContextInMemory
             mapper,
             UnitOfWork);
         var nameChar = 'a';
-        entityProvider = TestGeneratorFactory.Create().AddPreset<Learner>(x =>
+        entityProvider = TestGeneratorFactory.Create();
+        group = entityProvider.Create<Group>();
+        entityProvider.AddPreset<Learner>(x =>
         {
             x.FirstName = nameChar.ToString();
             x.LastName = nameChar.ToString();
             nameChar++;
+            x.Group = group;
         });
     }
 
@@ -48,7 +52,6 @@ public class LearnerServiceTests : SpongeBotContextInMemory
     public async Task GetAllShouldReturnAllWithDeleted()
     {
         // Arrange
-        var group = entityProvider.Create<Group>();
         var first = entityProvider.Create<Learner>(x => x.Group = group);
         var deleted = entityProvider.Create<Learner>(x =>
         {
@@ -72,7 +75,6 @@ public class LearnerServiceTests : SpongeBotContextInMemory
     public async Task GetAllShouldReturnAllWithoutDeleted()
     {
         // Arrange
-        var group = entityProvider.Create<Group>();
         var first = entityProvider.Create<Learner>(x => x.Group = group);
         var deleted = entityProvider.Create<Learner>(x =>
         {
@@ -96,7 +98,6 @@ public class LearnerServiceTests : SpongeBotContextInMemory
     public async Task GetAllShouldReturnEmpty()
     {
         // Arrange
-        var group = entityProvider.Create<Group>();
         var deleted = entityProvider.Create<Learner>(x =>
         {
             x.DeletedAt = DateTimeOffset.Now;
@@ -119,7 +120,6 @@ public class LearnerServiceTests : SpongeBotContextInMemory
     public async Task UpdateShouldWork()
     {
         // Arrange
-        var group = entityProvider.Create<Group>();
         var entity = entityProvider.Create<Learner>(x => x.Group = group);
         Context.AddRange(entity, group);
         await UnitOfWork.SaveChangesAsync();
@@ -141,7 +141,6 @@ public class LearnerServiceTests : SpongeBotContextInMemory
     public async Task UpdateShouldThrowForNonExist()
     {
         // Arrange
-        var group = entityProvider.Create<Group>();
         var entity = entityProvider.Create<Learner>(x => x.Group = group);
         Context.AddRange(entity, group);
         await UnitOfWork.SaveChangesAsync();
@@ -163,17 +162,70 @@ public class LearnerServiceTests : SpongeBotContextInMemory
     public async Task CreateShouldWork()
     {
         // Arrange
-        var group = entityProvider.Create<Group>();
         Context.AddRange(group);
         await UnitOfWork.SaveChangesAsync();
         var request = entityProvider.Create<GroupLearnerCreateModel>(x => x.GroupId = group.Id);
 
         // Act
-        await service.Create(request, CancellationToken.None);
+        var result = await service.Create(request, CancellationToken.None);
 
         // Assert
         var entity = Context.Set<Learner>().FirstOrDefault();
         entity.Should().BeEquivalentTo(request);
+        entity.Should().BeEquivalentTo(result);
+    }
+
+    /// <summary>
+    /// Создание должно бросать исключение для несуществующей группы
+    /// </summary>
+    [Fact]
+    public async Task CreateShouldThrowForNonExistGroup()
+    {
+        // Arrange
+        var request = entityProvider.Create<GroupLearnerCreateModel>(x => x.GroupId = 100);
+
+        // Act
+        var act = () => service.Create(request, CancellationToken.None);
+
+        // Assert
+        await act.Should().ThrowAsync<SpongeBobNotFoundException>();
+    }
+
+    /// <summary>
+    /// Удаление должно работать
+    /// </summary>
+    [Fact]
+    public async Task DeleteShouldWork()
+    {
+        // Arrange
+        var first = entityProvider.Create<Learner>();
+        Context.AddRange(first, group);
+        await UnitOfWork.SaveChangesAsync();
+
+        // Act
+        await service.Delete(first.Id, CancellationToken.None);
+
+        // Assert
+        Context.Set<Learner>().FirstOrDefault()?.DeletedAt.Should().NotBeNull();
+    }
+
+    /// <summary>
+    /// Удаление должно бросать исключение для несуществующего студента
+    /// </summary>
+    [Fact]
+    public async Task DeleteShouldThrowForNonExist()
+    {
+        // Arrange
+        var first = entityProvider.Create<Learner>();
+        Context.AddRange(first, group);
+        await UnitOfWork.SaveChangesAsync();
+
+        // Act
+        var act = () => service.Delete(26, CancellationToken.None);
+
+        // Assert
+        await act.Should().ThrowAsync<SpongeBobNotFoundException>();
+        Context.Set<Learner>().FirstOrDefault()?.DeletedAt.Should().BeNull();
     }
 
     private static EquivalencyAssertionOptions<Learner> ServiceTableModelEquivalencyOpts(EquivalencyAssertionOptions<Learner> opts)
