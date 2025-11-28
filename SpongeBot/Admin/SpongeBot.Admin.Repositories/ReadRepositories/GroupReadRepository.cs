@@ -40,6 +40,12 @@ public class GroupReadRepository : IGroupReadRepository, IAdminRepositoriesAncho
             .Select(ToGroupWithLearnersProjection)
             .FirstOrDefaultAsync(cancellationToken);
 
+    Task<GroupWithLearners?> IGroupReadRepository.GetDeletedByIdAsync(int id, CancellationToken cancellationToken)
+        => reader.Read<Group>()
+            .ById(id)
+            .Select(ToGroupWithLearnersProjection)
+            .FirstOrDefaultAsync(cancellationToken);
+
     Task<IReadOnlyCollection<GroupWithLearners>> IGroupReadRepository.GetByGroupNameOrSurnameAsync(string name, CancellationToken cancellationToken)
         => reader.Read<Group>()
             .NotDeletedAt()
@@ -54,6 +60,7 @@ public class GroupReadRepository : IGroupReadRepository, IAdminRepositoriesAncho
             Name = g.Name,
             Description = g.Description,
             TelegramChatId = g.TelegramChatId,
+            DeletedAt = g.DeletedAt,
             Learners = g.Learners.Select(l => new Learner
             {
                 Id = l.Id,
