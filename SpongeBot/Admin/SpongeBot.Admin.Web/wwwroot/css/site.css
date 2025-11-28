@@ -12,6 +12,10 @@ html {
     border-bottom: 3px solid #dee2e6;
 }
 
+.breadcrumb-item.active {
+    font-weight: normal !important; /* Или 400 */
+}
+
 .active {
     color: black;
     font-weight: 700;
