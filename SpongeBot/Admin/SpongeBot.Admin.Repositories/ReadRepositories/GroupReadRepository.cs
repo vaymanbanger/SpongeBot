@@ -66,6 +66,7 @@ public class GroupReadRepository : IGroupReadRepository, IAdminRepositoriesAncho
                 Id = l.Id,
                 FirstName = l.FirstName,
                 LastName = l.LastName,
+                Patronymic = l.Patronymic,
                 GroupId = l.GroupId,
             })
         };

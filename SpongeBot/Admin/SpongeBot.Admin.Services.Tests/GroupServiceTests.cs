@@ -37,6 +37,38 @@ public class GroupServiceTests : SpongeBotContextInMemory
     }
 
     /// <summary>
+    /// RestoreArchiveAsync должен выбросить ошибку о несуществующем Id группы
+    /// </summary>
+    [Fact]
+    public async Task RestoreArchiveAsyncShouldThrowExceptionByGroupId()
+    {
+        // Act
+        var result = () => groupService.RestoreArchiveAsync(0, CancellationToken.None);
+
+        // Assert
+        await result.Should().ThrowAsync<SpongeBobNotFoundException>();
+    }
+
+    /// <summary>
+    /// RestoreArchiveAsync должен восстановить архивную группу
+    /// </summary>
+    [Fact]
+    public async Task RestoreArchiveAsyncShouldRestore()
+    {
+        // Arrange
+        var testGroup = TestEntityProvider.Shared.Create<Group>(x =>
+            x.DeletedAt = DateTimeOffset.UtcNow);
+        await Context.AddRangeAsync(testGroup);
+        await UnitOfWork.SaveChangesAsync();
+
+        // Act
+        var result = await groupService.RestoreArchiveAsync(testGroup.Id, CancellationToken.None);
+
+        // Assert
+        result.Should().BeEquivalentTo(testGroup, options => options.ExcludingMissingMembers());
+    }
+
+    /// <summary>
     /// GetArchiveByIdAsync должен выбросить ошибку о несуществующем Id группы
     /// </summary>
     [Fact]

@@ -28,6 +28,11 @@ public interface IGroupService
     Task<GroupModel> GetArchiveByIdAsync(int id, CancellationToken cancellationToken);
 
     /// <summary>
+    /// Восстанавливает архивную <see cref="GroupModel"/> по идентификатору
+    /// </summary>
+    Task<GroupModel> RestoreArchiveAsync(int id, CancellationToken cancellationToken);
+
+    /// <summary>
     /// Добавляет новый <see cref="GroupModel"/>
     /// </summary>
     Task<GroupModel> CreateAsync(GroupCreateModel model, CancellationToken cancellationToken);

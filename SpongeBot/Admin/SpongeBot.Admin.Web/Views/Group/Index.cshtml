@@ -79,7 +79,7 @@
                         <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
                             <a class="dropdown-item" asp-controller="Group"
                                asp-action="Details" asp-route-groupId="@group.Id">Просмотр</a>
-                            <a class="dropdown-item" href="#" data-bs-toggle="modal"
+                            <a class="dropdown-item" role="button" data-bs-toggle="modal"
                                data-bs-target="#groupModal_@group.Id">Восстановить</a>
                         </ul>
                     </div>
@@ -98,9 +98,11 @@
                         <p>Вы действительно желаете восстановить группу <strong>@group.Name?</strong></p>
                     </div>
                     <div class="modal-footer">
-                        <input type="hidden" name="id" value="@group.Id"/>
-                        <button type="submit" class="btn btn-primary">Сохранить изменения</button>
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Закрыть</button>
+                        <form asp-controller="Group" asp-action="Archive" method="post">
+                            <input type="hidden" name="id" value="@group.Id"/>
+                            <button type="submit" class="btn btn-primary">Сохранить изменения</button>
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Закрыть</button>
+                        </form>
                     </div>
                 </div>
             </div>

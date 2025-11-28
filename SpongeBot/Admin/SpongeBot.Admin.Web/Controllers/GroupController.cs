@@ -64,6 +64,17 @@ public class GroupController : Controller
     }
 
     /// <summary>
+    /// Отображение формы архивных групп
+    /// </summary>
+    [HttpPost("Group/Archive")]
+    public async Task<IActionResult> Archive(int id, CancellationToken cancellationToken)
+    {
+        await groupService.RestoreArchiveAsync(id, cancellationToken);
+
+        return RedirectToAction("Archive");
+    }
+
+    /// <summary>
     /// Просмотр группы
     /// </summary>
     [HttpGet("Group/{groupId:int}")]
