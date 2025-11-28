@@ -30,4 +30,5 @@ public class IdentityProvider : IIdentityProvider
 
     /// <inheritdoc cref="IIdentityProvider.Claims"/>
     public IEnumerable<KeyValuePair<string, string>> Claims
-        => claims.Select(x => new KeyValuePair<string, string>(x.Type, x.Value));}
+        => claims.Select(x => new KeyValuePair<string, string>(x.Type, x.Value));
+}

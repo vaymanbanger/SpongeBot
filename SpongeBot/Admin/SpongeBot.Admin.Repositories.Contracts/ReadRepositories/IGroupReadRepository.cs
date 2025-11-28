@@ -18,7 +18,6 @@ public interface IGroupReadRepository
     /// </summary>
     Task<IReadOnlyCollection<GroupWithLearnersCount>> GetAllArchiveAsync(CancellationToken cancellationToken);
 
-
     /// <summary>
     /// Получает <see cref="Group"/> по идентификатору
     /// </summary>

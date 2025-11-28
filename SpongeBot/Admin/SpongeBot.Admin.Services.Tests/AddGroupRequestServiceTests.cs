@@ -1,0 +1,273 @@
+using Ahatornn.TestGenerator;
+using AutoMapper;
+using FluentAssertions;
+using FluentAssertions.Equivalency;
+using NgSoftware.SpongeBot.Admin.Entities;
+using NgSoftware.SpongeBot.Admin.Repositories.ReadRepositories;
+using NgSoftware.SpongeBot.Admin.Repositories.WriteRepositories;
+using NgSoftware.SpongeBot.Admin.Services.AutoMapper;
+using NgSoftware.SpongeBot.Admin.Services.Contracts;
+using NgSoftware.SpongeBot.Admin.Services.Contracts.Exceptions;
+using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.AddGroupRequest;
+using NgSoftware.SpongeBot.Context.Tests;
+
+namespace NgSoftware.SpongeBot.Admin.Services.Tests;
+
+/// <summary>
+/// Тесты на <see cref="AddGroupRequestService"/>
+/// </summary>
+public class AddGroupRequestServiceTests : SpongeBotContextInMemory
+{
+    private readonly IAddGroupRequestService service;
+    private readonly TestEntityProvider entityProvider;
+
+    /// <summary>
+    /// Инициализирует новый экземпляр <see cref="AddGroupRequestServiceTests"/>
+    /// </summary>
+    public AddGroupRequestServiceTests()
+    {
+        var config = new MapperConfiguration(opts =>
+        {
+            opts.AddProfile<ServiceProfile>();
+        });
+        var mapper = config.CreateMapper();
+
+        service = new AddGroupRequestService(
+            new AddGroupRequestReadRepository(Context),
+            new AddGroupRequestWriteRepository(WriterContext),
+            mapper,
+            UnitOfWork);
+
+        var nameChar = 'a';
+        entityProvider = TestGeneratorFactory.Create().AddPreset<AddGroupRequest>(x =>
+        {
+            x.Name = nameChar.ToString();
+            nameChar = (char)(nameChar + 1); // Увеличение названий по алфавиту
+        });
+    }
+
+    /// <summary>
+    /// Получение всех запросов должно вернуть результат
+    /// </summary>
+    [Fact]
+    public async Task GetAllShouldReturnValue()
+    {
+        // Arrange
+        var first = entityProvider.Create<AddGroupRequest>(x => x.Name = "aaa");
+        var second = entityProvider.Create<AddGroupRequest>(x => x.Name = "bbb");
+        var deleted = entityProvider.Create<AddGroupRequest>(x =>
+        {
+            x.Name = "aaa";
+            x.DeletedAt = DateTimeOffset.Now;
+        });
+        Context.AddRange(first, second, deleted);
+        await UnitOfWork.SaveChangesAsync();
+
+        // Act
+        var result = await service.GetAll(new() { Name = "aa" }, CancellationToken.None);
+
+        // Assert
+        result.Should().BeEquivalentTo([first], TableModelEquivalencyOpts);
+    }
+
+    /// <summary>
+    /// Получение всех запросов должно вернуть пустую коллекцию
+    /// </summary>
+    [Fact]
+    public async Task GetAllShouldReturnEmpty()
+    {
+        // Arrange
+        var deleted = entityProvider.Create<AddGroupRequest>(x =>
+        {
+            x.Name = "aaa";
+            x.DeletedAt = DateTimeOffset.Now;
+        });
+        Context.AddRange(deleted);
+        await UnitOfWork.SaveChangesAsync();
+
+        // Act
+        var result = await service.GetAll(new() { Name = "aa" }, CancellationToken.None);
+
+        // Assert
+        result.Should().BeEmpty();
+    }
+
+    /// <summary>
+    /// Получение по идентификатору должно вернуть значение
+    /// </summary>
+    [Fact]
+    public async Task GetByIdShouldReturnValue()
+    {
+        // Arrange
+        var first = entityProvider.Create<AddGroupRequest>();
+        var deleted = entityProvider.Create<AddGroupRequest>(x => x.DeletedAt = DateTimeOffset.Now);
+        Context.AddRange(first, deleted);
+        await UnitOfWork.SaveChangesAsync();
+
+        // Act
+        var result = await service.GetById(first.Id, CancellationToken.None);
+
+        // Assert
+        result.Should().BeEquivalentTo(first, FullModelEquivalencyOpts);
+    }
+
+    /// <summary>
+    /// Получение по идентификатору должно вернуть null
+    /// </summary>
+    [Fact]
+    public async Task GetByIdShouldReturnNull()
+    {
+        // Arrange
+        var deleted = entityProvider.Create<AddGroupRequest>(x => x.DeletedAt = DateTimeOffset.Now);
+        Context.AddRange(deleted);
+        await UnitOfWork.SaveChangesAsync();
+
+        // Act
+        var result = await service.GetById(deleted.Id, CancellationToken.None);
+
+        // Assert
+        result.Should().BeNull();
+    }
+
+    /// <summary>
+    /// Создание запроса должно работать
+    /// </summary>
+    [Fact]
+    public async Task CreateShouldWork()
+    {
+        // Arrange
+        var request = entityProvider.Create<CreateAddGroupRequestModel>();
+
+        // Act
+        var result = await service.Create(request, CancellationToken.None);
+
+        // Assert
+        var writtenValue = Context.Set<AddGroupRequest>().FirstOrDefault();
+        writtenValue.Should().NotBeNull();
+        result.Should().BeEquivalentTo(writtenValue!, FullModelEquivalencyOpts);
+        result.Should().BeEquivalentTo(request);
+    }
+
+    /// <summary>
+    /// Обновление должно работать
+    /// </summary>
+    [Fact]
+    public async Task UpdateShouldWork()
+    {
+        // Arrange
+        var entity = entityProvider.Create<AddGroupRequest>();
+        Context.Add(entity);
+        await UnitOfWork.SaveChangesAsync();
+        var request = entityProvider.Create<AddGroupRequestModel>(x => x.Id = entity.Id);
+
+        // Act
+        var result = await service.Update(request, CancellationToken.None);
+
+        // Assert
+        var writtenValue = Context.Set<AddGroupRequest>().First();
+        result.Should().BeEquivalentTo(writtenValue, FullModelEquivalencyOpts);
+        result.Should().BeEquivalentTo(request);
+    }
+
+    /// <summary>
+    /// Обновление должно бросать исключение для несуществующей сущности
+    /// </summary>
+    [Fact]
+    public async Task UpdateShouldThrowForNonExisting()
+    {
+        // Arrange
+        var entity = entityProvider.Create<AddGroupRequest>();
+        Context.Add(entity);
+        await UnitOfWork.SaveChangesAsync();
+        var request = entityProvider.Create<AddGroupRequestModel>(x => x.Id = 12345);
+
+        // Act
+        var act = () => service.Update(request, CancellationToken.None);
+
+        // Assert
+        await act.Should().ThrowAsync<SpongeBobNotFoundException>();
+        var writtenValue = Context.Set<AddGroupRequest>().First();
+        writtenValue.Should().BeEquivalentTo(entity);
+    }
+
+    /// <summary>
+    /// Удаление должно работать
+    /// </summary>
+    [Fact]
+    public async Task DeleteShouldWork()
+    {
+        // Arrange
+        var entity = entityProvider.Create<AddGroupRequest>();
+        Context.Add(entity);
+        await UnitOfWork.SaveChangesAsync();
+
+        // Act
+        await service.Delete(entity.Id, CancellationToken.None);
+
+        // Assert
+        var writtenValue = Context.Set<AddGroupRequest>().FirstOrDefault();
+        writtenValue?.DeletedAt.Should().NotBeNull();
+    }
+
+    /// <summary>
+    /// Удаление должно бросать исключение для несуществующей сущности
+    /// </summary>
+    [Fact]
+    public async Task DeleteShouldThrowForNonExist()
+    {
+        // Arrange
+        var entity = entityProvider.Create<AddGroupRequest>();
+        Context.Add(entity);
+        await UnitOfWork.SaveChangesAsync();
+
+        // Act
+        var act = () => service.Delete(12345, CancellationToken.None);
+
+        // Assert
+        await act.Should().ThrowAsync<SpongeBobNotFoundException>();
+        var writtenValue = Context.Set<AddGroupRequest>().FirstOrDefault();
+        writtenValue?.DeletedAt.Should().BeNull();
+    }
+
+    /// <summary>
+    /// Создание должно обрабатывать поле со студентами
+    /// </summary>
+    [Fact]
+    public async Task CreateShouldProcessLearners()
+    {
+        // Arrange
+        var request = entityProvider.Create<CreateAddGroupRequestModel>(x =>
+        {
+            x.Learners =
+                """
+                Аааа Ааааа
+
+                Аоалоа Лавдыаоды
+                """;
+        });
+
+        // Act
+        _ = await service.Create(request, CancellationToken.None);
+
+        // Assert
+        var writtenValue = Context.Set<AddGroupRequest>().FirstOrDefault();
+        writtenValue?.Learners.Should()
+            .Be(
+                """
+                Аааа Ааааа
+                Аоалоа Лавдыаоды
+                """);
+        writtenValue?.LearnersCount.Should().Be(2);
+    }
+
+    private static EquivalencyAssertionOptions<AddGroupRequest> TableModelEquivalencyOpts(EquivalencyAssertionOptions<AddGroupRequest> opts)
+        => opts.WithStrictOrdering()
+            .Excluding(x => x.Learners)
+            .Excluding(x => x.TelegramChatId)
+            .Excluding(x => x.DeletedAt);
+
+    private static EquivalencyAssertionOptions<AddGroupRequest> FullModelEquivalencyOpts(EquivalencyAssertionOptions<AddGroupRequest> opts)
+        => opts.WithStrictOrdering()
+            .Excluding(x => x.DeletedAt)
+            .Excluding(x => x.LearnersCount);
+}

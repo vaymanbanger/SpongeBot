@@ -9,11 +9,11 @@
     </PropertyGroup>
 
     <ItemGroup>
-      <Folder Include="Implementations\" />
+      <ProjectReference Include="..\SpongeBot.Common.Core.Contracts\SpongeBot.Common.Core.Contracts.csproj" />
     </ItemGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\SpongeBot.Common.Core.Contracts\SpongeBot.Common.Core.Contracts.csproj" />
+      <PackageReference Include="FluentValidation" />
     </ItemGroup>
 
 </Project>

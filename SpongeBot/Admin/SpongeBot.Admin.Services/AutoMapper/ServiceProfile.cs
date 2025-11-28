@@ -1,6 +1,8 @@
-﻿using AutoMapper;
+using AutoMapper;
 using NgSoftware.SpongeBot.Admin.Entities;
 using NgSoftware.SpongeBot.Admin.Repositories.Contracts.Models;
+using NgSoftware.SpongeBot.Admin.Repositories.Contracts.Models.AddGroupRequest;
+using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.AddGroupRequest;
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.Group;
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.Learner;
 
@@ -28,10 +30,15 @@ public class ServiceProfile : Profile
         CreateMap<GroupWithLearnersCount, GroupModelWithLearnersCount>(MemberList.Destination).ReverseMap();
         CreateMap<GroupModel, GroupCreateModel>(MemberList.Destination).ReverseMap();
 
-        CreateMap<LearnerCreateModel, Learner>(MemberList.Destination);
         CreateMap<GroupLearnerCreateModel, Learner>(MemberList.Destination);
         CreateMap<Learner, LearnerServiceTableModel>(MemberList.Destination);
         CreateMap<Learner, LearnerModelWithId>(MemberList.Destination).ReverseMap();
         CreateMap<LearnerModelFilter, LearnerFilter>(MemberList.Destination);
+        CreateMap<Learner, LearnerCreateModel>(MemberList.Destination).ReverseMap();
+
+        CreateMap<AddGroupRequestTableModel, AddGroupRequestServiceTableModel>(MemberList.Destination);
+        CreateMap<AddGroupRequestModelFilter, AddGroupRequestFilter>();
+        CreateMap<AddGroupRequest, AddGroupRequestModel>(MemberList.Destination).ReverseMap();
+        CreateMap<CreateAddGroupRequestModel, AddGroupRequest>(MemberList.Source);
     }
 }

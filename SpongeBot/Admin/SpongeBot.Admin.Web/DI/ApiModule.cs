@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using NgSoftware.SpongeBot.Admin.Repositories;
 using NgSoftware.SpongeBot.Admin.Services.AutoMapper;
+using NgSoftware.SpongeBot.Admin.Services.Validation;
 using NgSoftware.SpongeBot.Admin.Web.AutoMapper;
 using NgSoftware.SpongeBot.Admin.Web.Infrastructures;
 using NgSoftware.SpongeBot.Common.Core.Implementations;
@@ -32,5 +33,8 @@ public class ApiModule : Module
             return mapper;
         });
         services.AddHttpContextAccessor();
+
+        var validatorsAssembly = typeof(AdminValidateService).Assembly;
+        services.RegisterImplementationsOf<IAdminValidator>(validatorsAssembly, ServiceLifetime.Scoped);
     }
 }

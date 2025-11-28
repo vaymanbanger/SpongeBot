@@ -1,6 +1,7 @@
 # Rules in this file were initially inferred by Visual Studio IntelliCode from the D:\Projects\3Cats\monitor\RocketMon.Monitor codebase based on best match to current usage at 15.04.2022
 # You can modify the rules from these initially generated values to suit your own policies
 # You can learn more about editorconfig here: https://docs.microsoft.com/en-us/visualstudio/ide/editorconfig-code-style-settings-reference
+
 [*.cs]
 dotnet_diagnostic.MA0053.severity = suggestion
 # Report public classes without inheritors (default: false)
@@ -33,15 +34,6 @@ csharp_space_between_method_declaration_parameter_list_parentheses = false
 
 #leave code block on single line
 csharp_preserve_single_line_blocks = true
-
-#Style - expression bodied member options
-
-#prefer block bodies for constructors
-csharp_style_expression_bodied_constructors = false:suggestion
-#prefer block bodies for methods
-csharp_style_expression_bodied_methods = false:suggestion
-#prefer expression-bodied members for properties
-csharp_style_expression_bodied_properties = true:suggestion
 
 #Style - Expression-level  preferences
 
@@ -80,11 +72,10 @@ root = true
 
 # windows-style newlines with a newline ending every file
 [*]
-end_of_line = crlf
+end_of_line = lf
 insert_final_newline = true
-indent_style = space
-
 trim_trailing_whitespace = true
+indent_style = space
 
 # Xml project files
 [*.{csproj,vbproj,vcxproj,vcxproj.filters,proj,projitems,shproj}]
@@ -105,7 +96,7 @@ ident_size = 2
 [*.cs]
 
 ident_size = 4
-charset = "utf-8-bom"
+charset = utf-8
 
 max_line_length = 150
 
@@ -235,10 +226,20 @@ dotnet_analyzer_diagnostic.category-Performance.severity = suggestion
 
 # Verifier library settings for approval testing
 [*.{received,verified}.{json,txt,xml}]
-charset = utf-8-bom
+charset = utf-8
 end_of_line = lf
 indent_size = unset
 indent_style = unset
 insert_final_newline = false
 tab_width = unset
 trim_trailing_whitespace = false
+
+# Warn on unused private members
+dotnet_diagnostic.IDE0051.severity = warning  # Remove unused private members
+dotnet_diagnostic.IDE0052.severity = warning  # Remove unread private members
+dotnet_diagnostic.IDE0005.severity = warning  # Remove unnecessary usings
+
+dotnet_diagnostic.CS8600.severity = warning  # Converting null literal...
+dotnet_diagnostic.CS8603.severity = warning  # Possible null reference return
+
+dotnet_diagnostic.IDE0041.severity = suggestion

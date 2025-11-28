@@ -1,4 +1,4 @@
-﻿namespace NgSoftware.SpongeBot.Admin.Services.Contracts.Models.Group;
+namespace NgSoftware.SpongeBot.Admin.Services.Contracts.Models.Group;
 
 /// <summary>
 /// Базовая модель группы
@@ -18,5 +18,5 @@ public class GroupBaseModel
     /// <summary>
     /// Уникальный идентификатор Telegram чата группы
     /// </summary>
-    public long TelegramChatId  { get; set; }
+    public long TelegramChatId { get; set; }
 }

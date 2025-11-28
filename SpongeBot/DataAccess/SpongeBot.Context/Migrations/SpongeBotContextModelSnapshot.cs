@@ -43,6 +43,9 @@ namespace NgSoftware.SpongeBot.Context.Migrations
                         .HasMaxLength(4095)
                         .HasColumnType("character varying(4095)");
 
+                    b.Property<int>("LearnersCount")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(128)
@@ -52,6 +55,10 @@ namespace NgSoftware.SpongeBot.Context.Migrations
                         .HasColumnType("bigint");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique()
+                        .HasDatabaseName("IX_AddGroupRequest_Name");
 
                     b.ToTable("AddGroupRequests", (string)null);
                 });
@@ -116,8 +123,8 @@ namespace NgSoftware.SpongeBot.Context.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)");
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
 
                     b.Property<long>("TelegramChatId")
                         .HasColumnType("bigint");

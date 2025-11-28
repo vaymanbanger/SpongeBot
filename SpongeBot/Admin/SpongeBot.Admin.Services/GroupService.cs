@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using NgSoftware.SpongeBot.Admin.Entities;
 using NgSoftware.SpongeBot.Admin.Repositories.Contracts.ReadRepositories;
 using NgSoftware.SpongeBot.Admin.Repositories.Contracts.WriteRepositories;
@@ -17,6 +17,7 @@ public class GroupService : IGroupService, IAdminServicesAnchor
     private readonly IGroupReadRepository groupReadRepository;
     private readonly IGroupWriteRepository groupWriteRepository;
     private readonly IUnitOfWork unitOfWork;
+    private readonly ILearnerWriteRepository learnerWriteRepository;
 
     /// <summary>
     /// Инициализирует новый экземпляр <see cref="GroupService"/>
@@ -24,12 +25,14 @@ public class GroupService : IGroupService, IAdminServicesAnchor
     public GroupService(IGroupReadRepository groupReadRepository,
         IMapper mapper,
         IGroupWriteRepository groupWriteRepository,
-        IUnitOfWork unitOfWork)
+        IUnitOfWork unitOfWork,
+        ILearnerWriteRepository learnerWriteRepository)
     {
         this.groupReadRepository = groupReadRepository;
         this.mapper = mapper;
         this.groupWriteRepository = groupWriteRepository;
         this.unitOfWork = unitOfWork;
+        this.learnerWriteRepository = learnerWriteRepository;
     }
 
     async Task<IReadOnlyCollection<GroupModelWithLearnersCount>> IGroupService.GetAllActiveAsync(CancellationToken cancellationToken)
@@ -58,15 +61,21 @@ public class GroupService : IGroupService, IAdminServicesAnchor
             Name = model.Name,
             Description = model.Description,
             TelegramChatId = model.TelegramChatId,
-            Learners = model.Learners.Select(x =>  new Learner
+            Learners = model.Learners.Select(x => new Learner
             {
                 FirstName = x.FirstName,
                 LastName = x.LastName,
                 Patronymic = x.Patronymic,
             }).ToList()
         };
-
         groupWriteRepository.Add(result);
+
+        foreach (var learner in result.Learners)
+        {
+            learner.GroupId = result.Id;
+            learnerWriteRepository.Add(learner);
+        }
+
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
         var groupModel = mapper.Map<GroupModel>(result);
