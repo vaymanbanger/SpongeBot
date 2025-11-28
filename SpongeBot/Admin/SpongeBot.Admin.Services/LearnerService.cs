@@ -58,5 +58,7 @@ public class LearnerService(
         await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 
+    public Task Recover(int id, CancellationToken cancellationToken) => throw new NotImplementedException();
+
     private static string NotFoundMessage(int id) => $"Студент с id={id} не найден";
 }

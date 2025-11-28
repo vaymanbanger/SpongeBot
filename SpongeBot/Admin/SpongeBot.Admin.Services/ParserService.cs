@@ -6,6 +6,8 @@ namespace NgSoftware.SpongeBot.Admin.Services;
 /// <inheritdoc cref="IParserService"/>
 public class ParserService : IParserService, IAdminServicesAnchor
 {
+    private readonly static char[] separators = ['\r', '\n'];
+
     ICollection<LearnerCreateModel> IParserService.ParseLearners(string input)
     {
         var learners = new List<LearnerCreateModel>();
@@ -14,7 +16,7 @@ public class ParserService : IParserService, IAdminServicesAnchor
             return learners;
         }
 
-        var lines = input.Split(new char[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+        var lines = input.Split(separators, StringSplitOptions.RemoveEmptyEntries);
 
         foreach (var line in lines)
         {

@@ -16,7 +16,7 @@ public class LearnerReadRepositoryTests : SpongeBotContextInMemory
 {
     private readonly ILearnerReadRepository repository;
     private readonly TestEntityProvider entityProvider;
-    private readonly Group group;
+    private readonly Group group; //todo использовать через навигационное свойство
 
     /// <summary>
     /// Инициализирует новый экземпляр <see cref="LearnerReadRepositoryTests"/>

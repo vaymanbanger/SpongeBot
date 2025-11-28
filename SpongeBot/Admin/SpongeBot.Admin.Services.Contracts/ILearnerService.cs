@@ -26,4 +26,9 @@ public interface ILearnerService
     /// Удалить студента
     /// </summary>
     Task Delete(int id, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Восстановить удалённого студента
+    /// </summary>
+    Task Recover(int id, CancellationToken cancellationToken);
 }
