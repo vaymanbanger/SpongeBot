@@ -16,6 +16,7 @@ public class LearnerReadRepositoryTests : SpongeBotContextInMemory
 {
     private readonly ILearnerReadRepository repository;
     private readonly TestEntityProvider entityProvider;
+    private readonly Group group;
 
     /// <summary>
     /// Инициализирует новый экземпляр <see cref="LearnerReadRepositoryTests"/>
@@ -25,11 +26,13 @@ public class LearnerReadRepositoryTests : SpongeBotContextInMemory
         repository = new LearnerReadRepository(Context);
         entityProvider = TestGeneratorFactory.Create();
         var ch = 'a';
+        group = entityProvider.Create<Group>();
         entityProvider.AddPreset<Learner>(x =>
         {
             x.FirstName = ch.ToString();
             x.LastName = ch.ToString();
             ch++;
+            x.Group = group;
         });
     }
 
@@ -40,13 +43,8 @@ public class LearnerReadRepositoryTests : SpongeBotContextInMemory
     public async Task GetAllShouldReturnWithDeleted()
     {
         // Arrange
-        var group = entityProvider.Create<Group>();
-        var first = entityProvider.Create<Learner>(x => x.Group = group);
-        var deleted = entityProvider.Create<Learner>(x =>
-        {
-            x.DeletedAt = DateTimeOffset.UtcNow;
-            x.Group = group;
-        });
+        var first = entityProvider.Create<Learner>();
+        var deleted = entityProvider.Create<Learner>(x => x.DeletedAt = DateTimeOffset.UtcNow);
         Context.AddRange(first, deleted, group);
         await Context.SaveChangesAsync();
 
@@ -64,13 +62,8 @@ public class LearnerReadRepositoryTests : SpongeBotContextInMemory
     public async Task GetAllShouldReturnWithoutDeleted()
     {
         // Arrange
-        var group = entityProvider.Create<Group>();
-        var first = entityProvider.Create<Learner>(x => x.Group = group);
-        var deleted = entityProvider.Create<Learner>(x =>
-        {
-            x.DeletedAt = DateTimeOffset.UtcNow;
-            x.Group = group;
-        });
+        var first = entityProvider.Create<Learner>();
+        var deleted = entityProvider.Create<Learner>(x => x.DeletedAt = DateTimeOffset.UtcNow);
         Context.AddRange(first, deleted, group);
         await Context.SaveChangesAsync();
 
@@ -88,12 +81,7 @@ public class LearnerReadRepositoryTests : SpongeBotContextInMemory
     public async Task GetAllShouldReturnEmpty()
     {
         // Arrange
-        var group = entityProvider.Create<Group>();
-        var deleted = entityProvider.Create<Learner>(x =>
-        {
-            x.DeletedAt = DateTimeOffset.UtcNow;
-            x.Group = group;
-        });
+        var deleted = entityProvider.Create<Learner>(x => x.DeletedAt = DateTimeOffset.UtcNow);
         Context.AddRange(deleted, group);
         await Context.SaveChangesAsync();
 
@@ -111,12 +99,7 @@ public class LearnerReadRepositoryTests : SpongeBotContextInMemory
     public async Task GetByIdShouldReturnValue()
     {
         // Arrange
-        var group = entityProvider.Create<Group>();
-        var deleted = entityProvider.Create<Learner>(x =>
-        {
-            x.DeletedAt = DateTimeOffset.UtcNow;
-            x.Group = group;
-        });
+        var deleted = entityProvider.Create<Learner>(x => x.DeletedAt = DateTimeOffset.UtcNow);
         Context.AddRange(deleted, group);
         await Context.SaveChangesAsync();
 
@@ -134,12 +117,7 @@ public class LearnerReadRepositoryTests : SpongeBotContextInMemory
     public async Task GetByIdShouldReturnNull()
     {
         // Arrange
-        var group = entityProvider.Create<Group>();
-        var deleted = entityProvider.Create<Learner>(x =>
-        {
-            x.DeletedAt = DateTimeOffset.UtcNow;
-            x.Group = group;
-        });
+        var deleted = entityProvider.Create<Learner>(x => x.DeletedAt = DateTimeOffset.UtcNow);
         Context.AddRange(deleted, group);
         await Context.SaveChangesAsync();
 
