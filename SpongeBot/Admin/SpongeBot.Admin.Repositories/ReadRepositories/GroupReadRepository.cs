@@ -25,12 +25,14 @@ public class GroupReadRepository : IGroupReadRepository, IAdminRepositoriesAncho
         => reader.Read<Group>()
             .NotDeletedAt()
             .Select(ToGroupWithLearnersCountProjection)
+            .OrderBy(x => x.Name)
             .ToReadOnlyCollectionAsync(cancellationToken);
 
     Task<IReadOnlyCollection<GroupWithLearnersCount>> IGroupReadRepository.GetAllArchiveAsync(CancellationToken cancellationToken)
         => reader.Read<Group>()
             .DeletedAt()
             .Select(ToGroupWithLearnersCountProjection)
+            .OrderBy(x => x.Name)
             .ToReadOnlyCollectionAsync(cancellationToken);
 
     Task<GroupWithLearners?> IGroupReadRepository.GetByIdAsync(int id, CancellationToken cancellationToken)

@@ -8,6 +8,11 @@ html {
   }
 }
 
+.btn-sm.btn-secondary.dropdown-toggle {
+    padding: 0.25rem 0.7rem;
+    font-size: 0.75rem;
+}
+
 .table thead th {
     border-bottom: 3px solid #dee2e6;
 }
