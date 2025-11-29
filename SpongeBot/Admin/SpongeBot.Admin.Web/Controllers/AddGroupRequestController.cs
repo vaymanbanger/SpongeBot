@@ -44,7 +44,10 @@ public class AddGroupRequestController : Controller
     /// <summary>
     /// Добавление запрос на группу
     /// </summary>
-    [HttpPost("Group/Requests")]
-    public Task<IActionResult> CreateGroupRequest(AddGroupRequestCreateViewModel model, CancellationToken cancellationToken)
-    => throw new NotImplementedException();
+    [HttpGet("Group/Requests/Create")]
+    public IActionResult Create()
+    {
+        var model = new AddGroupRequestCreateViewModel();
+        return View(model);
+    }
 }
