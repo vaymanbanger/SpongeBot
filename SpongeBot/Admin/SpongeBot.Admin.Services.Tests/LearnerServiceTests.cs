@@ -228,6 +228,43 @@ public class LearnerServiceTests : SpongeBotContextInMemory
         Context.Set<Learner>().FirstOrDefault()?.DeletedAt.Should().BeNull();
     }
 
+    /// <summary>
+    /// Восстановление должно работать
+    /// </summary>
+    [Fact]
+    public async Task RecoverShouldWork()
+    {
+        // Arrange
+        var first = entityProvider.Create<Learner>(x => x.DeletedAt = DateTimeOffset.Now);
+        Context.AddRange(first);
+        await UnitOfWork.SaveChangesAsync();
+
+        // Act
+        await service.Recover(first.Id, CancellationToken.None);
+
+        // Assert
+        Context.Set<Learner>().First().DeletedAt.Should().BeNull();
+    }
+
+    /// <summary>
+    /// Восстановление должно бросать исключение для несуществующего студента
+    /// </summary>
+    [Fact]
+    public async Task RecoverShouldThrowForNonExist()
+    {
+        // Arrange
+        var first = entityProvider.Create<Learner>(x => x.DeletedAt = DateTimeOffset.Now);
+        Context.AddRange(first);
+        await UnitOfWork.SaveChangesAsync();
+
+        // Act
+        var act = () => service.Recover(123, CancellationToken.None);
+
+        // Assert
+        await act.Should().ThrowAsync<SpongeBobNotFoundException>();
+        Context.Set<Learner>().First().DeletedAt.Should().NotBeNull();
+    }
+
     private static EquivalencyAssertionOptions<Learner> ServiceTableModelEquivalencyOpts(EquivalencyAssertionOptions<Learner> opts)
         => opts.Excluding(x => x.GroupId)
             .Excluding(x => x.Group)

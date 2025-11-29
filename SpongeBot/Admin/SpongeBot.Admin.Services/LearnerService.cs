@@ -58,7 +58,15 @@ public class LearnerService(
         await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 
-    public Task Recover(int id, CancellationToken cancellationToken) => throw new NotImplementedException();
+    async Task ILearnerService.Recover(int id, CancellationToken cancellationToken)
+    {
+        var found = await learnerReadRepository.GetById(id, cancellationToken)
+            .OrThrowIfNull(() => new SpongeBobNotFoundException(NotFoundMessage(id)));
+
+        found!.DeletedAt = null;
+        learnerWriteRepository.Update(found);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+    }
 
     private static string NotFoundMessage(int id) => $"Студент с id={id} не найден";
 }
