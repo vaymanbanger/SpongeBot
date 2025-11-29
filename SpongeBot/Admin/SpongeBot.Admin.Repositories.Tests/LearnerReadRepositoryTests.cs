@@ -16,7 +16,6 @@ public class LearnerReadRepositoryTests : SpongeBotContextInMemory
 {
     private readonly ILearnerReadRepository repository;
     private readonly TestEntityProvider entityProvider;
-    private readonly Group group; //todo использовать через навигационное свойство
 
     /// <summary>
     /// Инициализирует новый экземпляр <see cref="LearnerReadRepositoryTests"/>
@@ -26,7 +25,7 @@ public class LearnerReadRepositoryTests : SpongeBotContextInMemory
         repository = new LearnerReadRepository(Context);
         entityProvider = TestGeneratorFactory.Create();
         var ch = 'a';
-        group = entityProvider.Create<Group>();
+        var group = entityProvider.Create<Group>();
         entityProvider.AddPreset<Learner>(x =>
         {
             x.FirstName = ch.ToString();
@@ -45,11 +44,11 @@ public class LearnerReadRepositoryTests : SpongeBotContextInMemory
         // Arrange
         var first = entityProvider.Create<Learner>();
         var deleted = entityProvider.Create<Learner>(x => x.DeletedAt = DateTimeOffset.UtcNow);
-        Context.AddRange(first, deleted, group);
+        Context.AddRange(first, deleted);
         await Context.SaveChangesAsync();
 
         // Act
-        var result = await repository.GetAll(group.Id, new(), CancellationToken.None);
+        var result = await repository.GetAll(first.GroupId, new(), CancellationToken.None);
 
         // Assert
         result.Should().BeEquivalentTo([first, deleted], LearnerEquivalencyOpts);
@@ -64,11 +63,11 @@ public class LearnerReadRepositoryTests : SpongeBotContextInMemory
         // Arrange
         var first = entityProvider.Create<Learner>();
         var deleted = entityProvider.Create<Learner>(x => x.DeletedAt = DateTimeOffset.UtcNow);
-        Context.AddRange(first, deleted, group);
+        Context.AddRange(first, deleted);
         await Context.SaveChangesAsync();
 
         // Act
-        var result = await repository.GetAll(group.Id, new(false), CancellationToken.None);
+        var result = await repository.GetAll(first.GroupId, new(false), CancellationToken.None);
 
         // Assert
         result.Should().BeEquivalentTo([first], LearnerEquivalencyOpts);
@@ -82,11 +81,11 @@ public class LearnerReadRepositoryTests : SpongeBotContextInMemory
     {
         // Arrange
         var deleted = entityProvider.Create<Learner>(x => x.DeletedAt = DateTimeOffset.UtcNow);
-        Context.AddRange(deleted, group);
+        Context.AddRange(deleted);
         await Context.SaveChangesAsync();
 
         // Act
-        var result = await repository.GetAll(group.Id, new(false), CancellationToken.None);
+        var result = await repository.GetAll(deleted.GroupId, new(false), CancellationToken.None);
 
         // Assert
         result.Should().BeEmpty();
@@ -100,7 +99,7 @@ public class LearnerReadRepositoryTests : SpongeBotContextInMemory
     {
         // Arrange
         var deleted = entityProvider.Create<Learner>(x => x.DeletedAt = DateTimeOffset.UtcNow);
-        Context.AddRange(deleted, group);
+        Context.AddRange(deleted);
         await Context.SaveChangesAsync();
 
         // Act
@@ -118,7 +117,7 @@ public class LearnerReadRepositoryTests : SpongeBotContextInMemory
     {
         // Arrange
         var deleted = entityProvider.Create<Learner>(x => x.DeletedAt = DateTimeOffset.UtcNow);
-        Context.AddRange(deleted, group);
+        Context.AddRange(deleted);
         await Context.SaveChangesAsync();
 
         // Act

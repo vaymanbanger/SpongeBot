@@ -52,13 +52,9 @@ public class LearnerServiceTests : SpongeBotContextInMemory
     public async Task GetAllShouldReturnAllWithDeleted()
     {
         // Arrange
-        var first = entityProvider.Create<Learner>(x => x.Group = group);
-        var deleted = entityProvider.Create<Learner>(x =>
-        {
-            x.DeletedAt = DateTimeOffset.Now;
-            x.Group = group;
-        });
-        Context.AddRange(first, deleted, group);
+        var first = entityProvider.Create<Learner>();
+        var deleted = entityProvider.Create<Learner>(x => x.DeletedAt = DateTimeOffset.Now);
+        Context.AddRange(first, deleted);
         await UnitOfWork.SaveChangesAsync();
 
         // Act
@@ -75,13 +71,9 @@ public class LearnerServiceTests : SpongeBotContextInMemory
     public async Task GetAllShouldReturnAllWithoutDeleted()
     {
         // Arrange
-        var first = entityProvider.Create<Learner>(x => x.Group = group);
-        var deleted = entityProvider.Create<Learner>(x =>
-        {
-            x.DeletedAt = DateTimeOffset.Now;
-            x.Group = group;
-        });
-        Context.AddRange(first, deleted, group);
+        var first = entityProvider.Create<Learner>();
+        var deleted = entityProvider.Create<Learner>(x => x.DeletedAt = DateTimeOffset.Now);
+        Context.AddRange(first, deleted);
         await UnitOfWork.SaveChangesAsync();
 
         // Act
@@ -98,12 +90,8 @@ public class LearnerServiceTests : SpongeBotContextInMemory
     public async Task GetAllShouldReturnEmpty()
     {
         // Arrange
-        var deleted = entityProvider.Create<Learner>(x =>
-        {
-            x.DeletedAt = DateTimeOffset.Now;
-            x.Group = group;
-        });
-        Context.AddRange(deleted, group);
+        var deleted = entityProvider.Create<Learner>(x => x.DeletedAt = DateTimeOffset.Now);
+        Context.AddRange(deleted);
         await UnitOfWork.SaveChangesAsync();
 
         // Act
@@ -120,8 +108,8 @@ public class LearnerServiceTests : SpongeBotContextInMemory
     public async Task UpdateShouldWork()
     {
         // Arrange
-        var entity = entityProvider.Create<Learner>(x => x.Group = group);
-        Context.AddRange(entity, group);
+        var entity = entityProvider.Create<Learner>();
+        Context.AddRange(entity);
         await UnitOfWork.SaveChangesAsync();
         var request = entityProvider.Create<LearnerModelWithId>(x => x.Id = entity.Id);
 
@@ -141,8 +129,8 @@ public class LearnerServiceTests : SpongeBotContextInMemory
     public async Task UpdateShouldThrowForNonExist()
     {
         // Arrange
-        var entity = entityProvider.Create<Learner>(x => x.Group = group);
-        Context.AddRange(entity, group);
+        var entity = entityProvider.Create<Learner>();
+        Context.AddRange(entity);
         await UnitOfWork.SaveChangesAsync();
         var request = entityProvider.Create<LearnerModelWithId>();
 
@@ -217,7 +205,7 @@ public class LearnerServiceTests : SpongeBotContextInMemory
     {
         // Arrange
         var first = entityProvider.Create<Learner>();
-        Context.AddRange(first, group);
+        Context.AddRange(first);
         await UnitOfWork.SaveChangesAsync();
 
         // Act
