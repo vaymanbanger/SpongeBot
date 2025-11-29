@@ -23,7 +23,7 @@
                 </li>
                 <li class="nav-item" role="presentation">
                     <a class="nav-link @(isRequestTab ? "active" : "")"
-                       href="@Url.Action("Requests", "Group")">
+                       href="@Url.Action("Requests", "AddGroupRequest")">
                         Запросы на создание
                     </a>
                 </li>
@@ -37,10 +37,19 @@
                 <input type="text" class="form-control border-start-0 ps-0">
             </div>
             <div class="btn-group" role="group">
-                <button class="btn btn-outline-secondary" type="button" data-bs-toggle="offcanvas"
-                        data-bs-target="#offcanvasRight">
-                    <i class="bi bi-plus"></i> Добавить
-                </button>
+                @if (isActiveTab || isArchiveTab)
+                {
+                    <button class="btn btn-outline-secondary" type="button" data-bs-toggle="offcanvas"
+                            data-bs-target="#offcanvasRight">
+                        <i class="bi bi-plus"></i> Добавить
+                    </button>
+                }
+                @if (isRequestTab)
+                {
+                    <a href="@Url.Action("", "Group")" class="btn btn-outline-secondary">
+                        <i class="bi bi-plus"></i> Добавить
+                    </a>
+                }
                 <button class="btn btn-outline-secondary">
                     <i class="bi bi-arrow-clockwise"></i>
                 </button>
@@ -132,8 +141,7 @@
                             <i class="bi bi-wrench-adjustable"></i>
                         </button>
                         <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-                            <a class="dropdown-item" asp-controller="Group"
-                               asp-action="Details" asp-route-groupId="@addGroupRequest.Id">Просмотр запроса</a>
+                            <a class="dropdown-item">Просмотр запроса</a>
                             <a class="dropdown-item" role="button" data-bs-toggle="modal"
                                data-bs-target="#groupModal_@addGroupRequest.Id">Удалить</a>
                         </ul>
@@ -152,7 +160,7 @@
                             <p>Вы действительно желаете удалить запрос на создание группы <strong>@addGroupRequest.Name</strong>?</p>
                         </div>
                         <div class="modal-footer">
-                            <form asp-controller="Group" asp-action="Archive" method="post">
+                            <form method="post">
                                 <input type="hidden" name="id" value="@addGroupRequest.Id"/>
                                 <button type="submit" class="btn btn-primary">Удалить</button>
                                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
