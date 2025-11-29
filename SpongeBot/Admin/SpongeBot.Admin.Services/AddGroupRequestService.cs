@@ -11,8 +11,8 @@ using NgSoftware.SpongeBot.Context.Contracts;
 
 namespace NgSoftware.SpongeBot.Admin.Services;
 
-/// <inheritdoc />
-public class AddGroupRequestService : IAddGroupRequestService
+/// <inheritdoc cref="IAddGroupRequestService" />
+public class AddGroupRequestService : IAddGroupRequestService, IAdminServicesAnchor
 {
     private readonly IAddGroupRequestReadRepository addGroupRequestReadRepository;
     private readonly IAddGroupRequestWriteRepository addGroupRequestWriteRepository;

@@ -5,6 +5,7 @@
     var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
     var isActiveTab = currentAction == "Index";
     var isArchiveTab = currentAction == "Archive";
+    var isRequestTab = currentAction == "Requests";
 }
 <nav class="navbar navbar-expand px-3 py-2 border-bottom mb-5">
     <div class="container-fluid d-flex align-items-center">
@@ -21,7 +22,10 @@
                     </a>
                 </li>
                 <li class="nav-item" role="presentation">
-                    <button class="nav-link" data-bs-toggle="tab" type="button" role="tab">Запросы на создание</button>
+                    <a class="nav-link @(isRequestTab ? "active" : "")"
+                       href="@Url.Action("Requests", "Group")">
+                        Запросы на создание
+                    </a>
                 </li>
             </ul>
         </div>
@@ -51,7 +55,7 @@
         <th scope="col">Наименование</th>
         <th scope="col">Участников</th>
         <th scope="col">Описание</th>
-        @if (isArchiveTab)
+        @if (isArchiveTab || isRequestTab)
         {
             <th scope="col">Действие</th>
         }
@@ -107,6 +111,57 @@
                 </div>
             </div>
         </div>
+    }
+    @if (isRequestTab)
+    {
+        foreach (var addGroupRequest in Model.AddGroupRequestTableViewModel)
+        {
+            <tr>
+                <td>
+                    <a class="text-primary text-decoration-none" style="cursor: pointer;" asp-controller="Group"
+                       asp-action="Details" asp-route-groupId="@addGroupRequest.Id">
+                        @addGroupRequest.Name
+                    </a>
+                </td>
+                <td>@addGroupRequest.LearnersCount</td>
+                <td>@addGroupRequest.Description</td>
+                <td>
+                    <div class="dropdown">
+                        <button class="btn btn-secondary dropdown-toggle btn-sm" type="button" id="dropdownMenuButton"
+                                data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            <i class="bi bi-wrench-adjustable"></i>
+                        </button>
+                        <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                            <a class="dropdown-item" asp-controller="Group"
+                               asp-action="Details" asp-route-groupId="@addGroupRequest.Id">Просмотр запроса</a>
+                            <a class="dropdown-item" role="button" data-bs-toggle="modal"
+                               data-bs-target="#groupModal_@addGroupRequest.Id">Удалить</a>
+                        </ul>
+                    </div>
+                </td>
+            </tr>
+
+            <div class="modal fade" id="groupModal_@addGroupRequest.Id" tabindex="-1">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="groupModalLabel">Удаление запроса</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+                        </div>
+                        <div class="modal-body">
+                            <p>Вы действительно желаете удалить запрос на создание группы <strong>@addGroupRequest.Name</strong>?</p>
+                        </div>
+                        <div class="modal-footer">
+                            <form asp-controller="Group" asp-action="Archive" method="post">
+                                <input type="hidden" name="id" value="@addGroupRequest.Id"/>
+                                <button type="submit" class="btn btn-primary">Удалить</button>
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
     }
 </table>
 

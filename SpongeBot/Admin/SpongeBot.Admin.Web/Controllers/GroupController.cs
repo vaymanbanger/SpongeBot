@@ -2,7 +2,9 @@ using AutoMapper;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using NgSoftware.SpongeBot.Admin.Services.Contracts;
+using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.AddGroupRequest;
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.Group;
+using NgSoftware.SpongeBot.Admin.Web.Models.AddGroupRequest;
 using NgSoftware.SpongeBot.Admin.Web.Models.Group;
 using NgSoftware.SpongeBot.Common.Core.Contracts;
 
@@ -18,17 +20,20 @@ public class GroupController : Controller
     private readonly IMapper mapper;
     private readonly IParserService parserService;
     private readonly IValidateService validateService;
+    private readonly IAddGroupRequestService addGroupRequestService;
 
     /// <summary>
     /// Инициализирует новый экземпляр <see cref="GroupController"/>
     /// </summary>
     public GroupController(IGroupService groupService, IMapper mapper, IParserService parserService,
-        IValidateService validateService)
+        IValidateService validateService,
+        IAddGroupRequestService addGroupRequestService)
     {
         this.groupService = groupService;
         this.mapper = mapper;
         this.parserService = parserService;
         this.validateService = validateService;
+        this.addGroupRequestService = addGroupRequestService;
     }
 
     /// <summary>
@@ -45,6 +50,21 @@ public class GroupController : Controller
         };
 
         return View(groupIndex);
+    }
+
+    /// <summary>
+    /// Отображение запросов на группу
+    /// </summary>
+    [HttpGet("Group/Requests")]
+    public async Task<IActionResult> Requests(AddGroupRequestModelFilter filter, CancellationToken cancellationToken)
+    {
+        var groups = await addGroupRequestService.GetAll(filter, cancellationToken);
+        var groupIndex = new GroupIndexViewModel
+        {
+            AddGroupRequestTableViewModel = mapper.Map<IReadOnlyCollection<AddGroupRequestTableViewModel>>(groups)
+        };
+
+        return View("Index", groupIndex);
     }
 
     /// <summary>
