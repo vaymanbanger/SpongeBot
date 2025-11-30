@@ -49,7 +49,7 @@ public class AddGroupRequestController : Controller
     /// Удаление запроса на группу
     /// </summary>
     [HttpPost("Group/Requests")]
-    public async Task<IActionResult> Archive(int id, CancellationToken cancellationToken)
+    public async Task<IActionResult> DeleteRequest(int id, CancellationToken cancellationToken)
     {
         await addGroupRequestService.Delete(id, cancellationToken);
 
@@ -70,7 +70,7 @@ public class AddGroupRequestController : Controller
     /// Добавление запроса на группу
     /// </summary>
     [HttpPost("Group/Requests/Create")]
-    public async Task<IActionResult> Create(AddGroupRequestCreateViewModel model, CancellationToken cancellationToken)
+    public async Task<IActionResult> CreateRequest(AddGroupRequestCreateViewModel model, CancellationToken cancellationToken)
     {
         if (!ModelState.IsValid)
         {
