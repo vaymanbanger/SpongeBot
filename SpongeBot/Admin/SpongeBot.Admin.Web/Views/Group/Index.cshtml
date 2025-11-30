@@ -160,7 +160,7 @@
                             <p>Вы действительно желаете удалить запрос на создание группы <strong>@addGroupRequest.Name</strong>?</p>
                         </div>
                         <div class="modal-footer">
-                            <form method="post">
+                            <form asp-controller="AddGroupRequest" asp-action="Requests" method="post" >
                                 <input type="hidden" name="id" value="@addGroupRequest.Id"/>
                                 <button type="submit" class="btn btn-primary">Удалить</button>
                                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>

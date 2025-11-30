@@ -26,5 +26,6 @@ public class MvcProfile : Profile
             .ReverseMap();
 
         CreateMap<AddGroupRequestServiceTableModel, AddGroupRequestTableViewModel>(MemberList.Destination).ReverseMap();
+        CreateMap<AddGroupRequestCreateViewModel, CreateAddGroupRequestModel>(MemberList.Destination).ReverseMap();
     }
 }

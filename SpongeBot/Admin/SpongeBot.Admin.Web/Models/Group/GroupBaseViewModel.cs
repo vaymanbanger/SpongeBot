@@ -13,7 +13,7 @@ public class GroupBaseViewModel
     /// Название
     /// </summary>
     [Required(ErrorMessage = "Название не должно быть пустым")]
-    [StringLengthWithConstants(EntityConstants.MediumLength)]
+    [StringLengthWithConstants(EntityConstants.ShortLength)]
     public string Name { get; set; } = string.Empty;
 
     /// <summary>
