@@ -13,6 +13,7 @@ namespace NgSoftware.SpongeBot.Admin.Web.Controllers;
 /// Контроллер для работы с запросами на группу
 /// </summary>
 [Authorize]
+[Route("Group/Requests")]
 public class AddGroupRequestController : Controller
 {
     private readonly IMapper mapper;
@@ -33,7 +34,7 @@ public class AddGroupRequestController : Controller
     /// <summary>
     /// Отображение запросов на группу
     /// </summary>
-    [HttpGet("Group/Requests")]
+    [HttpGet]
     public async Task<IActionResult> Requests(AddGroupRequestModelFilter filter, CancellationToken cancellationToken)
     {
         var groups = await addGroupRequestService.GetAll(filter, cancellationToken);
@@ -48,12 +49,12 @@ public class AddGroupRequestController : Controller
     /// <summary>
     /// Удаление запроса на группу
     /// </summary>
-    [HttpPost("Group/Requests")]
-    public async Task<IActionResult> DeleteRequest(int id, CancellationToken cancellationToken)
+    [HttpPost]
+    public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
     {
         await addGroupRequestService.Delete(id, cancellationToken);
 
-        return RedirectToAction("Requests");
+        return RedirectToAction(nameof(Requests));
     }
 
     /// <summary>
@@ -70,7 +71,7 @@ public class AddGroupRequestController : Controller
     /// Добавление запроса на группу
     /// </summary>
     [HttpPost("Group/Requests/Create")]
-    public async Task<IActionResult> CreateRequest(AddGroupRequestCreateViewModel model, CancellationToken cancellationToken)
+    public async Task<IActionResult> Create(AddGroupRequestCreateViewModel model, CancellationToken cancellationToken)
     {
         if (!ModelState.IsValid)
         {
@@ -81,6 +82,6 @@ public class AddGroupRequestController : Controller
         await validateService.ValidateAsync(requestModel, cancellationToken);
         await addGroupRequestService.Create(requestModel, cancellationToken);
 
-        return RedirectToAction("Requests");
+        return RedirectToAction(nameof(Requests));
     }
 }

@@ -59,7 +59,7 @@ public class AddGroupRequestService : IAddGroupRequestService, IAdminServicesAnc
     async Task<AddGroupRequestModel> IAddGroupRequestService.Update(AddGroupRequestModel model, CancellationToken cancellationToken)
     {
         _ = await addGroupRequestReadRepository.GetById(model.Id, cancellationToken)
-            .OrThrowIfNull(() => new SpongeBobNotFoundException(NotFoundMessage(model.Id)));
+            .OrThrowIfNull(() => new SpongeBotNotFoundException(NotFoundMessage(model.Id)));
         var request = MapUpdateRequest(model);
         addGroupRequestWriteRepository.Update(request);
         await unitOfWork.SaveChangesAsync(cancellationToken);
@@ -70,7 +70,7 @@ public class AddGroupRequestService : IAddGroupRequestService, IAdminServicesAnc
     async Task IAddGroupRequestService.Delete(int id, CancellationToken cancellationToken)
     {
         var request = await addGroupRequestReadRepository.GetById(id, cancellationToken)
-            .OrThrowIfNull(() => new SpongeBobNotFoundException($"Запрос на создание группы c id={id} не найден"));
+            .OrThrowIfNull(() => new SpongeBotNotFoundException($"Запрос на создание группы c id={id} не найден"));
 
         addGroupRequestWriteRepository.Delete(request!);
         await unitOfWork.SaveChangesAsync(cancellationToken);

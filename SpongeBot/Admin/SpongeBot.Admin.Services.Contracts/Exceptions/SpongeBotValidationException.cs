@@ -5,7 +5,7 @@ namespace NgSoftware.SpongeBot.Admin.Services.Contracts.Exceptions;
 /// <summary>
 /// Ошибки валидации
 /// </summary>
-public class SpongeBobValidationException : SpongeBobException
+public class SpongeBotValidationException : SpongeBotException
 {
     /// <summary>
     /// Ошибки
@@ -13,9 +13,9 @@ public class SpongeBobValidationException : SpongeBobException
     public IEnumerable<InvalidateItemModel> Errors { get; }
 
     /// <summary>
-    /// Инициализирует новый экземпляр <see cref="SpongeBobValidationException"/>
+    /// Инициализирует новый экземпляр <see cref="SpongeBotValidationException"/>
     /// </summary>
-    public SpongeBobValidationException(ICollection<InvalidateItemModel> errors)
+    public SpongeBotValidationException(ICollection<InvalidateItemModel> errors)
         : base(string.Join('\n', errors.Select(x => $"{x.Field}: {x.Message}")))
     {
         Errors = errors;

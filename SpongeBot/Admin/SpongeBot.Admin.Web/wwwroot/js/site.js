@@ -34,3 +34,13 @@ function validateLearners()
 
     errorElement.style.display = 'none';
 }
+
+document.getElementById('confirmationModal').addEventListener('show.bs.modal', e => {
+    const btn = e.relatedTarget;
+    Object.assign(document.querySelector('#confirmationForm'), {
+        action: btn.dataset.action
+    });
+    document.getElementById('modalItemId').value = btn.dataset.id;
+    document.getElementById('modalBody').innerHTML = btn.dataset.body;
+    document.querySelector('#confirmationModal .btn-primary').textContent = btn.dataset.btnText;
+});

@@ -185,7 +185,7 @@ public class AddGroupRequestServiceTests : SpongeBotContextInMemory
         var act = () => service.Update(request, CancellationToken.None);
 
         // Assert
-        await act.Should().ThrowAsync<SpongeBobNotFoundException>();
+        await act.Should().ThrowAsync<SpongeBotNotFoundException>();
         var writtenValue = Context.Set<AddGroupRequest>().First();
         writtenValue.Should().BeEquivalentTo(entity);
     }
@@ -224,7 +224,7 @@ public class AddGroupRequestServiceTests : SpongeBotContextInMemory
         var act = () => service.Delete(12345, CancellationToken.None);
 
         // Assert
-        await act.Should().ThrowAsync<SpongeBobNotFoundException>();
+        await act.Should().ThrowAsync<SpongeBotNotFoundException>();
         var writtenValue = Context.Set<AddGroupRequest>().FirstOrDefault();
         writtenValue?.DeletedAt.Should().BeNull();
     }

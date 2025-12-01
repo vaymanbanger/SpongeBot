@@ -50,32 +50,25 @@ public class GroupService : IGroupService, IAdminServicesAnchor
     async Task<GroupModel> IGroupService.GetByIdAsync(int id, CancellationToken cancellationToken)
     {
         var result = await groupReadRepository.GetByIdAsync(id, cancellationToken)
-            .OrThrowIfNull(() => new SpongeBobNotFoundException($"Не удалось найти группу с идентификатором {id}"));
+            .OrThrowIfNull(() => new SpongeBotNotFoundException($"Не удалось найти группу с идентификатором {id}"));
         return mapper.Map<GroupModel>(result);
     }
 
     async Task<GroupModel> IGroupService.GetArchiveByIdAsync(int id, CancellationToken cancellationToken)
     {
         var result = await groupReadRepository.GetDeletedByIdAsync(id, cancellationToken)
-            .OrThrowIfNull(() => new SpongeBobNotFoundException($"Не удалось найти группу с идентификатором {id}"));
+            .OrThrowIfNull(() => new SpongeBotNotFoundException($"Не удалось найти группу с идентификатором {id}"));
         return mapper.Map<GroupModel>(result);
     }
 
     async Task<GroupModel> IGroupService.RestoreArchiveAsync(int id, CancellationToken cancellationToken)
     {
         var result = await groupReadRepository.GetDeletedByIdAsync(id, cancellationToken)
-            .OrThrowIfNull(() => new SpongeBobNotFoundException($"Не удалось найти группу с идентификатором {id}"));
+            .OrThrowIfNull(() => new SpongeBotNotFoundException($"Не удалось найти группу с идентификатором {id}"));
         var group = mapper.Map<Group>(result);
         group.DeletedAt = null;
 
         groupWriteRepository.Update(group);
-
-        foreach (var learner in group.Learners)
-        {
-            learner.DeletedAt = null;
-            learnerWriteRepository.Update(learner);
-        }
-
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
         return mapper.Map<GroupModel>(group);
@@ -112,7 +105,7 @@ public class GroupService : IGroupService, IAdminServicesAnchor
     async Task<GroupModel> IGroupService.UpdateAsync(int id, GroupCreateModel model, CancellationToken cancellationToken)
     {
         var groupModel = await groupReadRepository.GetByIdAsync(id, cancellationToken)
-            .OrThrowIfNull(() => new SpongeBobNotFoundException($"Не удалось найти группу с идентификатором {id}"));
+            .OrThrowIfNull(() => new SpongeBotNotFoundException($"Не удалось найти группу с идентификатором {id}"));
         var group = mapper.Map<Group>(groupModel);
 
         group.Description = model.Description;
@@ -129,7 +122,7 @@ public class GroupService : IGroupService, IAdminServicesAnchor
     async Task IGroupService.DeleteAsync(int id, CancellationToken cancellationToken)
     {
         var groupModel = await groupReadRepository.GetByIdAsync(id, cancellationToken)
-            .OrThrowIfNull(() => new SpongeBobNotFoundException($"Не удалось найти группу с идентификатором {id}"));
+            .OrThrowIfNull(() => new SpongeBotNotFoundException($"Не удалось найти группу с идентификатором {id}"));
         var group = mapper.Map<Group>(groupModel);
 
         groupWriteRepository.Delete(group);
