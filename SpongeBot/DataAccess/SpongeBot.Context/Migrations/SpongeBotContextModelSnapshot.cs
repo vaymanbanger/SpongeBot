@@ -123,8 +123,8 @@ namespace NgSoftware.SpongeBot.Context.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)");
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
 
                     b.Property<long>("TelegramChatId")
                         .HasColumnType("bigint");
