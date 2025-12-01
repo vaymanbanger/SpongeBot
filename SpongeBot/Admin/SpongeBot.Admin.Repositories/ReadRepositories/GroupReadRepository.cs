@@ -25,17 +25,25 @@ public class GroupReadRepository : IGroupReadRepository, IAdminRepositoriesAncho
         => reader.Read<Group>()
             .NotDeletedAt()
             .Select(ToGroupWithLearnersCountProjection)
+            .OrderBy(x => x.Name)
             .ToReadOnlyCollectionAsync(cancellationToken);
 
     Task<IReadOnlyCollection<GroupWithLearnersCount>> IGroupReadRepository.GetAllArchiveAsync(CancellationToken cancellationToken)
         => reader.Read<Group>()
             .DeletedAt()
             .Select(ToGroupWithLearnersCountProjection)
+            .OrderBy(x => x.Name)
             .ToReadOnlyCollectionAsync(cancellationToken);
 
     Task<GroupWithLearners?> IGroupReadRepository.GetByIdAsync(int id, CancellationToken cancellationToken)
         => reader.Read<Group>()
             .NotDeletedAt()
+            .ById(id)
+            .Select(ToGroupWithLearnersProjection)
+            .FirstOrDefaultAsync(cancellationToken);
+
+    Task<GroupWithLearners?> IGroupReadRepository.GetDeletedByIdAsync(int id, CancellationToken cancellationToken)
+        => reader.Read<Group>()
             .ById(id)
             .Select(ToGroupWithLearnersProjection)
             .FirstOrDefaultAsync(cancellationToken);
@@ -54,11 +62,13 @@ public class GroupReadRepository : IGroupReadRepository, IAdminRepositoriesAncho
             Name = g.Name,
             Description = g.Description,
             TelegramChatId = g.TelegramChatId,
+            DeletedAt = g.DeletedAt,
             Learners = g.Learners.Select(l => new Learner
             {
                 Id = l.Id,
                 FirstName = l.FirstName,
                 LastName = l.LastName,
+                Patronymic = l.Patronymic,
                 GroupId = l.GroupId,
             })
         };

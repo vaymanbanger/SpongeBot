@@ -189,4 +189,113 @@ public class GroupReadRepositoryTests : SpongeBotContextInMemory
         result.Should().HaveCount(2);
         result.Should().Contain(g => g.Id != group1.Id);
     }
+
+    /// <summary>
+    /// GetByIdAsync должен быть null
+    /// </summary>
+    [Fact]
+    public async Task GetByIdAsyncShouldBeNull()
+    {
+        // Arrange
+        var groupId = 0;
+
+        // Act
+        var result = await groupReadRepository.GetByIdAsync(groupId, CancellationToken.None);
+
+        // Assert
+        result.Should().BeNull();
+    }
+
+    /// <summary>
+    /// GetByIdAsync должен быть null при мягком удалении
+    /// </summary>
+    [Fact]
+    public async Task GetByIdAsyncShouldBeNullBySoftDelete()
+    {
+        // Arrange
+        var group1 = TestEntityProvider.Shared.Create<Group>(x =>
+            x.DeletedAt = DateTimeOffset.UtcNow);
+        Context.AddRange(group1);
+        await UnitOfWork.SaveChangesAsync();
+
+        // Act
+        var result = await groupReadRepository.GetByIdAsync(group1.Id, CancellationToken.None);
+
+        // Assert
+        result.Should().BeNull();
+    }
+
+    /// <summary>
+    /// GetByIdAsync должен вернуть значение
+    /// </summary>
+    [Fact]
+    public async Task GetByIdAsyncShouldReturnValue()
+    {
+        // Arrange
+        var group1 = TestEntityProvider.Shared.Create<Group>();
+        Context.AddRange(group1);
+        await UnitOfWork.SaveChangesAsync();
+
+        // Act
+        var result =
+            await groupReadRepository.GetByIdAsync(group1.Id, CancellationToken.None);
+
+        // Assert
+        result.Should().BeEquivalentTo(group1);
+    }
+
+    /// <summary>
+    /// GetDeletedByIdAsync должен быть null
+    /// </summary>
+    [Fact]
+    public async Task GetDeletedByIdAsyncShouldBeNull()
+    {
+        // Arrange
+        var groupId = 0;
+
+        // Act
+        var result = await groupReadRepository.GetDeletedByIdAsync(groupId, CancellationToken.None);
+
+        // Assert
+        result.Should().BeNull();
+    }
+
+    /// <summary>
+    /// GetDeletedByIdAsync должен вернуть значение активной группы
+    /// </summary>
+    [Fact]
+    public async Task GetDeletedByIdAsyncShouldReturnValueActiveGroup()
+    {
+        // Arrange
+        var group1 = TestEntityProvider.Shared.Create<Group>();
+        Context.AddRange(group1);
+        await UnitOfWork.SaveChangesAsync();
+
+        // Act
+        var result =
+            await groupReadRepository.GetDeletedByIdAsync(group1.Id, CancellationToken.None);
+
+        // Assert
+        result.Should().BeEquivalentTo(group1);
+    }
+
+    /// <summary>
+    /// GetDeletedByIdAsync должен вернуть значение архивной группы
+    /// </summary>
+    [Fact]
+    public async Task GetDeletedByIdAsyncShouldReturnValueArchiveGroup()
+    {
+        // Arrange
+        var group1 = TestEntityProvider.Shared.Create<Group>(x =>
+            x.DeletedAt = DateTimeOffset.UtcNow);
+        Context.AddRange(group1);
+        await UnitOfWork.SaveChangesAsync();
+
+        // Act
+        var result =
+            await groupReadRepository.GetDeletedByIdAsync(group1.Id, CancellationToken.None);
+
+        // Assert
+        result.Should().BeEquivalentTo(group1);
+    }
 }

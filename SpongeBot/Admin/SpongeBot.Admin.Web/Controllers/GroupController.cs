@@ -50,7 +50,7 @@ public class GroupController : Controller
     /// <summary>
     /// Отображение формы архивных групп
     /// </summary>
-    [HttpGet("Archive")]
+    [HttpGet("Group/Archive")]
     public async Task<IActionResult> Archive(CancellationToken cancellationToken)
     {
         var groups = await groupService.GetAllArchiveAsync(cancellationToken);
@@ -61,6 +61,29 @@ public class GroupController : Controller
         };
 
         return View("Index", groupIndex);
+    }
+
+    /// <summary>
+    /// Отображение формы архивных групп
+    /// </summary>
+    [HttpPost("Group/Archive")]
+    public async Task<IActionResult> Archive(int id, CancellationToken cancellationToken)
+    {
+        await groupService.RestoreArchiveAsync(id, cancellationToken);
+
+        return RedirectToAction("Archive");
+    }
+
+    /// <summary>
+    /// Просмотр группы
+    /// </summary>
+    [HttpGet("Group/{groupId:int}")]
+    public async Task<IActionResult> Details(int groupId, CancellationToken cancellationToken)
+    {
+        var group = await groupService.GetArchiveByIdAsync(groupId, cancellationToken);
+        var groupViewModel = mapper.Map<GroupViewModel>(group);
+
+        return View(groupViewModel);
     }
 
     /// <summary>

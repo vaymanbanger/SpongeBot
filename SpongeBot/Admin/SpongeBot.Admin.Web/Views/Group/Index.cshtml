@@ -51,15 +51,62 @@
         <th scope="col">Наименование</th>
         <th scope="col">Участников</th>
         <th scope="col">Описание</th>
+        @if (isArchiveTab)
+        {
+            <th scope="col">Действие</th>
+        }
     </tr>
     </thead>
     @foreach (var group in Model.GroupViewModels)
     {
         <tr>
-            <td class="nav-link">@group.Name</td>
+            <td>
+                <a class="text-primary text-decoration-none" style="cursor: pointer;" asp-controller="Group"
+                   asp-action="Details" asp-route-groupId="@group.Id">
+                    @group.Name
+                </a>
+            </td>
             <td>@group.LearnerCount</td>
             <td>@group.Description</td>
+            @if (isArchiveTab)
+            {
+                <td>
+                    <div class="dropdown">
+                        <button class="btn btn-secondary dropdown-toggle btn-sm" type="button" id="dropdownMenuButton"
+                                data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            <i class="bi bi-wrench-adjustable"></i>
+                        </button>
+                        <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                            <a class="dropdown-item" asp-controller="Group"
+                               asp-action="Details" asp-route-groupId="@group.Id">Просмотр</a>
+                            <a class="dropdown-item" role="button" data-bs-toggle="modal"
+                               data-bs-target="#groupModal_@group.Id">Восстановить</a>
+                        </ul>
+                    </div>
+                </td>
+            }
         </tr>
+
+        <div class="modal fade" id="groupModal_@group.Id" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="groupModalLabel">Восстановление группы</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>Вы действительно желаете восстановить группу <strong>@group.Name?</strong></p>
+                    </div>
+                    <div class="modal-footer">
+                        <form asp-controller="Group" asp-action="Archive" method="post">
+                            <input type="hidden" name="id" value="@group.Id"/>
+                            <button type="submit" class="btn btn-primary">Сохранить изменения</button>
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Закрыть</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
     }
 </table>
 
@@ -70,44 +117,44 @@
         <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Закрыть"></button>
     </div>
     <form class="row g-3 needs-validation" asp-action="Create" asp-controller="Group" method="post" >
-    <div class="offcanvas-body p-4">
-        <div class="p-4 bg-light rounded-3 h-100 d-flex flex-column border p-2">
-            <p class="text-dark small mb-4">При добавлении группы вы можете перечислить Ф.И.О. участников, которые будут
-                автоматически добавлены в созданную группу. Пишите каждого участника с новой строки, а так же обязательно
-                в формате: Фамилия Имя Отчество</p>
+        <div class="offcanvas-body p-4">
+            <div class="p-4 bg-light rounded-3 h-100 d-flex flex-column border p-2">
+                <p class="text-dark small mb-4">При добавлении группы вы можете перечислить Ф.И.О. участников, которые будут
+                    автоматически добавлены в созданную группу. Пишите каждого участника с новой строки, а так же обязательно
+                    в формате: Фамилия Имя Отчество</p>
 
-            <div class="mb-3">
-                <input type="text" class="form-control shadow-sm"
-                       asp-for="GroupCreateViewModel.Name"
-                       placeholder="Наименование группы"
-                       required
-                       maxlength="@EntityConstants.MediumLength">
-                <span class="text-danger" asp-validation-for="GroupCreateViewModel.Name"></span>
-            </div>
+                <div class="mb-3">
+                    <input type="text" class="form-control shadow-sm"
+                           asp-for="GroupCreateViewModel.Name"
+                           placeholder="Наименование группы"
+                           required
+                           maxlength="@EntityConstants.MediumLength">
+                    <span class="text-danger" asp-validation-for="GroupCreateViewModel.Name"></span>
+                </div>
 
-            <div class="mb-3">
-                <input class="form-control shadow-sm" rows="2" placeholder="Описание"
-                       maxlength="@EntityConstants.LongLength"
-                       asp-for="GroupCreateViewModel.Description">
-                <span class="text-danger" asp-validation-for="GroupCreateViewModel.Description"></span>
-            </div>
+                <div class="mb-3">
+                    <input class="form-control shadow-sm" rows="2" placeholder="Описание"
+                           maxlength="@EntityConstants.LongLength"
+                           asp-for="GroupCreateViewModel.Description">
+                    <span class="text-danger" asp-validation-for="GroupCreateViewModel.Description"></span>
+                </div>
 
-            <div class="mb-3">
-                <textarea class="form-control shadow-sm" id="learnersTextArea" rows="8"
+                <div class="mb-3">
+                    <textarea class="form-control shadow-sm" id="learnersTextArea" rows="8"
                         placeholder="Перечислите участников" style="resize: none;"
                         asp-for="GroupCreateViewModel.Learners"></textarea>
-                <span id="learnersError" class="text-danger" asp-validation-for="GroupCreateViewModel.Learners"></span>
-            </div>
+                    <span id="learnersError" class="text-danger" asp-validation-for="GroupCreateViewModel.Learners"></span>
+                </div>
 
-            <div class="mb-3">
-                <input type="text" class="form-control shadow-sm" placeholder="Chat_id   канала группы"
-                       asp-for="GroupCreateViewModel.TelegramChatId">
-                <span class="text-danger" asp-validation-for="GroupCreateViewModel.TelegramChatId"></span>
-            </div>
+                <div class="mb-3">
+                    <input type="text" class="form-control shadow-sm" placeholder="Chat_id   канала группы"
+                           asp-for="GroupCreateViewModel.TelegramChatId">
+                    <span class="text-danger" asp-validation-for="GroupCreateViewModel.TelegramChatId"></span>
+                </div>
 
-            <button type="submit" class="btn btn-primary  py-2 shadow-sm" style="width: 60%;">Добавить группу</button>
+                <button type="submit" class="btn btn-primary  py-2 shadow-sm" style="width: 60%;">Добавить группу</button>
+            </div>
         </div>
-    </div>
     </form>
 </div>
 
