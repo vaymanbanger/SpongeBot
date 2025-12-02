@@ -39,3 +39,15 @@ erDiagram
         int GroupId FK "Внешний ключ: идентификатор группы"
     }
 ```
+
+### Настройки Git у разработчиков
+
+Если вы работаете в команде или с `Git`, лучше использовать `lf` в репозитории, а настройки `Git` (`core.autocrlf`) позволят Windows-разработчикам автоматически получать `crlf` при `checkout` и конвертировать обратно при `commit`:
+
+```bash
+# Для Windows-разработчиков:
+git config --global core.autocrlf true
+
+# Для Linux/macOS:
+git config --global core.autocrlf input
+```

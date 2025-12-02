@@ -61,4 +61,57 @@ public static class CommonSpecs
     public static IQueryable<TEntity> WithPagination<TEntity, TFilter>(this IQueryable<TEntity> query,
         PagedCollectionRequest<TFilter> pagedRequest)
         => query.Skip(pagedRequest.Offset).Take(pagedRequest.PageSize);
+
+    /// <summary>
+    /// Преобразовать пагинированный запрос в страницу
+    /// </summary>
+    /// <param name="query">Запрос к БД с уже применённой фильтрацией и прочим</param>
+    /// <param name="pagedRequest">Данные о пагинации</param>
+    /// <param name="cancellationToken">Токен отмены</param>
+    /// <typeparam name="T">Выходной тип модели</typeparam>
+    /// <typeparam name="TPage">Конкретный тип страницы</typeparam>
+    /// <typeparam name="TFilter">Тип фильтра</typeparam>
+    /// <returns>Возвращает страницу с применённой пагинацией</returns>
+    public static async Task<TPage> ToPage<T, TPage, TFilter>(this IQueryable<T> query,
+        PagedCollectionRequest<TFilter> pagedRequest,
+        CancellationToken cancellationToken)
+        where TPage : CollectionPage<T>, new()
+    {
+        var count = await query.CountAsync(cancellationToken);
+        var items = await query.WithPagination(pagedRequest).ToListAsync(cancellationToken);
+
+        return new()
+        {
+            Items = items,
+            TotalCount = count
+        };
+    }
+
+    /// <summary>
+    /// Преобразовать пагинированный запрос в страницу с последующей выборкой на стороне приложения
+    /// </summary>
+    /// <param name="query">Запрос к БД с уже применённой фильтрацией и прочим</param>
+    /// <param name="pagedRequest">Данные о пагинации</param>
+    /// <param name="afterQuerySelection">Функция для выборки через Select</param>
+    /// <param name="cancellationToken">Токен отмены</param>
+    /// <typeparam name="T">Выходной тип модели</typeparam>
+    /// <typeparam name="TPage">Конкретный тип страницы</typeparam>
+    /// <typeparam name="TFilter">Тип фильтра</typeparam>
+    /// <typeparam name="TRequest">Исходный тип</typeparam>
+    /// <returns>Возвращает страницу с применённой пагинацией</returns>
+    public static async Task<TPage> ToPage<T, TRequest, TPage, TFilter>(this IQueryable<TRequest> query,
+        PagedCollectionRequest<TFilter> pagedRequest,
+        Func<TRequest, T> afterQuerySelection,
+        CancellationToken cancellationToken)
+        where TPage : CollectionPage<T>, new()
+    {
+        var count = await query.CountAsync(cancellationToken);
+        var items = await query.WithPagination(pagedRequest).ToListAsync(cancellationToken);
+
+        return new()
+        {
+            Items = items.Select(afterQuerySelection).ToList(),
+            TotalCount = count
+        };
+    }
 }

@@ -26,4 +26,10 @@ public class AddGroupRequest : BaseAuditEntity
     /// Идентификатор чата в телеграме
     /// </summary>
     public long TelegramChatId { get; set; }
+
+    /// <summary>
+    /// Количество студентов
+    /// </summary>
+    /// <remarks>Должно вычисляться при добавлении/изменении</remarks>
+    public int LearnersCount { get; set; }
 }

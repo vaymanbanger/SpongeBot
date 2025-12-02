@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using NgSoftware.SpongeBot.Admin.Entities;
 using NgSoftware.SpongeBot.Admin.Repositories.Contracts.ReadRepositories;
 using NgSoftware.SpongeBot.Admin.Repositories.Contracts.WriteRepositories;
@@ -54,6 +54,33 @@ public class GroupService : IGroupService, IAdminServicesAnchor
         return mapper.Map<GroupModel>(result);
     }
 
+    async Task<GroupModel> IGroupService.GetArchiveByIdAsync(int id, CancellationToken cancellationToken)
+    {
+        var result = await groupReadRepository.GetDeletedByIdAsync(id, cancellationToken)
+            .OrThrowIfNull(() => new SpongeBobNotFoundException($"Не удалось найти группу с идентификатором {id}"));
+        return mapper.Map<GroupModel>(result);
+    }
+
+    async Task<GroupModel> IGroupService.RestoreArchiveAsync(int id, CancellationToken cancellationToken)
+    {
+        var result = await groupReadRepository.GetDeletedByIdAsync(id, cancellationToken)
+            .OrThrowIfNull(() => new SpongeBobNotFoundException($"Не удалось найти группу с идентификатором {id}"));
+        var group = mapper.Map<Group>(result);
+        group.DeletedAt = null;
+
+        groupWriteRepository.Update(group);
+
+        foreach (var learner in group.Learners)
+        {
+            learner.DeletedAt = null;
+            learnerWriteRepository.Update(learner);
+        }
+
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+
+        return mapper.Map<GroupModel>(group);
+    }
+
     async Task<GroupModel> IGroupService.CreateAsync(GroupCreateModel model, CancellationToken cancellationToken)
     {
         var result = new Group
@@ -61,7 +88,7 @@ public class GroupService : IGroupService, IAdminServicesAnchor
             Name = model.Name,
             Description = model.Description,
             TelegramChatId = model.TelegramChatId,
-            Learners = model.Learners.Select(x =>  new Learner
+            Learners = model.Learners.Select(x => new Learner
             {
                 FirstName = x.FirstName,
                 LastName = x.LastName,

@@ -33,17 +33,17 @@ public class AddGroupRequestReadRepositoryTests : SpongeBotContextInMemory
     public async Task GetAllShouldReturnValues()
     {
         // Arrange
-        var first = entityProvider.Create<AddGroupRequest>(x => x.Name = "a");
+        var first = entityProvider.Create<AddGroupRequest>(x => x.Name = "aaaa");
         var second = entityProvider.Create<AddGroupRequest>(x => x.Name = "b");
         var deleted = entityProvider.Create<AddGroupRequest>(x => x.DeletedAt = DateTimeOffset.Now);
         Context.AddRange(first, second, deleted);
         await UnitOfWork.SaveChangesAsync();
 
         // Act
-        var result = await repository.GetAll(CancellationToken.None);
+        var result = await repository.GetAll(new() { Name = "a" }, CancellationToken.None);
 
         // Assert
-        result.Should().BeEquivalentTo([first, second], TableModelEquivalencyOpts);
+        result.Should().BeEquivalentTo([first], TableModelEquivalencyOpts);
     }
 
     /// <summary>
@@ -58,14 +58,14 @@ public class AddGroupRequestReadRepositoryTests : SpongeBotContextInMemory
         await UnitOfWork.SaveChangesAsync();
 
         // Act
-        var result = await repository.GetAll(CancellationToken.None);
+        var result = await repository.GetAll(new(), CancellationToken.None);
 
         // Assert
         result.Should().BeEmpty();
     }
 
     /// <summary>
-    /// Получение запросов по названию группы должно возвращать значения
+    /// Получение запросов по названию группы должно возвращать значение
     /// </summary>
     [Fact]
     public async Task GetByNameReturnValues()
@@ -85,11 +85,11 @@ public class AddGroupRequestReadRepositoryTests : SpongeBotContextInMemory
         var result = await repository.GetByName("aaa", CancellationToken.None);
 
         // Assert
-        result.Should().BeEquivalentTo([first], TableModelEquivalencyOpts);
+        result.Should().BeEquivalentTo(first);
     }
 
     /// <summary>
-    /// Получение запросов по имени должно возвращать пустую коллекцию
+    /// Получение запросов по имени должно возвращать null
     /// </summary>
     [Fact]
     public async Task GetByNameShouldReturnEmpty()
@@ -107,7 +107,7 @@ public class AddGroupRequestReadRepositoryTests : SpongeBotContextInMemory
         var result = await repository.GetByName("aaa", CancellationToken.None);
 
         // Assert
-        result.Should().BeEmpty();
+        result.Should().BeNull();
     }
 
     /// <summary>

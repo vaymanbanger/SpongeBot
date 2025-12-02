@@ -1,4 +1,4 @@
-﻿using NgSoftware.SpongeBot.Context.Entities.Contracts.Interfaces;
+using NgSoftware.SpongeBot.Context.Entities.Contracts.Interfaces;
 
 namespace NgSoftware.SpongeBot.Admin.Repositories.Contracts.Models;
 
@@ -23,7 +23,7 @@ public class GroupWithLearnersCount : IEntityWithId, IEntitySoftDeleted
     /// <summary>
     /// Уникальный идентификатор Telegram чата группы
     /// </summary>
-    public long TelegramChatId  { get; set; }
+    public long TelegramChatId { get; set; }
 
     /// <summary>
     /// Количество учеников

@@ -1,4 +1,4 @@
-namespace NgSoftware.SpongeBot.Admin.Repositories.Contracts.Models;
+namespace NgSoftware.SpongeBot.Admin.Repositories.Contracts.Models.AddGroupRequest;
 
 /// <summary>
 /// Модель запроса на добавление группы, имеющая только поля, нужные для отображения списком

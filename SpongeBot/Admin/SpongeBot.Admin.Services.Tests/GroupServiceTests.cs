@@ -1,4 +1,4 @@
-﻿using Ahatornn.TestGenerator;
+using Ahatornn.TestGenerator;
 using AutoMapper;
 using FluentAssertions;
 using NgSoftware.SpongeBot.Admin.Entities;
@@ -37,6 +37,70 @@ public class GroupServiceTests : SpongeBotContextInMemory
     }
 
     /// <summary>
+    /// RestoreArchiveAsync должен выбросить ошибку о несуществующем Id группы
+    /// </summary>
+    [Fact]
+    public async Task RestoreArchiveAsyncShouldThrowExceptionByGroupId()
+    {
+        // Act
+        var result = () => groupService.RestoreArchiveAsync(0, CancellationToken.None);
+
+        // Assert
+        await result.Should().ThrowAsync<SpongeBobNotFoundException>();
+    }
+
+    /// <summary>
+    /// RestoreArchiveAsync должен восстановить архивную группу
+    /// </summary>
+    [Fact]
+    public async Task RestoreArchiveAsyncShouldRestore()
+    {
+        // Arrange
+        var testGroup = TestEntityProvider.Shared.Create<Group>(x =>
+            x.DeletedAt = DateTimeOffset.UtcNow);
+        await Context.AddRangeAsync(testGroup);
+        await UnitOfWork.SaveChangesAsync();
+
+        // Act
+        var result = await groupService.RestoreArchiveAsync(testGroup.Id, CancellationToken.None);
+
+        // Assert
+        result.Should().BeEquivalentTo(testGroup, options => options.ExcludingMissingMembers());
+    }
+
+    /// <summary>
+    /// GetArchiveByIdAsync должен выбросить ошибку о несуществующем Id группы
+    /// </summary>
+    [Fact]
+    public async Task GetArchiveByIdAsyncShouldThrowExceptionByGroupId()
+    {
+        // Act
+        var result = () => groupService.GetArchiveByIdAsync(0, CancellationToken.None);
+
+        // Assert
+        await result.Should().ThrowAsync<SpongeBobNotFoundException>();
+    }
+
+
+    /// <summary>
+    /// GetArchiveByIdAsync должен вернуть значение
+    /// </summary>
+    [Fact]
+    public async Task GetArchiveByIdAsyncShouldReturnValue()
+    {
+        // Arrange
+        var testGroup = TestEntityProvider.Shared.Create<Group>();
+        await Context.AddRangeAsync(testGroup);
+        await UnitOfWork.SaveChangesAsync();
+
+        // Act
+        var result = await groupService.GetArchiveByIdAsync(testGroup.Id, CancellationToken.None);
+
+        // Assert
+        result.Should().BeEquivalentTo(testGroup, options => options.ExcludingMissingMembers());
+    }
+
+    /// <summary>
     /// GetByIdAsync должен выбросить ошибку о несуществующем Id группы с мягким удалением
     /// </summary>
     [Fact]
@@ -49,14 +113,14 @@ public class GroupServiceTests : SpongeBotContextInMemory
         await UnitOfWork.SaveChangesAsync();
 
         // Act
-        var result= () => groupService.GetByIdAsync(testGroup.Id, CancellationToken.None);
+        var result = () => groupService.GetByIdAsync(testGroup.Id, CancellationToken.None);
 
         // Assert
         await result.Should().ThrowAsync<SpongeBobNotFoundException>();
     }
 
     /// <summary>
-    /// GetByIdAsync олжен выбросить ошибку о несуществующем Id группы
+    /// GetByIdAsync должен выбросить ошибку о несуществующем Id группы
     /// </summary>
     [Fact]
     public async Task GetByIdAsyncShouldThrowExceptionByGroupId()
@@ -67,7 +131,7 @@ public class GroupServiceTests : SpongeBotContextInMemory
         await UnitOfWork.SaveChangesAsync();
 
         // Act
-        var result= () => groupService.GetByIdAsync(0, CancellationToken.None);
+        var result = () => groupService.GetByIdAsync(0, CancellationToken.None);
 
         // Assert
         await result.Should().ThrowAsync<SpongeBobNotFoundException>();

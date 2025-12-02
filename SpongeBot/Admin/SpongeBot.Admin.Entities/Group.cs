@@ -20,7 +20,7 @@ public class Group : BaseAuditEntity
     /// <summary>
     /// Уникальный идентификатор Telegram чата группы
     /// </summary>
-    public long TelegramChatId  { get; set; }
+    public long TelegramChatId { get; set; }
 
     /// <summary>
     /// Навигационное свойство: список учеников
