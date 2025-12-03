@@ -46,7 +46,7 @@ public class GroupServiceTests : SpongeBotContextInMemory
         var result = () => groupService.RestoreArchiveAsync(0, CancellationToken.None);
 
         // Assert
-        await result.Should().ThrowAsync<SpongeBobNotFoundException>();
+        await result.Should().ThrowAsync<SpongeBotNotFoundException>();
     }
 
     /// <summary>
@@ -78,7 +78,7 @@ public class GroupServiceTests : SpongeBotContextInMemory
         var result = () => groupService.GetArchiveByIdAsync(0, CancellationToken.None);
 
         // Assert
-        await result.Should().ThrowAsync<SpongeBobNotFoundException>();
+        await result.Should().ThrowAsync<SpongeBotNotFoundException>();
     }
 
 
@@ -116,7 +116,7 @@ public class GroupServiceTests : SpongeBotContextInMemory
         var result = () => groupService.GetByIdAsync(testGroup.Id, CancellationToken.None);
 
         // Assert
-        await result.Should().ThrowAsync<SpongeBobNotFoundException>();
+        await result.Should().ThrowAsync<SpongeBotNotFoundException>();
     }
 
     /// <summary>
@@ -134,7 +134,7 @@ public class GroupServiceTests : SpongeBotContextInMemory
         var result = () => groupService.GetByIdAsync(0, CancellationToken.None);
 
         // Assert
-        await result.Should().ThrowAsync<SpongeBobNotFoundException>();
+        await result.Should().ThrowAsync<SpongeBotNotFoundException>();
     }
 
 
@@ -226,7 +226,7 @@ public class GroupServiceTests : SpongeBotContextInMemory
         var result = () => groupService.UpdateAsync(0, editGroup, CancellationToken.None);
 
         // Assert
-        await result.Should().ThrowAsync<SpongeBobNotFoundException>();
+        await result.Should().ThrowAsync<SpongeBotNotFoundException>();
     }
 
     /// <summary>
@@ -345,6 +345,6 @@ public class GroupServiceTests : SpongeBotContextInMemory
         var result = () => groupService.DeleteAsync(groupId, CancellationToken.None);
 
         // Assert
-        await result.Should().ThrowAsync<SpongeBobNotFoundException>();
+        await result.Should().ThrowAsync<SpongeBotNotFoundException>();
     }
 }

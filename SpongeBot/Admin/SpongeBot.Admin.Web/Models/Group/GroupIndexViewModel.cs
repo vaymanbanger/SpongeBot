@@ -1,4 +1,6 @@
-﻿namespace NgSoftware.SpongeBot.Admin.Web.Models.Group;
+﻿using NgSoftware.SpongeBot.Admin.Web.Models.AddGroupRequest;
+
+namespace NgSoftware.SpongeBot.Admin.Web.Models.Group;
 
 /// <summary>
 /// Модель для отображения в индексе
@@ -14,4 +16,10 @@ public class GroupIndexViewModel
     /// Модель создания группы
     /// </summary>
     public GroupCreateViewModel GroupCreateViewModel { get; set; } = new();
+
+    /// <summary>
+    /// Сервисная модель запроса на создание группы с полями, нужными для отображения списком
+    /// </summary>
+    public IReadOnlyCollection<AddGroupRequestTableViewModel> AddGroupRequestTableViewModel { get; set; } =
+        new List<AddGroupRequestTableViewModel>();
 }

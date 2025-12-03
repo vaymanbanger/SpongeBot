@@ -64,10 +64,10 @@ public class GroupController : Controller
     }
 
     /// <summary>
-    /// Отображение формы архивных групп
+    /// Восстановление архивной группы
     /// </summary>
     [HttpPost("Group/Archive")]
-    public async Task<IActionResult> Archive(int id, CancellationToken cancellationToken)
+    public async Task<IActionResult> RestoreArchive(int id, CancellationToken cancellationToken)
     {
         await groupService.RestoreArchiveAsync(id, cancellationToken);
 

@@ -24,7 +24,7 @@ public interface IGroupReadRepository
     Task<GroupWithLearners?> GetByIdAsync(int id, CancellationToken cancellationToken);
 
     /// <summary>
-    /// Получает все, а так же удаленные <see cref="Group"/> по идентификатору
+    /// Получает <see cref="Group"/> по идентификатору среди активных и архивных групп
     /// </summary>
     Task<GroupWithLearners?> GetDeletedByIdAsync(int id, CancellationToken cancellationToken);
 
