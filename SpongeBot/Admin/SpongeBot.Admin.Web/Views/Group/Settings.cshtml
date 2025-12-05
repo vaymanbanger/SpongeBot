@@ -1,4 +1,5 @@
-﻿@model NgSoftware.SpongeBot.Admin.Web.Models.Group.GroupViewModel
+﻿@using NgSoftware.SpongeBot.Context.Entities.Contracts
+@model NgSoftware.SpongeBot.Admin.Web.Models.Group.GroupViewModel
 
 @{
     ViewData["Title"] = $"SpongeBot - {Model.Name}";
@@ -36,19 +37,24 @@
 </nav>
 
 <p class="fs-2">Общее</p>
-<form>
+<form method="post" asp-action="UpdateSettings" asp-controller="Group" asp-route-groupId="@Model.Id">
     <div class="row mb-3">
-        <label class="col-sm-2 col-form-label ms-5">Наименование</label>
-        <input type="text" class="form-control" style="max-width: 300px;"
+        <label class="col-sm-2 col-form-label ms-5" asp-for="Name">Наименование</label>
+        <input type="text" class="form-control" asp-for="Name" style="max-width: 300px;"
+               maxlength="@EntityConstants.ShortLength"
                required/>
+        <span class="text-danger" asp-validation-for="Name"></span>
     </div>
     <div class="row mb-3">
-        <label class="col-sm-2 col-form-label ms-5">Описание</label>
-        <input type="text" class="form-control" style="max-width: 300px;"/>
+        <label class="col-sm-2 col-form-label ms-5" asp-for="Description">Описание</label>
+        <input type="text" class="form-control" asp-for="Description" style="max-width: 300px;"
+               maxlength="@EntityConstants.LongLength"/>
+        <span class="text-danger" asp-validation-for="Description"></span>
     </div>
     <div class="row mb-3">
-        <label class="col-sm-2 col-form-label ms-5">ChatID канала группы</label>
-        <input type="text" class="form-control" style="max-width: 300px;"/>
+        <label class="col-sm-2 col-form-label ms-5" asp-for="TelegramChatId">ChatID канала группы</label>
+        <input type="text" class="form-control" style="max-width: 300px;" asp-for="TelegramChatId"/>
+        <span class="text-danger" asp-validation-for="TelegramChatId"></span>
     </div>
     <button type="submit" class="btn btn-primary mt-2 ms-5">Сохранить</button>
 </form>

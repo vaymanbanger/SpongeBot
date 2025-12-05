@@ -24,6 +24,7 @@ public class MvcProfile : Profile
                 opt => opt.MapFrom(src => src.Description ?? string.Empty))
             .ForMember(dest => dest.Learners, opt => opt.Ignore())
             .ReverseMap();
+        CreateMap<GroupCreateViewModel, GroupViewModel>(MemberList.Destination).ReverseMap();
 
         CreateMap<AddGroupRequestServiceTableModel, AddGroupRequestTableViewModel>(MemberList.Destination).ReverseMap();
         CreateMap<AddGroupRequestCreateViewModel, CreateAddGroupRequestModel>(MemberList.Destination).ReverseMap();

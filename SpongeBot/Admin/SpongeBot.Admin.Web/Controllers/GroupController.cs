@@ -61,7 +61,7 @@ public class GroupController : Controller
             GroupViewModels = mapper.Map<IReadOnlyCollection<GroupViewModel>>(groups)
         };
 
-        return View("Index", groupIndex);
+        return View(nameof(Index), groupIndex);
     }
 
     /// <summary>
@@ -72,7 +72,7 @@ public class GroupController : Controller
     {
         await groupService.RestoreArchiveAsync(id, cancellationToken);
 
-        return RedirectToAction("Archive");
+        return RedirectToAction(nameof(Archive));
     }
 
     /// <summary>
@@ -88,7 +88,7 @@ public class GroupController : Controller
     }
 
     /// <summary>
-    /// Настройки группы
+    /// Форма настроек группы
     /// </summary>
     [HttpGet("{groupId:int}/settings")]
     public async Task<IActionResult> Settings(int groupId, CancellationToken cancellationToken)
@@ -100,6 +100,25 @@ public class GroupController : Controller
     }
 
     /// <summary>
+    /// Редактирование группы
+    /// </summary>
+    [HttpPost("{groupId:int}/settings")]
+    public async Task<IActionResult> UpdateSettings(GroupCreateViewModel model, int groupId, CancellationToken cancellationToken)
+    {
+        if (!ModelState.IsValid)
+        {
+            var groupViewModel = mapper.Map<GroupViewModel>(model);
+            return View(nameof(Settings), groupViewModel);
+        }
+
+        var group = mapper.Map<GroupCreateModel>(model);
+        await validateService.ValidateAsync(group, cancellationToken);
+        await groupService.UpdateAsync(groupId, group, cancellationToken);
+
+        return RedirectToAction(nameof(Index));
+    }
+
+    /// <summary>
     /// Добавление группы
     /// </summary>
     [HttpPost]
@@ -107,7 +126,7 @@ public class GroupController : Controller
     {
         if (!ModelState.IsValid)
         {
-            return View("Index", model);
+            return View(nameof(Index), model);
         }
 
         var requestModel = mapper.Map<GroupCreateModel>(model.GroupCreateViewModel);
@@ -119,7 +138,7 @@ public class GroupController : Controller
         await validateService.ValidateAsync(requestModel, cancellationToken);
         await groupService.CreateAsync(requestModel, cancellationToken);
 
-        return RedirectToAction("Index");
+        return RedirectToAction(nameof(Index));
     }
 }
 
