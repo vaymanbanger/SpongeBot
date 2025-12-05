@@ -81,7 +81,7 @@ public class GroupController : Controller
     [HttpGet("{groupId:int}")]
     public async Task<IActionResult> Details(int groupId, CancellationToken cancellationToken)
     {
-        var group = await groupService.GetArchiveByIdAsync(groupId, cancellationToken);
+        var group = await groupService.GetWithArchiveByIdAsync(groupId, cancellationToken);
         var groupViewModel = mapper.Map<GroupViewModel>(group);
 
         return View(groupViewModel);
@@ -93,7 +93,7 @@ public class GroupController : Controller
     [HttpGet("{groupId:int}/settings")]
     public async Task<IActionResult> Settings(int groupId, CancellationToken cancellationToken)
     {
-        var group = await groupService.GetArchiveByIdAsync(groupId, cancellationToken);
+        var group = await groupService.GetWithArchiveByIdAsync(groupId, cancellationToken);
         var groupViewModel = mapper.Map<GroupViewModel>(group);
 
         return View(groupViewModel);

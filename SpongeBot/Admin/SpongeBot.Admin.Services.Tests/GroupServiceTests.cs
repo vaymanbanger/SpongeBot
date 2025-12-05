@@ -75,7 +75,7 @@ public class GroupServiceTests : SpongeBotContextInMemory
     public async Task GetArchiveByIdAsyncShouldThrowExceptionByGroupId()
     {
         // Act
-        var result = () => groupService.GetArchiveByIdAsync(0, CancellationToken.None);
+        var result = () => groupService.GetWithArchiveByIdAsync(0, CancellationToken.None);
 
         // Assert
         await result.Should().ThrowAsync<SpongeBotNotFoundException>();
@@ -94,7 +94,7 @@ public class GroupServiceTests : SpongeBotContextInMemory
         await UnitOfWork.SaveChangesAsync();
 
         // Act
-        var result = await groupService.GetArchiveByIdAsync(testGroup.Id, CancellationToken.None);
+        var result = await groupService.GetWithArchiveByIdAsync(testGroup.Id, CancellationToken.None);
 
         // Assert
         result.Should().BeEquivalentTo(testGroup, options => options.ExcludingMissingMembers());

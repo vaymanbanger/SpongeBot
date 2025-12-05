@@ -42,7 +42,7 @@ public class GroupReadRepository : IGroupReadRepository, IAdminRepositoriesAncho
             .Select(ToGroupWithLearnersProjection)
             .FirstOrDefaultAsync(cancellationToken);
 
-    Task<GroupWithLearners?> IGroupReadRepository.GetDeletedByIdAsync(int id, CancellationToken cancellationToken)
+    Task<GroupWithLearners?> IGroupReadRepository.GetByIdWithDeletedAsync(int id, CancellationToken cancellationToken)
         => reader.Read<Group>()
             .ById(id)
             .Select(ToGroupWithLearnersProjection)

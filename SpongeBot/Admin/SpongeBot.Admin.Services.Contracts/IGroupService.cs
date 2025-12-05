@@ -25,7 +25,7 @@ public interface IGroupService
     /// <summary>
     /// Возвращает <see cref="GroupModel"/> по идентификатору среди активных и архивных групп
     /// </summary>
-    Task<GroupModel> GetArchiveByIdAsync(int id, CancellationToken cancellationToken);
+    Task<GroupModel> GetWithArchiveByIdAsync(int id, CancellationToken cancellationToken);
 
     /// <summary>
     /// Восстанавливает архивную <see cref="GroupModel"/> по идентификатору

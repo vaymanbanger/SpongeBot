@@ -254,7 +254,7 @@ public class GroupReadRepositoryTests : SpongeBotContextInMemory
         var groupId = 0;
 
         // Act
-        var result = await groupReadRepository.GetDeletedByIdAsync(groupId, CancellationToken.None);
+        var result = await groupReadRepository.GetByIdWithDeletedAsync(groupId, CancellationToken.None);
 
         // Assert
         result.Should().BeNull();
@@ -273,7 +273,7 @@ public class GroupReadRepositoryTests : SpongeBotContextInMemory
 
         // Act
         var result =
-            await groupReadRepository.GetDeletedByIdAsync(group1.Id, CancellationToken.None);
+            await groupReadRepository.GetByIdWithDeletedAsync(group1.Id, CancellationToken.None);
 
         // Assert
         result.Should().BeEquivalentTo(group1);
@@ -293,7 +293,7 @@ public class GroupReadRepositoryTests : SpongeBotContextInMemory
 
         // Act
         var result =
-            await groupReadRepository.GetDeletedByIdAsync(group1.Id, CancellationToken.None);
+            await groupReadRepository.GetByIdWithDeletedAsync(group1.Id, CancellationToken.None);
 
         // Assert
         result.Should().BeEquivalentTo(group1);

@@ -26,7 +26,7 @@ public interface IGroupReadRepository
     /// <summary>
     /// Получает <see cref="Group"/> по идентификатору среди активных и архивных групп
     /// </summary>
-    Task<GroupWithLearners?> GetDeletedByIdAsync(int id, CancellationToken cancellationToken);
+    Task<GroupWithLearners?> GetByIdWithDeletedAsync(int id, CancellationToken cancellationToken);
 
     /// <summary>
     /// Получает <see cref="GroupWithLearners"/> по имени группы, или фамилии
