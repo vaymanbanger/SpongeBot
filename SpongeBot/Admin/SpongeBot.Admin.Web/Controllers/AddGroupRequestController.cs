@@ -13,7 +13,7 @@ namespace NgSoftware.SpongeBot.Admin.Web.Controllers;
 /// Контроллер для работы с запросами на группу
 /// </summary>
 [Authorize]
-[Route("Group/Requests")]
+[Route("group/requests")]
 public class AddGroupRequestController : Controller
 {
     private readonly IMapper mapper;
@@ -60,7 +60,7 @@ public class AddGroupRequestController : Controller
     /// <summary>
     /// Форма добавления запроса на группу
     /// </summary>
-    [HttpGet("Group/Requests/Create")]
+    [HttpGet("create")]
     public IActionResult Create()
     {
         var model = new AddGroupRequestCreateViewModel();
@@ -70,7 +70,7 @@ public class AddGroupRequestController : Controller
     /// <summary>
     /// Добавление запроса на группу
     /// </summary>
-    [HttpPost("Group/Requests/Create")]
+    [HttpPost("create")]
     public async Task<IActionResult> Create(AddGroupRequestCreateViewModel model, CancellationToken cancellationToken)
     {
         if (!ModelState.IsValid)

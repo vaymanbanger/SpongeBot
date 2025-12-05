@@ -12,6 +12,7 @@ namespace NgSoftware.SpongeBot.Admin.Web.Controllers;
 /// Контроллер для работы с группами
 /// </summary>
 [Authorize]
+[Route("group")]
 public class GroupController : Controller
 {
     private readonly IGroupService groupService;
@@ -50,7 +51,7 @@ public class GroupController : Controller
     /// <summary>
     /// Отображение формы архивных групп
     /// </summary>
-    [HttpGet("Group/Archive")]
+    [HttpGet("archive")]
     public async Task<IActionResult> Archive(CancellationToken cancellationToken)
     {
         var groups = await groupService.GetAllArchiveAsync(cancellationToken);
@@ -66,7 +67,7 @@ public class GroupController : Controller
     /// <summary>
     /// Восстановление архивной группы
     /// </summary>
-    [HttpPost("Group/Archive")]
+    [HttpPost("archive")]
     public async Task<IActionResult> RestoreArchive(int id, CancellationToken cancellationToken)
     {
         await groupService.RestoreArchiveAsync(id, cancellationToken);
@@ -77,8 +78,20 @@ public class GroupController : Controller
     /// <summary>
     /// Просмотр группы
     /// </summary>
-    [HttpGet("Group/{groupId:int}")]
+    [HttpGet("{groupId:int}")]
     public async Task<IActionResult> Details(int groupId, CancellationToken cancellationToken)
+    {
+        var group = await groupService.GetArchiveByIdAsync(groupId, cancellationToken);
+        var groupViewModel = mapper.Map<GroupViewModel>(group);
+
+        return View(groupViewModel);
+    }
+
+    /// <summary>
+    /// Настройки группы
+    /// </summary>
+    [HttpGet("{groupId:int}/settings")]
+    public async Task<IActionResult> Settings(int groupId, CancellationToken cancellationToken)
     {
         var group = await groupService.GetArchiveByIdAsync(groupId, cancellationToken);
         var groupViewModel = mapper.Map<GroupViewModel>(group);
