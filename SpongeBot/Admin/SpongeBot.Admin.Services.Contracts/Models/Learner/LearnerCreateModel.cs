@@ -3,20 +3,10 @@
 /// <summary>
 /// Модель создания ученика
 /// </summary>
-public class LearnerCreateModel
+public class LearnerCreateModel : BaseLearnerModel
 {
     /// <summary>
-    /// Имя
+    /// Идентификатор группы
     /// </summary>
-    public string FirstName { get; set; } = string.Empty;
-
-    /// <summary>
-    /// Фамилия
-    /// </summary>
-    public string LastName { get; set; } = string.Empty;
-
-    /// <summary>
-    /// Отчество
-    /// </summary>
-    public string? Patronymic { get; set; }
+    public int GroupId { get; set; }
 }
