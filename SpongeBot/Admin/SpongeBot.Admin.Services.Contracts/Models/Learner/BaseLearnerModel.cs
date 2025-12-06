@@ -3,7 +3,7 @@
 /// <summary>
 /// Базовая модель обучающегося для сервисов
 /// </summary>
-public abstract class BaseLearnerModel
+public class BaseLearnerModel
 {
     /// <summary>
     /// Имя
