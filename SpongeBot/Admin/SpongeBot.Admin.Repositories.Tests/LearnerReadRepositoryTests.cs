@@ -85,6 +85,47 @@ public class LearnerReadRepositoryTests : SpongeBotContextInMemory
     }
 
     /// <summary>
+    /// GetAllByGroupId должен вернуть список учеников отсортированных по фамилии
+    /// </summary>
+    [Fact]
+    public async Task GetAllByGroupIdShouldReturnOrderedValue()
+    {
+        // Arrange
+        var targetId = Random.Shared.Next();
+        var targetList = new List<Learner>
+        {
+            testEntityProvider.Create<Learner>(x =>
+            {
+                x.GroupId = targetId;
+                x.LastName = "А";
+            }),
+            testEntityProvider.Create<Learner>(x =>
+            {
+                x.LastName = "Б";
+                x.GroupId = targetId;
+                x.DeletedAt = DateTimeOffset.UtcNow;
+            }),
+            testEntityProvider.Create<Learner>(x =>
+            {
+                x.GroupId = targetId;
+                x.LastName = "В";
+            })
+        };
+        Context.AddRange(targetList);
+        await Context.SaveChangesAsync();
+
+        // Act
+        var result = await learnerReadRepository.GetAllByGroupIdAsync(targetId, CancellationToken.None);
+
+        // Assert
+        result.Should()
+            .NotBeEmpty()
+            .And.HaveCount(3);
+        result.Select(x => x.Id).Should()
+            .ContainInOrder(targetList.Select(x => x.Id));
+    }
+
+    /// <summary>
     /// GetById должен вернуть null
     /// </summary>
     [Fact]
