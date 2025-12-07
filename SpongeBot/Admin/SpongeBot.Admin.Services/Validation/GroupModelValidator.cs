@@ -1,6 +1,7 @@
 ﻿using FluentValidation;
 using NgSoftware.SpongeBot.Admin.Repositories.Contracts.ReadRepositories;
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.Group;
+using NgSoftware.SpongeBot.Context.Entities.Contracts;
 
 namespace NgSoftware.SpongeBot.Admin.Services.Validation;
 
@@ -21,6 +22,14 @@ public class GroupModelValidator : AbstractValidator<GroupModel>, IAdminValidato
                 var found = await groupReadRepository.GetByNameAsync(name, ct);
                 return found is null || found.Id == model.Id;
             })
-            .WithMessage("Название группы уже занято");
+            .WithMessage("Название группы уже занято")
+            .MaximumLength(EntityConstants.ShortLength)
+            .WithMessage($"Название группы должно быть не длиннее {EntityConstants.ShortLength} символов")
+            .NotEmpty()
+            .WithMessage("Название группы обязательно для заполнения");
+
+        RuleFor(x => x.Description)
+            .MaximumLength(EntityConstants.LongLength)
+            .WithMessage($"У описания должно быть меньше {EntityConstants.LongLength} символов");
     }
 }
