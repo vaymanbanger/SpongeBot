@@ -103,17 +103,17 @@ public class GroupController : Controller
     /// Редактирование группы
     /// </summary>
     [HttpPost("{groupId:int}/settings")]
-    public async Task<IActionResult> UpdateSettings(GroupCreateViewModel model, int groupId, CancellationToken cancellationToken)
+    public async Task<IActionResult> UpdateSettings(GroupViewModel model, int groupId, CancellationToken cancellationToken)
     {
+        model.Id = groupId;
         if (!ModelState.IsValid)
         {
-            var groupViewModel = mapper.Map<GroupViewModel>(model);
-            return View(nameof(Settings), groupViewModel);
+            return View(nameof(Settings), model);
         }
 
-        var group = mapper.Map<GroupCreateModel>(model);
+        var group = mapper.Map<GroupModel>(model);
         await validateService.ValidateAsync(group, cancellationToken);
-        await groupService.UpdateAsync(groupId, group, cancellationToken);
+        await groupService.UpdateAsync(group, cancellationToken);
 
         return RedirectToAction(nameof(Index));
     }

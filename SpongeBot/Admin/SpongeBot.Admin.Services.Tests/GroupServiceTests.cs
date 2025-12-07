@@ -190,15 +190,16 @@ public class GroupServiceTests : SpongeBotContextInMemory
         await Context.AddRangeAsync(groupTest);
         await UnitOfWork.SaveChangesAsync();
 
-        var editGroup = TestEntityProvider.Shared.Create<GroupCreateModel>(x =>
+        var editGroup = TestEntityProvider.Shared.Create<GroupModel>(x =>
         {
+            x.Id = groupTest.Id;
             x.Name = "ИП-21-3";
             x.Description = "Нереальное программирование";
             x.TelegramChatId = 21324;
         });
 
         // Act
-        var result = await groupService.UpdateAsync(groupTest.Id, editGroup, CancellationToken.None);
+        var result = await groupService.UpdateAsync(editGroup, CancellationToken.None);
 
         // Assert
         result.Should().BeEquivalentTo(editGroup);
@@ -215,15 +216,16 @@ public class GroupServiceTests : SpongeBotContextInMemory
         await Context.AddRangeAsync(groupTest);
         await UnitOfWork.SaveChangesAsync();
 
-        var editGroup = TestEntityProvider.Shared.Create<GroupCreateModel>(x =>
+        var editGroup = TestEntityProvider.Shared.Create<GroupModel>(x =>
         {
+            x.Id = 123214;
             x.Name = "ИП-21-3";
             x.Description = "Нереальное программирование";
             x.TelegramChatId = 21324;
         });
 
         // Act
-        var result = () => groupService.UpdateAsync(0, editGroup, CancellationToken.None);
+        var result = () => groupService.UpdateAsync(editGroup, CancellationToken.None);
 
         // Assert
         await result.Should().ThrowAsync<SpongeBotNotFoundException>();

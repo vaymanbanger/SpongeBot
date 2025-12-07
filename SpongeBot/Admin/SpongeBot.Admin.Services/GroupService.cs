@@ -102,10 +102,10 @@ public class GroupService : IGroupService, IAdminServicesAnchor
         return groupModel;
     }
 
-    async Task<GroupModel> IGroupService.UpdateAsync(int id, GroupCreateModel model, CancellationToken cancellationToken)
+    async Task<GroupModel> IGroupService.UpdateAsync(GroupModel model, CancellationToken cancellationToken)
     {
-        var groupModel = await groupReadRepository.GetByIdWithDeletedAsync(id, cancellationToken)
-            .OrThrowIfNull(() => new SpongeBotNotFoundException($"Не удалось найти группу с идентификатором {id}"));
+        var groupModel = await groupReadRepository.GetByIdWithDeletedAsync(model.Id, cancellationToken)
+            .OrThrowIfNull(() => new SpongeBotNotFoundException($"Не удалось найти группу с идентификатором {model.Id}"));
         var group = mapper.Map<Group>(groupModel);
 
         group.Description = model.Description;

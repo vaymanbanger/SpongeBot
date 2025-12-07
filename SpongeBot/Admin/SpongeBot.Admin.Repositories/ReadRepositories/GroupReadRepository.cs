@@ -55,6 +55,11 @@ public class GroupReadRepository : IGroupReadRepository, IAdminRepositoriesAncho
             .Select(ToGroupWithLearnersProjection)
             .ToReadOnlyCollectionAsync(cancellationToken);
 
+    Task<GroupWithLearners?> IGroupReadRepository.GetByNameAsync(string name, CancellationToken cancellationToken)
+        => reader.Read<Group>()
+            .Select(ToGroupWithLearnersProjection)
+            .SingleOrDefaultAsync(x => x.Name == name, cancellationToken);
+
     private static Expression<Func<Group, GroupWithLearners>> ToGroupWithLearnersProjection
         => g => new GroupWithLearners()
         {
