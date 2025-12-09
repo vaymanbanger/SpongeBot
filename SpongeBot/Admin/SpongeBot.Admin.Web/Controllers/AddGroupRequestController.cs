@@ -84,4 +84,16 @@ public class AddGroupRequestController : Controller
 
         return RedirectToAction(nameof(Requests));
     }
+
+    /// <summary>
+    /// Просмотр запроса на группу
+    /// </summary>
+    [HttpGet("{id:int}")]
+    public async Task<IActionResult> Details(int id, CancellationToken cancellationToken)
+    {
+        var model = await addGroupRequestService.GetById(id, cancellationToken);
+        var requestModel = mapper.Map<AddGroupRequestTableViewModel>(model);
+
+        return View(requestModel);
+    }
 }
