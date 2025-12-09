@@ -21,7 +21,7 @@ public class GroupModelValidatorTests : SpongeBotContextInMemory
     /// </summary>
     public GroupModelValidatorTests()
     {
-        validator = new(new GroupReadRepository(Context));
+        validator = new();
         entityProvider = TestGeneratorFactory.Create();
         entityProvider.AddPreset<GroupModel>();
     }
@@ -89,30 +89,6 @@ public class GroupModelValidatorTests : SpongeBotContextInMemory
 
         // Assert
         result.ShouldNotHaveAnyValidationErrors();
-    }
-
-    /// <summary>
-    /// Валидация должна возвращать ошибку для повторяющегося названия группы
-    /// </summary>
-    [Fact]
-    public async Task ValidationShouldThrowForExistingName()
-    {
-        // Arrange
-        var existing1 = entityProvider.Create<Entities.Group>();
-        var existing2 = entityProvider.Create<Entities.Group>();
-        Context.AddRange(existing1, existing2);
-        await UnitOfWork.SaveChangesAsync();
-        var model = entityProvider.Create<GroupModel>(x =>
-        {
-            x.Id = existing1.Id;
-            x.Name = existing2.Name; // Название другой существующей записи
-        });
-
-        // Act
-        var result = await validator.TestValidateAsync(model);
-
-        // Assert
-        result.ShouldHaveValidationErrorFor(x => x.Name);
     }
 
     /// <summary>

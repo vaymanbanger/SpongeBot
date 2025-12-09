@@ -232,6 +232,67 @@ public class GroupServiceTests : SpongeBotContextInMemory
     }
 
     /// <summary>
+    /// UpdateAsync должен выбросить ошибку при попытке изменить название на уже занятое другой группой
+    /// </summary>
+    [Fact]
+    public async Task UpdateAsyncShouldThrowValidationExceptionWhenNameIsTaken()
+    {
+        // Arrange
+        var groupTest1 = TestEntityProvider.Shared.Create<Group>(x =>
+            x.Name = "Группа1");
+
+        var groupTest2 = TestEntityProvider.Shared.Create<Group>(x =>
+            x.Name = "Группа2");
+
+        await Context.AddRangeAsync(groupTest1, groupTest2);
+        await UnitOfWork.SaveChangesAsync();
+
+        var editGroup = TestEntityProvider.Shared.Create<GroupModel>(x =>
+        {
+            x.Id = groupTest1.Id;
+            x.Name = groupTest2.Name;
+        });
+        // Act
+        var result = () => groupService.UpdateAsync(editGroup, CancellationToken.None);
+
+        // Assert
+        await result.Should().ThrowAsync<SpongeBotValidationException>();
+    }
+
+    /// <summary>
+    /// UpdateAsync не должен выбросить исключение при изменении названия на то же самое (редактирование без изменения имени)
+    /// </summary>
+    [Fact]
+    public async Task UpdateAsyncShouldNotThrowExceptionWhenNameIsSame()
+    {
+        // Arrange
+        var groupTest1 = TestEntityProvider.Shared.Create<Group>(x =>
+        {
+            x.Name = "Группа1";
+            x.Description = "Первая группа";
+            x.TelegramChatId = 12345;
+        });
+
+        await Context.AddRangeAsync(groupTest1);
+        await UnitOfWork.SaveChangesAsync();
+
+        var editGroup = TestEntityProvider.Shared.Create<GroupModel>(x =>
+        {
+            x.Id = groupTest1.Id;
+            x.Name = groupTest1.Name;
+            x.Description = "Обновленное описание";
+        });
+
+        // Act
+        var result = await groupService.UpdateAsync(editGroup, CancellationToken.None);
+
+        // Assert
+        result.Name.Should().Be(groupTest1.Name);
+        result.Description.Should().Be("Обновленное описание");
+        result.Should().BeEquivalentTo(editGroup);
+    }
+
+    /// <summary>
     /// GetAllActiveAsync должен вернуть значения
     /// </summary>
     [Fact]

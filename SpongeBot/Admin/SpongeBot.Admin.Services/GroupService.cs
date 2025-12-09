@@ -1,4 +1,5 @@
 using AutoMapper;
+using FluentValidation;
 using NgSoftware.SpongeBot.Admin.Entities;
 using NgSoftware.SpongeBot.Admin.Repositories.Contracts.ReadRepositories;
 using NgSoftware.SpongeBot.Admin.Repositories.Contracts.WriteRepositories;
@@ -6,6 +7,7 @@ using NgSoftware.SpongeBot.Admin.Services.Contracts;
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Exceptions;
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.Group;
 using NgSoftware.SpongeBot.Common.Core;
+using NgSoftware.SpongeBot.Common.Core.Contracts.Models;
 using NgSoftware.SpongeBot.Context.Contracts;
 
 namespace NgSoftware.SpongeBot.Admin.Services;
@@ -106,8 +108,16 @@ public class GroupService : IGroupService, IAdminServicesAnchor
     {
         var groupModel = await groupReadRepository.GetByIdWithDeletedAsync(model.Id, cancellationToken)
             .OrThrowIfNull(() => new SpongeBotNotFoundException($"Не удалось найти группу с идентификатором {model.Id}"));
-        var group = mapper.Map<Group>(groupModel);
 
+        var existingGroup = await groupReadRepository.GetByNameAsync(model.Name, cancellationToken);
+        if (existingGroup != null && existingGroup.Id != model.Id)
+        {
+            throw new SpongeBotValidationException([
+                new InvalidateItemModel(nameof(groupModel.Name), "Название группы уже занято")
+            ]);
+        }
+
+        var group = mapper.Map<Group>(groupModel);
         group.Description = model.Description;
         group.TelegramChatId = model.TelegramChatId;
         group.Name = model.Name;

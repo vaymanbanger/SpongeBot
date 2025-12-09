@@ -13,16 +13,10 @@ public class GroupModelValidator : AbstractValidator<GroupModel>, IAdminValidato
     /// <summary>
     /// Инициализирует экземпляр <see cref="GroupModelValidator"/>
     /// </summary>
-    public GroupModelValidator(IGroupReadRepository groupReadRepository)
+    public GroupModelValidator()
     {
         // Проверка, что название не занято, либо занято запросом, который сейчас и редактируют
         RuleFor(x => x.Name)
-            .MustAsync(async (model, name, ct) =>
-            {
-                var found = await groupReadRepository.GetByNameAsync(name, ct);
-                return found is null || found.Id == model.Id;
-            })
-            .WithMessage("Название группы уже занято")
             .MaximumLength(EntityConstants.ShortLength)
             .WithMessage($"Название группы должно быть не длиннее {EntityConstants.ShortLength} символов")
             .NotEmpty()
