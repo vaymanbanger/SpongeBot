@@ -34,7 +34,7 @@ public interface IGroupReadRepository
     Task<IReadOnlyCollection<GroupWithLearners>> GetByGroupNameOrSurnameAsync(string name, CancellationToken cancellationToken);
 
     /// <summary>
-    /// Получает <see cref="Group"/> по идентификатору
+    /// Получает <see cref="Group"/> по названию группы
     /// </summary>
     Task<GroupWithLearners?> GetByNameAsync(string name, CancellationToken cancellationToken);
 }
