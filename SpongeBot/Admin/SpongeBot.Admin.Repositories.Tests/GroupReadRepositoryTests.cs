@@ -24,6 +24,46 @@ public class GroupReadRepositoryTests : SpongeBotContextInMemory
     }
 
     /// <summary>
+    /// Получение запросов по названию группы должно возвращать значение
+    /// </summary>
+    [Fact]
+    public async Task GetByNameReturnValues()
+    {
+        // Arrange
+        var first = TestEntityProvider.Shared.Create<Group>(x => x.Name = "aaa");
+        var second = TestEntityProvider.Shared.Create<Group>(x => x.Name = "bbb");
+        Context.AddRange(first, second);
+        await UnitOfWork.SaveChangesAsync();
+
+        // Act
+        var result = await groupReadRepository.GetByNameAsync("aaa", CancellationToken.None);
+
+        // Assert
+        result.Should().BeEquivalentTo(first);
+    }
+
+    /// <summary>
+    /// Получение запросов по имени должно возвращать null
+    /// </summary>
+    [Fact]
+    public async Task GetByNameShouldReturnEmpty()
+    {
+        // Arrange
+        var deleted = TestEntityProvider.Shared.Create<Group>(x =>
+        {
+            x.Name = "aaa";
+        });
+        Context.AddRange(deleted);
+        await UnitOfWork.SaveChangesAsync();
+
+        // Act
+        var result = await groupReadRepository.GetByNameAsync("aaaf", CancellationToken.None);
+
+        // Assert
+        result.Should().BeNull();
+    }
+
+    /// <summary>
     /// GetByGroupNameOrSurname должен вернуть пустой список
     /// </summary>
     [Fact]
@@ -254,7 +294,7 @@ public class GroupReadRepositoryTests : SpongeBotContextInMemory
         var groupId = 0;
 
         // Act
-        var result = await groupReadRepository.GetDeletedByIdAsync(groupId, CancellationToken.None);
+        var result = await groupReadRepository.GetByIdWithDeletedAsync(groupId, CancellationToken.None);
 
         // Assert
         result.Should().BeNull();
@@ -273,7 +313,7 @@ public class GroupReadRepositoryTests : SpongeBotContextInMemory
 
         // Act
         var result =
-            await groupReadRepository.GetDeletedByIdAsync(group1.Id, CancellationToken.None);
+            await groupReadRepository.GetByIdWithDeletedAsync(group1.Id, CancellationToken.None);
 
         // Assert
         result.Should().BeEquivalentTo(group1);
@@ -293,7 +333,7 @@ public class GroupReadRepositoryTests : SpongeBotContextInMemory
 
         // Act
         var result =
-            await groupReadRepository.GetDeletedByIdAsync(group1.Id, CancellationToken.None);
+            await groupReadRepository.GetByIdWithDeletedAsync(group1.Id, CancellationToken.None);
 
         // Assert
         result.Should().BeEquivalentTo(group1);

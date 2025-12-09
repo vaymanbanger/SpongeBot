@@ -12,6 +12,7 @@ namespace NgSoftware.SpongeBot.Admin.Web.Controllers;
 /// Контроллер для работы с группами
 /// </summary>
 [Authorize]
+[Route("group")]
 public class GroupController : Controller
 {
     private readonly IGroupService groupService;
@@ -50,7 +51,7 @@ public class GroupController : Controller
     /// <summary>
     /// Отображение формы архивных групп
     /// </summary>
-    [HttpGet("Group/Archive")]
+    [HttpGet("archive")]
     public async Task<IActionResult> Archive(CancellationToken cancellationToken)
     {
         var groups = await groupService.GetAllArchiveAsync(cancellationToken);
@@ -60,30 +61,61 @@ public class GroupController : Controller
             GroupViewModels = mapper.Map<IReadOnlyCollection<GroupViewModel>>(groups)
         };
 
-        return View("Index", groupIndex);
+        return View(nameof(Index), groupIndex);
     }
 
     /// <summary>
     /// Восстановление архивной группы
     /// </summary>
-    [HttpPost("Group/Archive")]
+    [HttpPost("archive")]
     public async Task<IActionResult> RestoreArchive(int id, CancellationToken cancellationToken)
     {
         await groupService.RestoreArchiveAsync(id, cancellationToken);
 
-        return RedirectToAction("Archive");
+        return RedirectToAction(nameof(Archive));
     }
 
     /// <summary>
     /// Просмотр группы
     /// </summary>
-    [HttpGet("Group/{groupId:int}")]
+    [HttpGet("{groupId:int}")]
     public async Task<IActionResult> Details(int groupId, CancellationToken cancellationToken)
     {
-        var group = await groupService.GetArchiveByIdAsync(groupId, cancellationToken);
+        var group = await groupService.GetWithArchiveByIdAsync(groupId, cancellationToken);
         var groupViewModel = mapper.Map<GroupViewModel>(group);
 
         return View(groupViewModel);
+    }
+
+    /// <summary>
+    /// Форма настроек группы
+    /// </summary>
+    [HttpGet("{groupId:int}/settings")]
+    public async Task<IActionResult> Settings(int groupId, CancellationToken cancellationToken)
+    {
+        var group = await groupService.GetWithArchiveByIdAsync(groupId, cancellationToken);
+        var groupViewModel = mapper.Map<GroupViewModel>(group);
+
+        return View(groupViewModel);
+    }
+
+    /// <summary>
+    /// Редактирование группы
+    /// </summary>
+    [HttpPost("{groupId:int}/settings")]
+    public async Task<IActionResult> UpdateSettings(GroupViewModel model, int groupId, CancellationToken cancellationToken)
+    {
+        model.Id = groupId;
+        if (!ModelState.IsValid)
+        {
+            return View(nameof(Settings), model);
+        }
+
+        var group = mapper.Map<GroupModel>(model);
+        await validateService.ValidateAsync(group, cancellationToken);
+        await groupService.UpdateAsync(group, cancellationToken);
+
+        return RedirectToAction(nameof(Index));
     }
 
     /// <summary>
@@ -94,7 +126,7 @@ public class GroupController : Controller
     {
         if (!ModelState.IsValid)
         {
-            return View("Index", model);
+            return View(nameof(Index), model);
         }
 
         var requestModel = mapper.Map<GroupCreateModel>(model.GroupCreateViewModel);
@@ -106,7 +138,7 @@ public class GroupController : Controller
         await validateService.ValidateAsync(requestModel, cancellationToken);
         await groupService.CreateAsync(requestModel, cancellationToken);
 
-        return RedirectToAction("Index");
+        return RedirectToAction(nameof(Index));
     }
 }
 

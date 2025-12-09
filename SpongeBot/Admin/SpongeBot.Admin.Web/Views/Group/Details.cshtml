@@ -28,7 +28,7 @@
                     </a>
                 </li>
                 <li class="nav-item" role="presentation">
-                    <button class="nav-link" data-bs-toggle="tab" type="button" role="tab" href="#">Настройки</button>
+                    <a class="nav-link" href="@Url.Action("Settings", "Group", new { groupId = @Model.Id})">Настройки</a>
                 </li>
             </ul>
         </div>
