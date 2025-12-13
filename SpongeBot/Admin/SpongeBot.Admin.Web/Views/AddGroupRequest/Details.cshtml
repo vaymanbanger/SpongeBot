@@ -2,7 +2,7 @@
 
 @{
     ViewData["Title"] = $"SpongeBot - {Model.Name}";
-    var linkUrl = Url.Action("Create", "AddGroupRequest" , new { id = Model.Id },
+    var linkUrl = Url.Action("AnonymousCreate", "AddGroupRequest" , new { id = Model.Id },
         protocol: Context.Request.Scheme);
 }
 

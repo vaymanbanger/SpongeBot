@@ -9,7 +9,7 @@
         <p class="text-start">Укажите наименование группы, для которой необходимо создать запрос.
             Затем покажите ответственному QR-Code для быстрого перехода к форме заполнения</p>
 
-        <form class="mt-3" method="post" asp-action="Create" asp-controller="AddGroupRequest">
+        <form class="mt-3" method="post" asp-action="Prompt" asp-controller="AddGroupRequest">
             <div class="row mb-3">
                 <label for="groupName" class="col-sm-2 col-form-label">Наименование группы</label>
                 <input type="text" asp-for="Name" id="groupName" class="form-control" style="max-width: 300px;"
