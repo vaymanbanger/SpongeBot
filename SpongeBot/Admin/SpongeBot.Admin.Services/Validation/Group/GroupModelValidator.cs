@@ -2,7 +2,7 @@
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.Group;
 using NgSoftware.SpongeBot.Context.Entities.Contracts;
 
-namespace NgSoftware.SpongeBot.Admin.Services.Validation;
+namespace NgSoftware.SpongeBot.Admin.Services.Validation.Group;
 
 /// <summary>
 /// Валидатор для <see cref="GroupModel"/>, когда она используется для редактирования
