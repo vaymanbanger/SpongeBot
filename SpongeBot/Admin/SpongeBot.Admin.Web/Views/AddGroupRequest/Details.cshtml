@@ -63,7 +63,8 @@
             <div class="row">
                 <div class="col-sm-10 offset-sm-2">
                     <div class="d-flex gap-2">
-                        <button type="button" class="btn btn-primary">
+                        <button type="button" class="btn btn-primary"
+                                onclick="actionSelectionForm('@Url.Action("Accept", new { id = Model.Id })')">
                             Принять запрос группы
                         </button>
                         <button type="button" class="btn btn-secondary"

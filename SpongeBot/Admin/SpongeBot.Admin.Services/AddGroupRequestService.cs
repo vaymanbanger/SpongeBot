@@ -6,7 +6,9 @@ using NgSoftware.SpongeBot.Admin.Repositories.Contracts.WriteRepositories;
 using NgSoftware.SpongeBot.Admin.Services.Contracts;
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Exceptions;
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.AddGroupRequest;
+using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.Group;
 using NgSoftware.SpongeBot.Common.Core;
+using NgSoftware.SpongeBot.Common.Core.Contracts.Models;
 using NgSoftware.SpongeBot.Context.Contracts;
 
 namespace NgSoftware.SpongeBot.Admin.Services;
@@ -18,6 +20,8 @@ public class AddGroupRequestService : IAddGroupRequestService, IAdminServicesAnc
     private readonly IAddGroupRequestWriteRepository addGroupRequestWriteRepository;
     private readonly IMapper mapper;
     private readonly IUnitOfWork unitOfWork;
+    private readonly IGroupWriteRepository groupWriteRepository;
+    private readonly ILearnerWriteRepository learnerWriteRepository;
 
     /// <summary>
     /// Инициализирует новый экземпляр <see cref="AddGroupRequestService"/>
@@ -25,12 +29,16 @@ public class AddGroupRequestService : IAddGroupRequestService, IAdminServicesAnc
     public AddGroupRequestService(IAddGroupRequestReadRepository addGroupRequestReadRepository,
         IAddGroupRequestWriteRepository addGroupRequestWriteRepository,
         IMapper mapper,
-        IUnitOfWork unitOfWork)
+        IUnitOfWork unitOfWork,
+        IGroupWriteRepository groupWriteRepository,
+        ILearnerWriteRepository learnerWriteRepository)
     {
         this.addGroupRequestReadRepository = addGroupRequestReadRepository;
         this.addGroupRequestWriteRepository = addGroupRequestWriteRepository;
         this.mapper = mapper;
         this.unitOfWork = unitOfWork;
+        this.groupWriteRepository = groupWriteRepository;
+        this.learnerWriteRepository = learnerWriteRepository;
     }
 
     async Task<IReadOnlyCollection<AddGroupRequestServiceTableModel>> IAddGroupRequestService.GetAll(AddGroupRequestModelFilter request,
@@ -61,10 +69,51 @@ public class AddGroupRequestService : IAddGroupRequestService, IAdminServicesAnc
         _ = await addGroupRequestReadRepository.GetById(model.Id, cancellationToken)
             .OrThrowIfNull(() => new SpongeBotNotFoundException(NotFoundMessage(model.Id)));
         var request = MapUpdateRequest(model);
+
         addGroupRequestWriteRepository.Update(request);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
         return mapper.Map<AddGroupRequestModel>(request);
+    }
+
+    async Task<GroupModel> IAddGroupRequestService.Accept(AddGroupRequestModelForAccept model, CancellationToken cancellationToken)
+    {
+        var request = await addGroupRequestReadRepository.GetById(model.Id, cancellationToken)
+            .OrThrowIfNull(() => new SpongeBotNotFoundException(NotFoundMessage(model.Id)));
+
+        var existing = await addGroupRequestReadRepository.GetByName(model.Name, cancellationToken);
+        if (existing != null && existing.Id != model.Id)
+        {
+            throw new SpongeBotValidationException([
+                new InvalidateItemModel(nameof(model.Name), "Название группы уже занято")
+            ]);
+        }
+
+        var group = new Group
+        {
+            Name = model.Name,
+            Description = model.Description,
+            TelegramChatId = model.TelegramChatId,
+            Learners = model.Learners.Select(x => new Learner
+            {
+                FirstName = x.FirstName,
+                LastName = x.LastName,
+                Patronymic = x.Patronymic
+            }).ToList()
+        };
+        groupWriteRepository.Add(group);
+        addGroupRequestWriteRepository.Delete(request!);
+
+        foreach (var learner in group.Learners)
+        {
+            learner.GroupId = group.Id;
+            learnerWriteRepository.Add(learner);
+        }
+
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+
+        var groupModel = mapper.Map<GroupModel>(group);
+        return groupModel;
     }
 
     async Task IAddGroupRequestService.Delete(int id, CancellationToken cancellationToken)

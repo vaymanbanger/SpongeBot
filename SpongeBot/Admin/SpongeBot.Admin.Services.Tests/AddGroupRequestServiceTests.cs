@@ -36,7 +36,9 @@ public class AddGroupRequestServiceTests : SpongeBotContextInMemory
             new AddGroupRequestReadRepository(Context),
             new AddGroupRequestWriteRepository(WriterContext),
             mapper,
-            UnitOfWork);
+            UnitOfWork,
+            new GroupWriteRepository(WriterContext),
+            new LearnerWriteRepository(WriterContext));
 
         var nameChar = 'a';
         entityProvider = TestGeneratorFactory.Create().AddPreset<AddGroupRequest>(x =>
