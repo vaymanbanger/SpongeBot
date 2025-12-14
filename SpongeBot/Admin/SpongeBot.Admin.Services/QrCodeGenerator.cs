@@ -11,6 +11,6 @@ public class QrCodeGenerator : IQrCodeGenerator, IAdminServicesAnchor
         var generator = new QRCodeGenerator();
         var qrData = generator.CreateQrCode(val, QRCodeGenerator.ECCLevel.Default);
         var code = new SvgQRCode(qrData);
-        return code.GetGraphic();
+        return code.GetGraphic(10, "#000", "none");
     }
 }
