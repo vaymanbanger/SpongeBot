@@ -96,10 +96,31 @@ public class AddGroupRequestController : Controller
     public async Task<IActionResult> Details(int id, CancellationToken cancellationToken)
     {
         var model = await addGroupRequestService.GetById(id, cancellationToken);
-        var requestModel = mapper.Map<AddGroupRequestTableViewModel>(model);
+        var requestModel = mapper.Map<AddGroupRequestViewModel>(model);
 
         return View(requestModel);
     }
+
+    /// <summary>
+    /// Редактирование запроса на группу
+    /// </summary>
+    [HttpPost("{id:int}")]
+    public async Task<IActionResult> UpdateDetails(AddGroupRequestViewModel model, int id, CancellationToken cancellationToken)
+    {
+        model.Id = id;
+        if (!ModelState.IsValid)
+        {
+            return View(nameof(Details), model);
+        }
+
+        var addGroupRequest = mapper.Map<AddGroupRequestModel>(model);
+        await validateService.ValidateAsync(addGroupRequest, cancellationToken);
+        await addGroupRequestService.Update(addGroupRequest, cancellationToken);
+
+        return RedirectToAction(nameof(Requests));
+    }
+
+
 
     /// <summary>
     /// Генерация QR-кода
