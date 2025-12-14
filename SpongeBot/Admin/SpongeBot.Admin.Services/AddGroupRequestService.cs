@@ -22,6 +22,7 @@ public class AddGroupRequestService : IAddGroupRequestService, IAdminServicesAnc
     private readonly IUnitOfWork unitOfWork;
     private readonly IGroupWriteRepository groupWriteRepository;
     private readonly ILearnerWriteRepository learnerWriteRepository;
+    private readonly IGroupReadRepository groupReadRepository;
 
     /// <summary>
     /// Инициализирует новый экземпляр <see cref="AddGroupRequestService"/>
@@ -31,7 +32,8 @@ public class AddGroupRequestService : IAddGroupRequestService, IAdminServicesAnc
         IMapper mapper,
         IUnitOfWork unitOfWork,
         IGroupWriteRepository groupWriteRepository,
-        ILearnerWriteRepository learnerWriteRepository)
+        ILearnerWriteRepository learnerWriteRepository,
+        IGroupReadRepository groupReadRepository)
     {
         this.addGroupRequestReadRepository = addGroupRequestReadRepository;
         this.addGroupRequestWriteRepository = addGroupRequestWriteRepository;
@@ -39,6 +41,7 @@ public class AddGroupRequestService : IAddGroupRequestService, IAdminServicesAnc
         this.unitOfWork = unitOfWork;
         this.groupWriteRepository = groupWriteRepository;
         this.learnerWriteRepository = learnerWriteRepository;
+        this.groupReadRepository = groupReadRepository;
     }
 
     async Task<IReadOnlyCollection<AddGroupRequestServiceTableModel>> IAddGroupRequestService.GetAll(AddGroupRequestModelFilter request,
@@ -81,8 +84,8 @@ public class AddGroupRequestService : IAddGroupRequestService, IAdminServicesAnc
         var request = await addGroupRequestReadRepository.GetById(model.Id, cancellationToken)
             .OrThrowIfNull(() => new SpongeBotNotFoundException(NotFoundMessage(model.Id)));
 
-        var existing = await addGroupRequestReadRepository.GetByName(model.Name, cancellationToken);
-        if (existing != null && existing.Id != model.Id)
+        var existing = await groupReadRepository.GetByNameAsync(model.Name, cancellationToken);
+        if (existing != null)
         {
             throw new SpongeBotValidationException([
                 new InvalidateItemModel(nameof(model.Name), "Название группы уже занято")
