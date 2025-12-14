@@ -44,3 +44,19 @@ document.getElementById('confirmationModal').addEventListener('show.bs.modal', e
     document.getElementById('modalBody').innerHTML = btn.dataset.body;
     document.querySelector('#confirmationModal .btn-primary').textContent = btn.dataset.btnText;
 });
+
+function actionSelectionForm(actionUrl)
+{
+    const form = document.getElementById('requestForm');
+
+    if (!form.checkValidity())
+    {
+        form.classList.add('was-validated');
+        return;
+    }
+
+    form.action = actionUrl;
+    form.method = 'post';
+
+    form.submit();
+}
