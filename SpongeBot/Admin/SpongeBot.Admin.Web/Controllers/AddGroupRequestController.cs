@@ -125,6 +125,7 @@ public class AddGroupRequestController : Controller
     /// <summary>
     /// Генерация QR-кода
     /// </summary>
+    [AllowAnonymous]
     [HttpGet("qr/{id:int}")]
     public IActionResult GenerateQrCode(int id)
     {
@@ -140,8 +141,11 @@ public class AddGroupRequestController : Controller
     /// </summary>
     [AllowAnonymous]
     [HttpGet("create/{id:int}")]
-    public IActionResult AnonymousCreate(int id, CancellationToken cancellationToken)
+    public async Task<IActionResult> AnonymousCreate(int id, CancellationToken cancellationToken)
     {
-        return View();
+        var model = await addGroupRequestService.GetById(id, cancellationToken);
+        var requestModel = mapper.Map<AddGroupRequestViewModel>(model);
+
+        return View(requestModel);
     }
 }

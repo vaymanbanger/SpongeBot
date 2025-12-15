@@ -1,6 +1,91 @@
-﻿@model dynamic
+﻿@using NgSoftware.SpongeBot.Context.Entities.Contracts
+@model NgSoftware.SpongeBot.Admin.Web.Models.AddGroupRequest.AddGroupRequestViewModel
 
 @{
-    ViewData["Title"] = "SpongeBot";
+    ViewData["Title"] = "SpongeBot - Анонимная форма";
+    Layout = "_UnauthorizedLayout";
 }
 
+<div class="container-fluid mt-4">
+
+    <div class="d-flex justify-content-center align-items-center" style="padding-bottom: 30px">
+        <img src="~/favicon.ico" alt="Логотип" class="me-2 img-fluid" style="max-width: 28px;">
+        <h1 class="h4 fw-normal">SpongeBot</h1>
+    </div>
+
+    <div class="row">
+        <div class="col-6">
+            <div class="p-5 bg-body-tertiary rounded-3 border" style="background-color: #f0f0f0;">
+                <form class="mt-3">
+                    <div class="mb-3">
+                        <label for="requestName" class="form-label">Наименование группы</label>
+                        <input type="text" id="requestName" class="form-control"
+                               maxlength="@EntityConstants.ShortLength"/>
+                        <span class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="requestDescription" class="form-label">Описание</label>
+                        <input type="text" id="requestDescription" class="form-control"
+                               maxlength="@EntityConstants.LongLength"/>
+                        <span class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="requestLearners" class="form-label">Участники группы</label>
+                        <textarea id="requestLearners" class="form-control" rows="19" required></textarea>
+                        <span class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="requestChatId" class="form-label">Chat_id группы</label>
+                        <input type="text" id="requestChatId" class="form-control">
+                        <span class="text-danger"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Сохранить</button>
+                </form>
+            </div>
+        </div>
+        <div class="col-6">
+            <p style="font-size: 13px">📝Как заполнить форму для своей группы<br/>
+            Привет! Спасибо, что помогаешь настроить систему для нашей группы😊<br/>
+            Заполни поля ниже — это займёт пару минут, но поможет всем получать задания<br/>
+            вовремя.</p>
+
+            <p style="font-size: 13px">🔹 Наименование группы <br/>
+            Пример: ИС-202, ПМИ-101, Экономика-3 <br/>
+            👉Укажи номер своей группы — так мы будем её легко узнавать в системе.</p>
+
+            <p style="font-size: 13px">🔹 Описание<br/>
+            Пример: Математический анализ, Программирование на Python, История<br/>
+            👉Напиши название предмета, по которому вы будете получать задания.<br/>
+            Если предметов несколько — выбери основной или напиши через запятую.</p>
+
+            <p style="font-size: 13px">🔹 Участники группы<br/>
+            Пример:<br/>
+            Иванов Иван Иванович<br/>
+            Петрова Анна Сергеевна<br/>
+            Сидоров Дмитрий Александрович<br/>
+            👉Перечисли всех студентов группы — по одному на строку, в формате:<br/>
+            Фамилия Имя Отчество<br/>
+            ❗Не используй запятые, точки или другие разделители — только Enter между<br/>
+            строками.</p>
+
+            <p style="font-size: 13px">🔹 Chat_id группы<br/>
+                Пример: -1001234567890<br/>
+                👉Это технический ID вашего Telegram-канала.<br/>
+                Чтобы его получить:<br/>
+                1.Добавь нашего бота SpongeBot в администраторы канала.<br/>
+                2.Напиши в канал любое сообщение — бот пришлёт тебе chat_id.<br/>
+                3.Скопируй и вставь сюда.<br/>
+                ⚠️Важно: ID всегда начинается с минуса и цифры 100 — например,<br/>
+                -1001234567890.</p>
+
+            <div class="mb-3">
+                <img src="@Url.Action("GenerateQrCode", new { id = Model.Id })" style="margin-left: 180px"
+                     width="250" height="250" alt="QR" class="mt-3"/>
+            </div>
+        </div>
+    </div>
+</div>
