@@ -111,8 +111,8 @@
         {
             <tr>
                 <td>
-                    <a class="text-primary text-decoration-none" style="cursor: pointer;" asp-controller="Group"
-                       asp-action="Details" asp-route-groupId="@addGroupRequest.Id">
+                    <a class="text-primary text-decoration-none" style="cursor: pointer;" asp-controller="AddGroupRequest"
+                       asp-action="Details" asp-route-id="@addGroupRequest.Id">
                         @addGroupRequest.Name
                     </a>
                 </td>
@@ -125,7 +125,8 @@
                             <i class="bi bi-wrench-adjustable"></i>
                         </button>
                         <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-                            <a class="dropdown-item">Просмотр запроса</a>
+                            <a class="dropdown-item" asp-controller="AddGroupRequest"
+                               asp-action="Details" asp-route-id="@addGroupRequest.Id">Просмотр запроса</a>
                             <a class="dropdown-item" data-bs-toggle="modal" data-bs-target="#confirmationModal"
                                data-id="@addGroupRequest.Id" role="button"
                                data-action="@Url.Action("Delete", "AddGroupRequest")"
