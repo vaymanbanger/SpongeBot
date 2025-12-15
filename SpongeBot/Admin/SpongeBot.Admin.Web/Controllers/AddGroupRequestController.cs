@@ -120,8 +120,6 @@ public class AddGroupRequestController : Controller
         return RedirectToAction(nameof(Requests));
     }
 
-
-
     /// <summary>
     /// Генерация QR-кода
     /// </summary>
@@ -147,5 +145,25 @@ public class AddGroupRequestController : Controller
         var requestModel = mapper.Map<AddGroupRequestViewModel>(model);
 
         return View(requestModel);
+    }
+
+    /// <summary>
+    /// Анонимное редактирование запроса на группы
+    /// </summary>
+    [AllowAnonymous]
+    [HttpPost("create/{id:int}")]
+    public async Task<IActionResult> AnonymousCreate(AddGroupRequestViewModel model, int id, CancellationToken cancellationToken)
+    {
+        model.Id = id;
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        var addGroupRequest = mapper.Map<AddGroupRequestModel>(model);
+        await validateService.ValidateAsync(addGroupRequest, cancellationToken);
+        await addGroupRequestService.Update(addGroupRequest, cancellationToken);
+
+        return RedirectToAction(nameof(AnonymousCreate));
     }
 }
