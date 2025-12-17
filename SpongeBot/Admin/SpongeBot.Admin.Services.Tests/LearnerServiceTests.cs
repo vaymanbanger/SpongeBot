@@ -138,7 +138,7 @@ public class LearnerServiceTests : SpongeBotContextInMemory
         var act = () => service.Update(request, CancellationToken.None);
 
         // Assert
-        await act.Should().ThrowAsync<SpongeBobNotFoundException>();
+        await act.Should().ThrowAsync<SpongeBotNotFoundException>();
         var entityAfterAct = Context.Set<Learner>().First();
         entityAfterAct.Should().BeEquivalentTo(entity, opts => opts.Excluding(x => x.Group));
     }
@@ -176,7 +176,7 @@ public class LearnerServiceTests : SpongeBotContextInMemory
         var act = () => service.Create(request, CancellationToken.None);
 
         // Assert
-        await act.Should().ThrowAsync<SpongeBobNotFoundException>();
+        await act.Should().ThrowAsync<SpongeBotNotFoundException>();
     }
 
     /// <summary>
@@ -212,7 +212,7 @@ public class LearnerServiceTests : SpongeBotContextInMemory
         var act = () => service.Delete(26, CancellationToken.None);
 
         // Assert
-        await act.Should().ThrowAsync<SpongeBobNotFoundException>();
+        await act.Should().ThrowAsync<SpongeBotNotFoundException>();
         Context.Set<Learner>().FirstOrDefault()?.DeletedAt.Should().BeNull();
     }
 
@@ -249,7 +249,7 @@ public class LearnerServiceTests : SpongeBotContextInMemory
         var act = () => service.Recover(123, CancellationToken.None);
 
         // Assert
-        await act.Should().ThrowAsync<SpongeBobNotFoundException>();
+        await act.Should().ThrowAsync<SpongeBotNotFoundException>();
         Context.Set<Learner>().First().DeletedAt.Should().NotBeNull();
     }
 
