@@ -127,7 +127,7 @@ public class AddGroupRequestController : Controller
     [HttpGet("qr/{id:int}")]
     public IActionResult GenerateQrCode(int id)
     {
-        var targetUrl = Url.Action(nameof(AnonymousCreate),
+        var targetUrl = Url.Action(nameof(AnonymousUpdate),
             nameof(AddGroupRequest), new { id }, Request.Scheme);
         var svg = qrCodeGenerator.GenerateQrSvg(targetUrl!);
 
@@ -139,7 +139,7 @@ public class AddGroupRequestController : Controller
     /// </summary>
     [AllowAnonymous]
     [HttpGet("create/{id:int}")]
-    public async Task<IActionResult> AnonymousCreate(int id, CancellationToken cancellationToken)
+    public async Task<IActionResult> AnonymousUpdate(int id, CancellationToken cancellationToken)
     {
         var model = await addGroupRequestService.GetById(id, cancellationToken);
         var requestModel = mapper.Map<AddGroupRequestViewModel>(model);
@@ -152,7 +152,7 @@ public class AddGroupRequestController : Controller
     /// </summary>
     [AllowAnonymous]
     [HttpPost("create/{id:int}")]
-    public async Task<IActionResult> AnonymousCreate(AddGroupRequestViewModel model, int id, CancellationToken cancellationToken)
+    public async Task<IActionResult> AnonymousUpdate(AddGroupRequestViewModel model, int id, CancellationToken cancellationToken)
     {
         model.Id = id;
         if (!ModelState.IsValid)
@@ -164,6 +164,6 @@ public class AddGroupRequestController : Controller
         await validateService.ValidateAsync(addGroupRequest, cancellationToken);
         await addGroupRequestService.Update(addGroupRequest, cancellationToken);
 
-        return RedirectToAction(nameof(AnonymousCreate));
+        return RedirectToAction(nameof(AnonymousUpdate));
     }
 }
