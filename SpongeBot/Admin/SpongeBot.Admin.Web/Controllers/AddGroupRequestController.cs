@@ -136,10 +136,7 @@ public class AddGroupRequestController : Controller
         }
 
         var requestModel = mapper.Map<AddGroupRequestModelForAccept>(model);
-        if (model?.Learners != null)
-        {
-            requestModel.Learners = parserService.ParseLearners(model.Learners);
-        }
+        requestModel.Learners = parserService.ParseLearners(model.Learners);
 
         await validateService.ValidateAsync(requestModel, cancellationToken);
         await addGroupRequestService.Accept(requestModel, cancellationToken);
