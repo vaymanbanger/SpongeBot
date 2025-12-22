@@ -1,5 +1,4 @@
 using AutoMapper;
-using FluentValidation;
 using NgSoftware.SpongeBot.Admin.Entities;
 using NgSoftware.SpongeBot.Admin.Repositories.Contracts.ReadRepositories;
 using NgSoftware.SpongeBot.Admin.Repositories.Contracts.WriteRepositories;
