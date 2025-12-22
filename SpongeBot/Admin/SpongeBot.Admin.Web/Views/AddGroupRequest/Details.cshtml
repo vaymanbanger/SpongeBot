@@ -3,7 +3,7 @@
 
 @{
     ViewData["Title"] = $"SpongeBot - {Model.Name}";
-    var linkUrl = Url.Action("AnonymousCreate", "AddGroupRequest" , new { id = Model.Id },
+    var linkUrl = Url.Action("AnonymousUpdate", "AddGroupRequest" , new { id = Model.Id },
         protocol: Context.Request.Scheme);
 }
 
@@ -54,9 +54,9 @@
                 </div>
             </div>
 
-            <div class="mb-3">
-                <img src="@Url.Action("GenerateQrCode", new { id = Model.Id })" style="margin-left: 180px"
-                     width="250" height="250" alt="QR"/>
+            <div class="mb-3 d-flex align-items-center" style="margin-left: 180px;">
+                <img src="@Url.Action("GenerateQrCode", new { id = Model.Id })"
+                     width="250" height="250" alt="QR" class="me-3" />
                 <a href="@linkUrl" target="_blank">@linkUrl</a>
             </div>
 
