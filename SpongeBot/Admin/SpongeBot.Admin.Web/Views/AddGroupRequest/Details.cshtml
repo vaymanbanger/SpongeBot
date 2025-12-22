@@ -3,7 +3,7 @@
 
 @{
     ViewData["Title"] = $"SpongeBot - {Model.Name}";
-    var linkUrl = Url.Action("AnonymousCreate", "AddGroupRequest" , new { id = Model.Id },
+    var linkUrl = Url.Action("AnonymousUpdate", "AddGroupRequest" , new { id = Model.Id },
         protocol: Context.Request.Scheme);
 }
 
@@ -33,7 +33,7 @@
                 <label for="requestDescription" class="col-sm-2 col-form-label">Описание</label>
                 <div class="col-sm-10">
                     <input type="text" id="requestDescription" class="form-control" asp-for="Description"
-                           maxlength="@EntityConstants.LongLength"/>
+                           maxlength="@EntityConstants.LongLength" required/>
                     <span class="text-danger" asp-validation-for="Description"></span>
                 </div>
             </div>
@@ -41,7 +41,7 @@
             <div class="row mb-4">
                 <label for="requestLearners" class="col-sm-2 col-form-label">Участники группы</label>
                 <div class="col-sm-10">
-                    <textarea id="requestLearners" class="form-control" rows="5" asp-for="Learners"></textarea>
+                    <textarea id="requestLearners" class="form-control" rows="5" asp-for="Learners" required></textarea>
                     <span class="text-danger" asp-validation-for="Learners"></span>
                 </div>
             </div>
@@ -49,22 +49,21 @@
             <div class="row mb-3">
                 <label for="requestChatId" class="col-sm-2 col-form-label">Chat_id</label>
                 <div class="col-sm-10">
-                    <input type="text" id="requestChatId" class="form-control" asp-for="TelegramChatId"/>
+                    <input type="text" id="requestChatId" class="form-control" asp-for="TelegramChatId" required/>
                     <span class="text-danger" asp-validation-for="TelegramChatId"></span>
                 </div>
             </div>
 
-            <div class="mb-3">
-                <img src="@Url.Action("GenerateQrCode", new { id = Model.Id })" style="margin-left: 180px"
-                     width="250" height="250" alt="QR"/>
+            <div class="mb-3 d-flex align-items-center" style="margin-left: 180px;">
+                <img src="@Url.Action("GenerateQrCode", new { id = Model.Id })"
+                     width="250" height="250" alt="QR" class="me-3" />
                 <a href="@linkUrl" target="_blank">@linkUrl</a>
             </div>
 
             <div class="row">
                 <div class="col-sm-10 offset-sm-2">
                     <div class="d-flex gap-2">
-                        <button type="button" class="btn btn-primary"
-                                onclick="actionSelectionForm('@Url.Action("Accept", new { id = Model.Id })')">
+                        <button type="button" class="btn btn-primary">
                             Принять запрос группы
                         </button>
                         <button type="button" class="btn btn-secondary"

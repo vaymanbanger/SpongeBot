@@ -17,7 +17,7 @@ public class SpongeBotContext : DbContext,
     /// <summary>
     /// Инициализирует новый экземпляр <see cref="SpongeBotContext"/>
     /// </summary>
-    public SpongeBotContext([NotNull] DbContextOptions<SpongeBotContext> options)
+    public SpongeBotContext(DbContextOptions<SpongeBotContext> options)
         : base(options)
     {
         // https://support.aspnetzero.com/QA/Questions/11011/Cannot-write-DateTime-with-KindLocal-to-PostgreSQL-type-%27timestamp-with-time-zone%27-only-UTC-is-supported
