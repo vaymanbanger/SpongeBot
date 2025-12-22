@@ -21,5 +21,5 @@ public interface IAssignmentReadRepository
     /// <summary>
     /// Получить список по имени и статусу
     /// </summary>
-    Task<IReadOnlyCollection<AssignmentTableModel>> GetByFilter(AssignmentFilter filter, CancellationToken cancellationToken);
+    Task<IReadOnlyCollection<AssignmentTableModel>> GetByNameAndStatus(AssignmentFilter filter, CancellationToken cancellationToken);
 }

@@ -9,4 +9,9 @@ public class AssignmentFilter
     /// Название
     /// </summary>
     public string Name { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Статус ( удален/не удален )
+    /// </summary>
+    public bool WithDeleted { get; set; }
 }
