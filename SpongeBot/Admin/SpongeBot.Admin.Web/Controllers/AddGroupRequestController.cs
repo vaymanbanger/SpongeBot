@@ -150,7 +150,7 @@ public class AddGroupRequestController : Controller
     [HttpGet("qr/{id:int}")]
     public IActionResult GenerateQrCode(int id)
     {
-        var targetUrl = Url.Action(nameof(AnonymousCreate),
+        var targetUrl = Url.Action(nameof(AnonymousUpdate),
             nameof(AddGroupRequest), new { id }, Request.Scheme);
         var svg = qrCodeGenerator.GenerateQrSvg(targetUrl!);
 
@@ -162,7 +162,7 @@ public class AddGroupRequestController : Controller
     /// </summary>
     [AllowAnonymous]
     [HttpGet("create/{id:int}")]
-    public IActionResult AnonymousCreate(int id)
+    public IActionResult AnonymousUpdate(int id)
     {
         return View();
     }
