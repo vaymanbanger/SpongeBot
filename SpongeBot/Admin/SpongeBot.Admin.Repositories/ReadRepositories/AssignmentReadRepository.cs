@@ -11,10 +11,12 @@ namespace NgSoftware.SpongeBot.Admin.Repositories.ReadRepositories;
 /// <inheritdoc cref="IAssignmentReadRepository"/>
 public class AssignmentReadRepository(IReader reader) : IAssignmentReadRepository, IAdminRepositoriesAnchor
 {
-    Task<IReadOnlyCollection<AssignmentTableModel>> IAssignmentReadRepository.GetAll(CancellationToken cancellationToken)
+    Task<IReadOnlyCollection<AssignmentTableModel>> IAssignmentReadRepository.GetAll(AssignmentFilter filter,
+        CancellationToken cancellationToken)
         => reader.Read<Assignment>()
-            .NotDeletedAt()
+            .OnlyDeleted(filter.OnlyDeleted)
             .OrderBy(x => x.Name)
+            .Where(x => x.Name.Contains(filter.Name))
             .Select(TableModel())
             .ToReadOnlyCollectionAsync(cancellationToken);
 
@@ -22,17 +24,6 @@ public class AssignmentReadRepository(IReader reader) : IAssignmentReadRepositor
         => reader.Read<Assignment>()
             .NotDeletedAt()
             .SingleOrDefaultAsync(x => x.Id == id, cancellationToken);
-
-    Task<IReadOnlyCollection<AssignmentTableModel>> IAssignmentReadRepository.GetByNameAndStatus(AssignmentFilter filter,
-        CancellationToken cancellationToken)
-        => reader.Read<Assignment>()
-            .Where(x => filter.WithDeleted
-                        ? x.DeletedAt != null // только удаленные
-                        : x.DeletedAt == null) // только активные
-            .OrderBy(x => x.Name)
-            .Where(x => x.Name.Contains(filter.Name))
-            .Select(TableModel())
-            .ToReadOnlyCollectionAsync(cancellationToken);
 
     private static Expression<Func<Assignment, AssignmentTableModel>> TableModel()
         => x => new AssignmentTableModel

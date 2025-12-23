@@ -13,5 +13,5 @@ public class AssignmentFilter
     /// <summary>
     /// Статус ( удален/не удален )
     /// </summary>
-    public bool WithDeleted { get; set; }
+    public bool OnlyDeleted { get; set; }
 }

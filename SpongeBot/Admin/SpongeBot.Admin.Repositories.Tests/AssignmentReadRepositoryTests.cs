@@ -35,16 +35,20 @@ public class AssignmentReadRepositoryTests : SpongeBotContextInMemory
     {
         // Arrange
         var first = entityProvider.Create<Assignment>(x => x.Name = "aaaa");
-        var second = entityProvider.Create<Assignment>(x => x.Name = "b");
-        var deleted = entityProvider.Create<Assignment>(x => x.DeletedAt = DateTimeOffset.Now);
+        var second = entityProvider.Create<Assignment>(x => x.Name = "bbb");
+        var deleted = entityProvider.Create<Assignment>(x =>
+        {
+            x.DeletedAt = DateTimeOffset.Now;
+            x.Name = "bbbb";
+        });
         Context.AddRange(first, second, deleted);
         await UnitOfWork.SaveChangesAsync();
 
         // Act
-        var result = await repository.GetAll(CancellationToken.None);
+        var result = await repository.GetAll(new AssignmentFilter { Name = "bbb" }, CancellationToken.None);
 
         // Assert
-        result.Should().BeEquivalentTo([first, second], TableModelEquivalencyOpts);
+        result.Should().BeEquivalentTo([second], TableModelEquivalencyOpts);
     }
 
     /// <summary>
@@ -59,7 +63,7 @@ public class AssignmentReadRepositoryTests : SpongeBotContextInMemory
         await UnitOfWork.SaveChangesAsync();
 
         // Act
-        var result = await repository.GetAll(CancellationToken.None);
+        var result = await repository.GetAll(new AssignmentFilter(), CancellationToken.None);
 
         // Assert
         result.Should().BeEmpty();
@@ -104,62 +108,6 @@ public class AssignmentReadRepositoryTests : SpongeBotContextInMemory
 
         // Assert
         result.Should().BeNull();
-    }
-
-    /// <summary>
-    /// GetByNameAndStatus должен вернуть значение
-    /// </summary>
-    [Fact]
-    public async Task GetByNameAndStatusShouldReturnValue()
-    {
-        // Arrange
-        var first = entityProvider.Create<Assignment>(x =>
-        {
-            x.Name = "ddd";
-            x.DeletedAt = DateTimeOffset.Now;
-        });
-        var second = entityProvider.Create<Assignment>(x =>
-        {
-            x.Name = "dddd";
-            x.DeletedAt = DateTimeOffset.Now;
-        });
-        Context.AddRange(first, second);
-        await UnitOfWork.SaveChangesAsync();
-
-        // Act
-        var result = await repository.GetByNameAndStatus(new AssignmentFilter
-        { Name = "ddd", WithDeleted = true }, CancellationToken.None);
-
-        // Assert
-        result.Should().BeEquivalentTo([first, second], TableModelEquivalencyOpts);
-    }
-
-    /// <summary>
-    /// GetByNameAndStatus должен возвращать пустую коллекцию
-    /// </summary>
-    [Fact]
-    public async Task GetByNameAndStatusShouldReturnEmpty()
-    {
-        // Arrange
-        var first = entityProvider.Create<Assignment>(x =>
-        {
-            x.Name = "ddd";
-            x.DeletedAt = DateTimeOffset.Now;
-        });
-        var second = entityProvider.Create<Assignment>(x =>
-        {
-            x.Name = "dddd";
-            x.DeletedAt = DateTimeOffset.Now;
-        });
-        Context.AddRange(first, second);
-        await UnitOfWork.SaveChangesAsync();
-
-        // Act
-        var result = await repository.GetByNameAndStatus(new AssignmentFilter
-        { Name = "ddd", WithDeleted = false }, CancellationToken.None);
-
-        // Assert
-        result.Should().BeEmpty();
     }
 
     private static EquivalencyAssertionOptions<Assignment> TableModelEquivalencyOpts(EquivalencyAssertionOptions<Assignment> opts)
