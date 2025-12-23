@@ -21,18 +21,21 @@ public class AddGroupRequestController : Controller
     private readonly IAddGroupRequestService addGroupRequestService;
     private readonly IValidateService validateService;
     private readonly IQrCodeGenerator qrCodeGenerator;
+    private readonly IParserService parserService;
 
     /// <summary>
     /// Инициализирует новый экземпляр <see cref="AddGroupRequestController"/>
     /// </summary>
     public AddGroupRequestController(IAddGroupRequestService addGroupRequestService, IMapper mapper,
         IValidateService validateService,
-        IQrCodeGenerator qrCodeGenerator)
+        IQrCodeGenerator qrCodeGenerator,
+        IParserService parserService)
     {
         this.addGroupRequestService = addGroupRequestService;
         this.mapper = mapper;
         this.validateService = validateService;
         this.qrCodeGenerator = qrCodeGenerator;
+        this.parserService = parserService;
     }
 
     /// <summary>
@@ -104,7 +107,7 @@ public class AddGroupRequestController : Controller
     /// <summary>
     /// Редактирование запроса на группу
     /// </summary>
-    [HttpPost("{id:int}")]
+    [HttpPost("{id:int}/update")]
     public async Task<IActionResult> UpdateDetails(AddGroupRequestViewModel model, int id, CancellationToken cancellationToken)
     {
         model.Id = id;
@@ -121,9 +124,29 @@ public class AddGroupRequestController : Controller
     }
 
     /// <summary>
+    /// Принятие запроса на группу
+    /// </summary>
+    [HttpPost("{id:int}/accept")]
+    public async Task<IActionResult> Accept(AddGroupRequestViewModel model, int id, CancellationToken cancellationToken)
+    {
+        model.Id = id;
+        if (!ModelState.IsValid)
+        {
+            return View(nameof(Details), model);
+        }
+
+        var requestModel = mapper.Map<AddGroupRequestModelForAccept>(model);
+        requestModel.Learners = parserService.ParseLearners(model.Learners);
+
+        await validateService.ValidateAsync(requestModel, cancellationToken);
+        await addGroupRequestService.Accept(requestModel, cancellationToken);
+
+        return RedirectToAction(nameof(Index), nameof(Group));
+    }
+
+    /// <summary>
     /// Генерация QR-кода
     /// </summary>
-    [AllowAnonymous]
     [HttpGet("qr/{id:int}")]
     public IActionResult GenerateQrCode(int id)
     {
@@ -139,31 +162,8 @@ public class AddGroupRequestController : Controller
     /// </summary>
     [AllowAnonymous]
     [HttpGet("create/{id:int}")]
-    public async Task<IActionResult> AnonymousUpdate(int id, CancellationToken cancellationToken)
+    public IActionResult AnonymousUpdate(int id)
     {
-        var model = await addGroupRequestService.GetById(id, cancellationToken);
-        var requestModel = mapper.Map<AddGroupRequestViewModel>(model);
-
-        return View(requestModel);
-    }
-
-    /// <summary>
-    /// Анонимное редактирование запроса на группы
-    /// </summary>
-    [AllowAnonymous]
-    [HttpPost("create/{id:int}")]
-    public async Task<IActionResult> AnonymousUpdate(AddGroupRequestViewModel model, int id, CancellationToken cancellationToken)
-    {
-        model.Id = id;
-        if (!ModelState.IsValid)
-        {
-            return View(model);
-        }
-
-        var addGroupRequest = mapper.Map<AddGroupRequestModel>(model);
-        await validateService.ValidateAsync(addGroupRequest, cancellationToken);
-        await addGroupRequestService.Update(addGroupRequest, cancellationToken);
-
-        return RedirectToAction(nameof(AnonymousUpdate));
+        return View();
     }
 }

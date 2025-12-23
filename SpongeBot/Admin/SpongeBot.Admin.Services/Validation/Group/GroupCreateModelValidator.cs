@@ -3,7 +3,7 @@ using NgSoftware.SpongeBot.Admin.Repositories.Contracts.ReadRepositories;
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.Group;
 using NgSoftware.SpongeBot.Context.Entities.Contracts;
 
-namespace NgSoftware.SpongeBot.Admin.Services.Validation;
+namespace NgSoftware.SpongeBot.Admin.Services.Validation.Group;
 
 /// <summary>
 /// Валидация <see cref="GroupCreateModel"/>

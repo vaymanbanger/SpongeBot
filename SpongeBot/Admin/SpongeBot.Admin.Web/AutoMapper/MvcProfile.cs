@@ -30,5 +30,8 @@ public class MvcProfile : Profile
         CreateMap<AddGroupRequestModel, AddGroupRequestTableViewModel>(MemberList.Destination).ReverseMap();
         CreateMap<AddGroupRequestViewModel, AddGroupRequestModel>(MemberList.Destination).ReverseMap();
         CreateMap<AddGroupRequestCreateViewModel, CreateAddGroupRequestModel>(MemberList.Destination).ReverseMap();
+        CreateMap<AddGroupRequestViewModel, AddGroupRequestModelForAccept>(MemberList.Destination)
+            .ForMember(dest => dest.Learners, opt => opt.Ignore())
+            .ReverseMap();
     }
 }
