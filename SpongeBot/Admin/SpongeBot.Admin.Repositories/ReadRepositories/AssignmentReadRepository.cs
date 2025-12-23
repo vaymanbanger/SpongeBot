@@ -20,14 +20,15 @@ public class AssignmentReadRepository(IReader reader) : IAssignmentReadRepositor
 
     Task<Assignment?> IAssignmentReadRepository.GetById(int id, CancellationToken cancellationToken)
         => reader.Read<Assignment>()
+            .NotDeletedAt()
             .SingleOrDefaultAsync(x => x.Id == id, cancellationToken);
 
     Task<IReadOnlyCollection<AssignmentTableModel>> IAssignmentReadRepository.GetByNameAndStatus(AssignmentFilter filter,
         CancellationToken cancellationToken)
         => reader.Read<Assignment>()
             .Where(x => filter.WithDeleted
-                        ? x.DeletedAt != null // удаленные
-                        : x.DeletedAt == null) // активные
+                        ? x.DeletedAt != null // только удаленные
+                        : x.DeletedAt == null) // только активные
             .OrderBy(x => x.Name)
             .Where(x => x.Name.Contains(filter.Name))
             .Select(TableModel())
