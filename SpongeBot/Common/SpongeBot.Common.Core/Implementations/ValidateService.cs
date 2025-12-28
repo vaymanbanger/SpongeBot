@@ -31,7 +31,7 @@ public abstract class ValidateService : IValidateService
     }
 
     /// <inheritdoc cref="IValidateService.ValidateAsync{TModel}"/>
-    public async Task ValidateAsync<TModel>(TModel model, CancellationToken cancellationToken)
+    public async Task<ValidationResult> ValidateAsync<TModel>(TModel model, CancellationToken cancellationToken)
         where TModel : class
     {
         var modelType = model.GetType();
@@ -41,15 +41,6 @@ public abstract class ValidateService : IValidateService
         }
 
         var context = new ValidationContext<TModel>(model);
-        var validationResult = await validator.ValidateAsync(context, cancellationToken);
-        if (!validationResult.IsValid)
-        {
-            await ErrorsHandle(validationResult.Errors);
-        }
+        return await validator.ValidateAsync(context, cancellationToken);
     }
-
-    /// <summary>
-    /// Обработка ошибок валидации
-    /// </summary>
-    protected abstract Task ErrorsHandle(IEnumerable<ValidationFailure> validationFailures);
 }

@@ -5,6 +5,7 @@ using NgSoftware.SpongeBot.Admin.Services.Contracts;
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.Group;
 using NgSoftware.SpongeBot.Admin.Web.Models.Group;
 using NgSoftware.SpongeBot.Common.Core.Contracts;
+using NgSoftware.SpongeBot.Common.Mvc.Extensions;
 
 namespace NgSoftware.SpongeBot.Admin.Web.Controllers;
 
@@ -112,7 +113,12 @@ public class GroupController : Controller
         }
 
         var group = mapper.Map<GroupModel>(model);
-        await validateService.ValidateAsync(group, cancellationToken);
+        var validationResult = await validateService.ValidateAsync(group, cancellationToken);
+        if (!validationResult.IsValid)
+        {
+            ModelState.AddServerErrors(validationResult.Errors);
+            return View(nameof(Index));
+        }
         await groupService.UpdateAsync(group, cancellationToken);
 
         return RedirectToAction(nameof(Index));
@@ -135,7 +141,12 @@ public class GroupController : Controller
             requestModel.Learners = parserService.ParseLearners(model.GroupCreateViewModel.Learners);
         }
 
-        await validateService.ValidateAsync(requestModel, cancellationToken);
+        var validationResult = await validateService.ValidateAsync(requestModel, cancellationToken);
+        if (!validationResult.IsValid)
+        {
+            ModelState.AddServerErrors(validationResult.Errors);
+            return View(nameof(Details));
+        }
         await groupService.CreateAsync(requestModel, cancellationToken);
 
         return RedirectToAction(nameof(Index));

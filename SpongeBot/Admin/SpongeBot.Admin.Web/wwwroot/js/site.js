@@ -45,18 +45,51 @@ document.getElementById('confirmationModal').addEventListener('show.bs.modal', e
     document.querySelector('#confirmationModal .btn-primary').textContent = btn.dataset.btnText;
 });
 
-function actionSelectionForm(actionUrl)
-{
+function actionSelectionForm(actionUrl) {
     const form = document.getElementById('requestForm');
-
-    if (!form.checkValidity())
-    {
+    if (!form.checkValidity()) {
         form.classList.add('was-validated');
         return;
     }
 
-    form.action = actionUrl;
-    form.method = 'post';
+    const formData = new FormData(form);
+    const tokenInput = form.querySelector('[name="__RequestVerificationToken"]');
+    if (tokenInput) {
+        formData.append('__RequestVerificationToken', tokenInput.value);
+    }
 
-    form.submit();
+    fetch(actionUrl, {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'RequestVerificationToken': tokenInput?.value || ''
+        }
+    })
+        .then(response => {
+            if (response.redirected) {
+                window.location.href = response.url;
+                return;
+            }
+
+            return response.text().then(html => {
+                if (!response.ok) {
+                    document.open();
+                    document.write(html);
+                    document.close();
+                    return;
+                }
+
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(html, 'text/html');
+
+                const scrollY = window.scrollY;
+                document.body.innerHTML = doc.body.innerHTML;
+
+                window.scrollTo(0, scrollY);
+            });
+        })
+        .catch(error => {
+            console.error('Ошибка при отправке формы:', error);
+            alert('Произошла ошибка при отправке данных. Попробуйте ещё раз.');
+        });
 }
