@@ -45,6 +45,7 @@ document.getElementById('confirmationModal').addEventListener('show.bs.modal', e
     document.querySelector('#confirmationModal .btn-primary').textContent = btn.dataset.btnText;
 });
 
+// Отправка одной и той же формы на разные эндпоинты
 function actionSelectionForm(actionUrl) {
     const form = document.getElementById('requestForm');
     if (!form.checkValidity()) {
