@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using NgSoftware.SpongeBot.Admin.Entities;
 using NgSoftware.SpongeBot.Admin.Repositories.Contracts.ReadRepositories;
 using NgSoftware.SpongeBot.Admin.Repositories.Contracts.WriteRepositories;
@@ -11,11 +11,12 @@ using NgSoftware.SpongeBot.Context.Contracts;
 namespace NgSoftware.SpongeBot.Admin.Services;
 
 /// <inheritdoc cref="ILearnerService" />
-public class LearnerService : ILearnerService, IAdminServicesAnchor
+public sealed class LearnerService : ILearnerService, IAdminServicesAnchor
 {
     private readonly IMapper mapper;
     private readonly ILearnerReadRepository learnerReadRepository;
     private readonly ILearnerWriteRepository learnerWriteRepository;
+    private readonly IGroupReadRepository groupReadRepository;
     private readonly IUnitOfWork unitOfWork;
 
     /// <summary>
@@ -24,11 +25,13 @@ public class LearnerService : ILearnerService, IAdminServicesAnchor
     public LearnerService(ILearnerReadRepository learnerReadRepository,
         IMapper mapper,
         ILearnerWriteRepository learnerWriteRepository,
+        IGroupReadRepository groupReadRepository,
         IUnitOfWork unitOfWork)
     {
         this.learnerReadRepository = learnerReadRepository;
         this.mapper = mapper;
         this.learnerWriteRepository = learnerWriteRepository;
+        this.groupReadRepository = groupReadRepository;
         this.unitOfWork = unitOfWork;
     }
 
@@ -47,6 +50,9 @@ public class LearnerService : ILearnerService, IAdminServicesAnchor
 
     async Task<GroupMember> ILearnerService.CreateAsync(LearnerCreateModel model, CancellationToken cancellationToken)
     {
+        _ = await groupReadRepository.GetByIdAsync(model.GroupId, cancellationToken)
+            .OrThrowIfNull(() => new SpongeBobNotFoundByIdException<Group>(model.GroupId));
+
         var learner = new Learner
         {
             FirstName = model.FirstName,

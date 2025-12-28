@@ -2,7 +2,7 @@ using FluentValidation;
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.AddGroupRequest;
 using NgSoftware.SpongeBot.Context.Entities.Contracts;
 
-namespace NgSoftware.SpongeBot.Admin.Services.Validation;
+namespace NgSoftware.SpongeBot.Admin.Services.Validation.AddGroupRequest;
 
 /// <summary>
 /// Базовый класс валидатора для моделей-наследников <see cref="CreateAddGroupRequestModel"/>
@@ -20,8 +20,12 @@ public abstract class AddGroupRequestBaseModelValidator<T> : AbstractValidator<T
     {
         RuleFor(x => x.Learners)
             .Must(x => string.IsNullOrEmpty(x) ||
-                       x.Split('\n') // Делим по отдельным именам
-                           .All(name => name.Split().Length is 2 or 3)) // Либо с отчеством, либо без
+                       x.Split(["\r\n", "\r", "\n"], StringSplitOptions.RemoveEmptyEntries)
+                           .All(line =>
+                           {
+                               var parts = line.Split();
+                               return parts.Length is 2 or 3;
+                           }))
             .WithMessage("Список учащихся должен содержать по одному ФИО на строку. В ФИО должны быть хотя бы имя и фамилия");
 
         RuleFor(x => x.Name)

@@ -5,7 +5,7 @@ namespace NgSoftware.SpongeBot.Admin.Services.Contracts.Exceptions;
 /// <summary>
 /// Ошибки при попытке доступа к несуществующему объекту по идентификатору
 /// </summary>
-public class SpongeBobNotFoundByIdException<TEntity> : SpongeBobNotFoundException
+public class SpongeBobNotFoundByIdException<TEntity> : SpongeBotNotFoundException
     where TEntity : IEntityWithId
 {
     /// <summary>

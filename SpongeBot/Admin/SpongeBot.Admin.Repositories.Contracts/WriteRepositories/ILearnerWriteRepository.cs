@@ -6,7 +6,4 @@ namespace NgSoftware.SpongeBot.Admin.Repositories.Contracts.WriteRepositories;
 /// <summary>
 /// Репозиторий записи сущности <see cref="Learner"/>
 /// </summary>
-public interface ILearnerWriteRepository : IDbWriter<Learner>
-{
-
-}
+public interface ILearnerWriteRepository : IDbWriter<Learner>;

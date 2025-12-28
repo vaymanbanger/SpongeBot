@@ -1,0 +1,13 @@
+﻿@model NgSoftware.SpongeBot.Admin.Web.Components.Tabs.Models.TabListModel
+<div class="d-flex align-items-center">
+    <ul class="nav nav-pills" role="tablist">
+        @foreach (var tab in Model.Tabs)
+        {
+            <li class="nav-item" role="presentation">
+                <a class="nav-link @(tab.IsActive ? "active" : "")" href="@Url.Action(tab.ActionLink.ActionName, tab.ActionLink.ControllerName, tab.ActionLink.RouteValues)">
+                    @tab.DisplayText
+                </a>
+            </li>
+        }
+    </ul>
+</div>

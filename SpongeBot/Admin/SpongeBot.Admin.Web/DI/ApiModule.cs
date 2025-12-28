@@ -3,6 +3,7 @@ using NgSoftware.SpongeBot.Admin.Repositories;
 using NgSoftware.SpongeBot.Admin.Services.AutoMapper;
 using NgSoftware.SpongeBot.Admin.Services.Validation;
 using NgSoftware.SpongeBot.Admin.Web.AutoMapper;
+using NgSoftware.SpongeBot.Admin.Web.Components.Tabs;
 using NgSoftware.SpongeBot.Admin.Web.Infrastructures;
 using NgSoftware.SpongeBot.Common.Core.Implementations;
 using NgSoftware.SpongeBot.Common.Mvc.Extensions;
@@ -36,5 +37,8 @@ public class ApiModule : Module
 
         var validatorsAssembly = typeof(AdminValidateService).Assembly;
         services.RegisterImplementationsOf<IAdminValidator>(validatorsAssembly, ServiceLifetime.Scoped);
+        var tabProvidersAssembly = typeof(TabGroupContext).Assembly;
+        services.RegisterImplementationsOf<IRouteBasedTabProvider>(tabProvidersAssembly, ServiceLifetime.Singleton);
+        services.AddSingleton<TabGroupContext>();
     }
 }

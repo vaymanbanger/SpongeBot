@@ -9,6 +9,7 @@ using NgSoftware.SpongeBot.Admin.Services.AutoMapper;
 using NgSoftware.SpongeBot.Admin.Services.Contracts;
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Exceptions;
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.AddGroupRequest;
+using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.Learner;
 using NgSoftware.SpongeBot.Context.Tests;
 
 namespace NgSoftware.SpongeBot.Admin.Services.Tests;
@@ -36,7 +37,10 @@ public class AddGroupRequestServiceTests : SpongeBotContextInMemory
             new AddGroupRequestReadRepository(Context),
             new AddGroupRequestWriteRepository(WriterContext),
             mapper,
-            UnitOfWork);
+            UnitOfWork,
+            new GroupWriteRepository(WriterContext),
+            new LearnerWriteRepository(WriterContext),
+            new GroupReadRepository(Context));
 
         var nameChar = 'a';
         entityProvider = TestGeneratorFactory.Create().AddPreset<AddGroupRequest>(x =>
@@ -44,6 +48,89 @@ public class AddGroupRequestServiceTests : SpongeBotContextInMemory
             x.Name = nameChar.ToString();
             nameChar = (char)(nameChar + 1); // Увеличение названий по алфавиту
         });
+    }
+
+    /// <summary>
+    /// Принятие запроса должно выбросить исключение, если запрос не найден
+    /// </summary>
+    [Fact]
+    public async Task AcceptShouldThrowIfRequestNotFound()
+    {
+        // Arrange
+        var acceptModel = new AddGroupRequestModelForAccept
+        {
+            Id = 213123
+        };
+
+        // Act
+        var act = () => service.Accept(acceptModel, CancellationToken.None);
+
+        // Assert
+        await act.Should().ThrowAsync<SpongeBotNotFoundException>();
+    }
+
+    /// <summary>
+    /// Принятие запроса должно успешно создать группу и удалить запрос
+    /// </summary>
+    [Fact]
+    public async Task AcceptShouldWork()
+    {
+        // Arrange
+        var request = entityProvider.Create<AddGroupRequest>();
+        Context.Add(request);
+        await UnitOfWork.SaveChangesAsync();
+
+        var acceptModel = new AddGroupRequestModelForAccept
+        {
+            Id = request.Id,
+            Name = request.Name,
+            Description = request.Description,
+            TelegramChatId = request.TelegramChatId,
+            Learners = [new LearnerCreateModel
+                {
+                    FirstName = "Роберто",
+                    LastName = "Вариньо",
+                    Patronymic = "Алексеевич"
+                }]
+        };
+
+        // Act
+        var result = await service.Accept(acceptModel, CancellationToken.None);
+
+        // Assert
+        var group = Context.Set<Group>().FirstOrDefault();
+        group!.Name.Should().Be(acceptModel.Name);
+
+        var deletedRequest = Context.Set<AddGroupRequest>().FirstOrDefault();
+        deletedRequest?.DeletedAt.Should().NotBeNull();
+
+        result.Should().NotBeNull();
+        result.Should().BeEquivalentTo(acceptModel);
+    }
+
+    /// <summary>
+    /// Принятие запроса должно выбросить оишбку, если группа с таким именем уже есть
+    /// </summary>
+    [Fact]
+    public async Task AcceptShouldThrowExceptionWhenNameIsSame()
+    {
+        // Arrange
+        var group = entityProvider.Create<Group>(x => x.Name = "F");
+        var request = entityProvider.Create<AddGroupRequest>(x => x.Name = "G");
+        Context.AddRange(request, group);
+        await UnitOfWork.SaveChangesAsync();
+
+        var acceptModel = new AddGroupRequestModelForAccept
+        {
+            Id = request.Id,
+            Name = "F"
+        };
+
+        // Act
+        var result = () => service.Accept(acceptModel, CancellationToken.None);
+
+        // Assert
+        await result.Should().ThrowAsync<SpongeBotValidationException>();
     }
 
     /// <summary>
@@ -185,7 +272,7 @@ public class AddGroupRequestServiceTests : SpongeBotContextInMemory
         var act = () => service.Update(request, CancellationToken.None);
 
         // Assert
-        await act.Should().ThrowAsync<SpongeBobNotFoundException>();
+        await act.Should().ThrowAsync<SpongeBotNotFoundException>();
         var writtenValue = Context.Set<AddGroupRequest>().First();
         writtenValue.Should().BeEquivalentTo(entity);
     }
@@ -224,7 +311,7 @@ public class AddGroupRequestServiceTests : SpongeBotContextInMemory
         var act = () => service.Delete(12345, CancellationToken.None);
 
         // Assert
-        await act.Should().ThrowAsync<SpongeBobNotFoundException>();
+        await act.Should().ThrowAsync<SpongeBotNotFoundException>();
         var writtenValue = Context.Set<AddGroupRequest>().FirstOrDefault();
         writtenValue?.DeletedAt.Should().BeNull();
     }

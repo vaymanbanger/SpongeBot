@@ -1,4 +1,4 @@
-﻿using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.Learner;
+using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.Learner;
 
 namespace NgSoftware.SpongeBot.Admin.Services.Contracts;
 

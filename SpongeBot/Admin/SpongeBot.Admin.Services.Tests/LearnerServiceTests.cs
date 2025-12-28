@@ -1,4 +1,4 @@
-﻿using Ahatornn.TestGenerator;
+using Ahatornn.TestGenerator;
 using AutoMapper;
 using FluentAssertions;
 using NgSoftware.SpongeBot.Admin.Entities;
@@ -13,7 +13,7 @@ using NgSoftware.SpongeBot.Context.Tests;
 namespace NgSoftware.SpongeBot.Admin.Services.Tests;
 
 /// <summary>
-/// Тесты на сервис учащихся
+/// Тесты на <see cref="LearnerService"/>
 /// </summary>
 public class LearnerServiceTests : SpongeBotContextInMemory
 {
@@ -30,9 +30,11 @@ public class LearnerServiceTests : SpongeBotContextInMemory
             opts.AddProfile<ServiceProfile>();
         });
         var mapper = config.CreateMapper();
-        entityProvider = TestEntityProvider.Shared;
-        learnerService = new LearnerService(new LearnerReadRepository(Context), mapper,
+        entityProvider = TestGeneratorFactory.Create();
+        learnerService = new LearnerService(new LearnerReadRepository(Context),
+            mapper,
             new LearnerWriteRepository(WriterContext),
+            new GroupReadRepository(Context),
             UnitOfWork);
     }
 
@@ -43,13 +45,33 @@ public class LearnerServiceTests : SpongeBotContextInMemory
     public async Task CreateShouldWork()
     {
         // Arrange
-        var learner = entityProvider.Create<LearnerCreateModel>();
+        var group = entityProvider.Create<Group>();
+        group.Id = Random.Shared.Next();
+        var learner = entityProvider.Create<LearnerCreateModel>(x => x.GroupId = group.Id);
+        Context.Add(group);
+        await Context.SaveChangesAsync();
 
         // Act
         var result = await learnerService.CreateAsync(learner, CancellationToken.None);
 
         // Assert
         result.Should().BeEquivalentTo(new { learner.FirstName, learner.LastName, learner.Patronymic });
+    }
+
+    /// <summary>
+    /// Создание должно бросать исключение для несуществующей группы
+    /// </summary>
+    [Fact]
+    public async Task CreateShouldThrowForNonExistGroup()
+    {
+        // Arrange
+        var request = entityProvider.Create<LearnerCreateModel>(x => x.GroupId = 100);
+
+        // Act
+        var act = () => learnerService.CreateAsync(request, CancellationToken.None);
+
+        // Assert
+        await act.Should().ThrowAsync<SpongeBobNotFoundByIdException<Group>>();
     }
 
     /// <summary>

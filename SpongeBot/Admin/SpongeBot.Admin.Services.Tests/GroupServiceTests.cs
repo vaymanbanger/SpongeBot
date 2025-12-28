@@ -46,7 +46,7 @@ public class GroupServiceTests : SpongeBotContextInMemory
         var result = () => groupService.RestoreArchiveAsync(0, CancellationToken.None);
 
         // Assert
-        await result.Should().ThrowAsync<SpongeBobNotFoundException>();
+        await result.Should().ThrowAsync<SpongeBotNotFoundException>();
     }
 
     /// <summary>
@@ -75,10 +75,10 @@ public class GroupServiceTests : SpongeBotContextInMemory
     public async Task GetArchiveByIdAsyncShouldThrowExceptionByGroupId()
     {
         // Act
-        var result = () => groupService.GetArchiveByIdAsync(0, CancellationToken.None);
+        var result = () => groupService.GetWithArchiveByIdAsync(0, CancellationToken.None);
 
         // Assert
-        await result.Should().ThrowAsync<SpongeBobNotFoundException>();
+        await result.Should().ThrowAsync<SpongeBotNotFoundException>();
     }
 
 
@@ -94,7 +94,7 @@ public class GroupServiceTests : SpongeBotContextInMemory
         await UnitOfWork.SaveChangesAsync();
 
         // Act
-        var result = await groupService.GetArchiveByIdAsync(testGroup.Id, CancellationToken.None);
+        var result = await groupService.GetWithArchiveByIdAsync(testGroup.Id, CancellationToken.None);
 
         // Assert
         result.Should().BeEquivalentTo(testGroup, options => options.ExcludingMissingMembers());
@@ -116,7 +116,7 @@ public class GroupServiceTests : SpongeBotContextInMemory
         var result = () => groupService.GetByIdAsync(testGroup.Id, CancellationToken.None);
 
         // Assert
-        await result.Should().ThrowAsync<SpongeBobNotFoundException>();
+        await result.Should().ThrowAsync<SpongeBotNotFoundException>();
     }
 
     /// <summary>
@@ -134,7 +134,7 @@ public class GroupServiceTests : SpongeBotContextInMemory
         var result = () => groupService.GetByIdAsync(0, CancellationToken.None);
 
         // Assert
-        await result.Should().ThrowAsync<SpongeBobNotFoundException>();
+        await result.Should().ThrowAsync<SpongeBotNotFoundException>();
     }
 
 
@@ -190,15 +190,16 @@ public class GroupServiceTests : SpongeBotContextInMemory
         await Context.AddRangeAsync(groupTest);
         await UnitOfWork.SaveChangesAsync();
 
-        var editGroup = TestEntityProvider.Shared.Create<GroupCreateModel>(x =>
+        var editGroup = TestEntityProvider.Shared.Create<GroupModel>(x =>
         {
+            x.Id = groupTest.Id;
             x.Name = "ИП-21-3";
             x.Description = "Нереальное программирование";
             x.TelegramChatId = 21324;
         });
 
         // Act
-        var result = await groupService.UpdateAsync(groupTest.Id, editGroup, CancellationToken.None);
+        var result = await groupService.UpdateAsync(editGroup, CancellationToken.None);
 
         // Assert
         result.Should().BeEquivalentTo(editGroup);
@@ -215,18 +216,80 @@ public class GroupServiceTests : SpongeBotContextInMemory
         await Context.AddRangeAsync(groupTest);
         await UnitOfWork.SaveChangesAsync();
 
-        var editGroup = TestEntityProvider.Shared.Create<GroupCreateModel>(x =>
+        var editGroup = TestEntityProvider.Shared.Create<GroupModel>(x =>
         {
+            x.Id = 123214;
             x.Name = "ИП-21-3";
             x.Description = "Нереальное программирование";
             x.TelegramChatId = 21324;
         });
 
         // Act
-        var result = () => groupService.UpdateAsync(0, editGroup, CancellationToken.None);
+        var result = () => groupService.UpdateAsync(editGroup, CancellationToken.None);
 
         // Assert
-        await result.Should().ThrowAsync<SpongeBobNotFoundException>();
+        await result.Should().ThrowAsync<SpongeBotNotFoundException>();
+    }
+
+    /// <summary>
+    /// UpdateAsync должен выбросить ошибку при попытке изменить название на уже занятое другой группой
+    /// </summary>
+    [Fact]
+    public async Task UpdateAsyncShouldThrowValidationExceptionWhenNameIsTaken()
+    {
+        // Arrange
+        var groupTest1 = TestEntityProvider.Shared.Create<Group>(x =>
+            x.Name = "Группа1");
+
+        var groupTest2 = TestEntityProvider.Shared.Create<Group>(x =>
+            x.Name = "Группа2");
+
+        await Context.AddRangeAsync(groupTest1, groupTest2);
+        await UnitOfWork.SaveChangesAsync();
+
+        var editGroup = TestEntityProvider.Shared.Create<GroupModel>(x =>
+        {
+            x.Id = groupTest1.Id;
+            x.Name = groupTest2.Name;
+        });
+        // Act
+        var result = () => groupService.UpdateAsync(editGroup, CancellationToken.None);
+
+        // Assert
+        await result.Should().ThrowAsync<SpongeBotValidationException>();
+    }
+
+    /// <summary>
+    /// UpdateAsync не должен выбросить исключение при изменении названия на то же самое (редактирование без изменения имени)
+    /// </summary>
+    [Fact]
+    public async Task UpdateAsyncShouldNotThrowExceptionWhenNameIsSame()
+    {
+        // Arrange
+        var groupTest1 = TestEntityProvider.Shared.Create<Group>(x =>
+        {
+            x.Name = "Группа1";
+            x.Description = "Первая группа";
+            x.TelegramChatId = 12345;
+        });
+
+        await Context.AddRangeAsync(groupTest1);
+        await UnitOfWork.SaveChangesAsync();
+
+        var editGroup = TestEntityProvider.Shared.Create<GroupModel>(x =>
+        {
+            x.Id = groupTest1.Id;
+            x.Name = groupTest1.Name;
+            x.Description = "Обновленное описание";
+        });
+
+        // Act
+        var result = await groupService.UpdateAsync(editGroup, CancellationToken.None);
+
+        // Assert
+        result.Name.Should().Be(groupTest1.Name);
+        result.Description.Should().Be("Обновленное описание");
+        result.Should().BeEquivalentTo(editGroup);
     }
 
     /// <summary>
@@ -345,6 +408,6 @@ public class GroupServiceTests : SpongeBotContextInMemory
         var result = () => groupService.DeleteAsync(groupId, CancellationToken.None);
 
         // Assert
-        await result.Should().ThrowAsync<SpongeBobNotFoundException>();
+        await result.Should().ThrowAsync<SpongeBotNotFoundException>();
     }
 }

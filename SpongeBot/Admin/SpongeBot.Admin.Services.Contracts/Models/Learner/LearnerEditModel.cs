@@ -3,7 +3,7 @@
 /// <summary>
 /// Модель редактирования ученика
 /// </summary>
-public class LearnerEditModel : BaseLearnerModel
+public sealed class LearnerEditModel : BaseLearnerModel
 {
     /// <summary>
     /// Идентификатор ученика

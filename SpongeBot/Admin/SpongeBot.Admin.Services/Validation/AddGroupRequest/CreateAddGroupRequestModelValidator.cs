@@ -2,7 +2,7 @@ using FluentValidation;
 using NgSoftware.SpongeBot.Admin.Repositories.Contracts.ReadRepositories;
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.AddGroupRequest;
 
-namespace NgSoftware.SpongeBot.Admin.Services.Validation;
+namespace NgSoftware.SpongeBot.Admin.Services.Validation.AddGroupRequest;
 
 /// <summary>
 /// Валидатор для <see cref="CreateAddGroupRequestModel"/>

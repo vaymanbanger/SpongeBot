@@ -22,7 +22,7 @@
                 <li class="nav-item ms-3 @(currentController == "Home" ? "active" : "")">
                     <a class="nav-link" asp-controller="Home" asp-action="Index">Главная</a>
                 </li>
-                <li class="nav-item ms-3 @(currentController == "Group" ? "active" : "")">
+                <li class="nav-item ms-3 @(currentController is "Group" or "AddGroupRequest" ? "active" : "")">
                     <a class="nav-link" asp-controller="Group" asp-action="Index">Группы</a>
                 </li>
                 <li class="nav-item ms-3">

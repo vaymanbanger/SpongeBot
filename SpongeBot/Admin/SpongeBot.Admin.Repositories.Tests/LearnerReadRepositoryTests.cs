@@ -1,4 +1,4 @@
-﻿using Ahatornn.TestGenerator;
+using Ahatornn.TestGenerator;
 using FluentAssertions;
 using NgSoftware.SpongeBot.Admin.Entities;
 using NgSoftware.SpongeBot.Admin.Repositories.Contracts.ReadRepositories;
@@ -22,7 +22,7 @@ public class LearnerReadRepositoryTests : SpongeBotContextInMemory
     public LearnerReadRepositoryTests()
     {
         learnerReadRepository = new LearnerReadRepository(Context);
-        testEntityProvider = TestEntityProvider.Shared;
+        testEntityProvider = TestGeneratorFactory.Create();
     }
 
     /// <summary>
@@ -35,8 +35,7 @@ public class LearnerReadRepositoryTests : SpongeBotContextInMemory
         var targetId = Random.Shared.Next();
         var learners = new List<Learner>
         {
-            testEntityProvider.Create<Learner>(),
-            testEntityProvider.Create<Learner>(x => x.DeletedAt = DateTimeOffset.UtcNow)
+            testEntityProvider.Create<Learner>(), testEntityProvider.Create<Learner>(x => x.DeletedAt = DateTimeOffset.UtcNow)
         };
         Context.AddRange(learners);
         await Context.SaveChangesAsync();
@@ -67,8 +66,7 @@ public class LearnerReadRepositoryTests : SpongeBotContextInMemory
         };
         var other = new List<Learner>
         {
-            testEntityProvider.Create<Learner>(),
-            testEntityProvider.Create<Learner>(x => x.DeletedAt = DateTimeOffset.UtcNow)
+            testEntityProvider.Create<Learner>(), testEntityProvider.Create<Learner>(x => x.DeletedAt = DateTimeOffset.UtcNow)
         };
         Context.AddRange(targetList);
         Context.AddRange(other);
@@ -121,7 +119,8 @@ public class LearnerReadRepositoryTests : SpongeBotContextInMemory
         result.Should()
             .NotBeEmpty()
             .And.HaveCount(3);
-        result.Select(x => x.Id).Should()
+        result.Select(x => x.Id)
+            .Should()
             .ContainInOrder(targetList.Select(x => x.Id));
     }
 
@@ -135,8 +134,7 @@ public class LearnerReadRepositoryTests : SpongeBotContextInMemory
         var targetId = Random.Shared.Next();
         var learners = new List<Learner>
         {
-            testEntityProvider.Create<Learner>(),
-            testEntityProvider.Create<Learner>(x => x.DeletedAt = DateTimeOffset.UtcNow)
+            testEntityProvider.Create<Learner>(), testEntityProvider.Create<Learner>(x => x.DeletedAt = DateTimeOffset.UtcNow)
         };
         Context.AddRange(learners);
         await Context.SaveChangesAsync();
@@ -158,8 +156,7 @@ public class LearnerReadRepositoryTests : SpongeBotContextInMemory
         var target = testEntityProvider.Create<Learner>();
         var other = new List<Learner>
         {
-            testEntityProvider.Create<Learner>(),
-            testEntityProvider.Create<Learner>(x => x.DeletedAt = DateTimeOffset.UtcNow)
+            testEntityProvider.Create<Learner>(), testEntityProvider.Create<Learner>(x => x.DeletedAt = DateTimeOffset.UtcNow)
         };
         Context.Add(target);
         Context.AddRange(other);

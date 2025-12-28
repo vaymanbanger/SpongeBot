@@ -5,6 +5,7 @@
     var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
     var isActiveTab = currentAction == "Index";
     var isArchiveTab = currentAction == "Archive";
+    var isRequestTab = currentAction == "Requests";
 }
 <nav class="navbar navbar-expand px-3 py-2 border-bottom mb-5">
     <div class="container-fluid d-flex align-items-center">
@@ -21,7 +22,10 @@
                     </a>
                 </li>
                 <li class="nav-item" role="presentation">
-                    <button class="nav-link" data-bs-toggle="tab" type="button" role="tab">Запросы на создание</button>
+                    <a class="nav-link @(isRequestTab ? "active" : "")"
+                       href="@Url.Action("Requests", "AddGroupRequest")">
+                        Запросы на создание
+                    </a>
                 </li>
             </ul>
         </div>
@@ -33,10 +37,19 @@
                 <input type="text" class="form-control border-start-0 ps-0">
             </div>
             <div class="btn-group" role="group">
-                <button class="btn btn-outline-secondary" type="button" data-bs-toggle="offcanvas"
-                        data-bs-target="#offcanvasRight">
-                    <i class="bi bi-plus"></i> Добавить
-                </button>
+                @if (isActiveTab || isArchiveTab)
+                {
+                    <button class="btn btn-outline-secondary" type="button" data-bs-toggle="offcanvas"
+                            data-bs-target="#offcanvasRight">
+                        <i class="bi bi-plus"></i> Добавить
+                    </button>
+                }
+                @if (isRequestTab)
+                {
+                    <a href="@Url.Action("Prompt", "AddGroupRequest")" class="btn btn-outline-secondary">
+                        <i class="bi bi-plus"></i> Добавить
+                    </a>
+                }
                 <button class="btn btn-outline-secondary">
                     <i class="bi bi-arrow-clockwise"></i>
                 </button>
@@ -51,7 +64,7 @@
         <th scope="col">Наименование</th>
         <th scope="col">Участников</th>
         <th scope="col">Описание</th>
-        @if (isArchiveTab)
+        @if (isArchiveTab || isRequestTab)
         {
             <th scope="col">Действие</th>
         }
@@ -79,34 +92,53 @@
                         <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
                             <a class="dropdown-item" asp-controller="Group"
                                asp-action="Details" asp-route-groupId="@group.Id">Просмотр</a>
-                            <a class="dropdown-item" role="button" data-bs-toggle="modal"
-                               data-bs-target="#groupModal_@group.Id">Восстановить</a>
+                            <a class="dropdown-item" data-bs-toggle="modal" data-bs-target="#confirmationModal"
+                               data-id="@group.Id" role="button"
+                               data-body="Вы точно хотите восстановить группу <strong>@group.Name</strong>?"
+                               data-action=@Url.Action("RestoreArchive","Group")
+                               data-btn-text="Восстановить">
+                                Восстановить
+                            </a>
                         </ul>
                     </div>
                 </td>
             }
         </tr>
-
-        <div class="modal fade" id="groupModal_@group.Id" tabindex="-1">
-            <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="groupModalLabel">Восстановление группы</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+    }
+    @if (isRequestTab)
+    {
+        foreach (var addGroupRequest in Model.AddGroupRequestTableViewModel)
+        {
+            <tr>
+                <td>
+                    <a class="text-primary text-decoration-none" style="cursor: pointer;" asp-controller="AddGroupRequest"
+                       asp-action="Details" asp-route-id="@addGroupRequest.Id">
+                        @addGroupRequest.Name
+                    </a>
+                </td>
+                <td>@addGroupRequest.LearnersCount</td>
+                <td>@addGroupRequest.Description</td>
+                <td>
+                    <div class="dropdown">
+                        <button class="btn btn-secondary dropdown-toggle btn-sm" type="button" id="dropdownMenuButton"
+                                data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            <i class="bi bi-wrench-adjustable"></i>
+                        </button>
+                        <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                            <a class="dropdown-item" asp-controller="AddGroupRequest"
+                               asp-action="Details" asp-route-id="@addGroupRequest.Id">Просмотр запроса</a>
+                            <a class="dropdown-item" data-bs-toggle="modal" data-bs-target="#confirmationModal"
+                               data-id="@addGroupRequest.Id" role="button"
+                               data-action="@Url.Action("Delete", "AddGroupRequest")"
+                               data-body="Вы точно хотите удалить запрос на создание группы <strong>@addGroupRequest.Name</strong>?"
+                               data-btn-text="Удалить">
+                                Удалить
+                            </a>
+                        </ul>
                     </div>
-                    <div class="modal-body">
-                        <p>Вы действительно желаете восстановить группу <strong>@group.Name?</strong></p>
-                    </div>
-                    <div class="modal-footer">
-                        <form asp-controller="Group" asp-action="Archive" method="post">
-                            <input type="hidden" name="id" value="@group.Id"/>
-                            <button type="submit" class="btn btn-primary">Сохранить изменения</button>
-                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Закрыть</button>
-                        </form>
-                    </div>
-                </div>
-            </div>
-        </div>
+                </td>
+            </tr>
+        }
     }
 </table>
 
@@ -128,7 +160,7 @@
                            asp-for="GroupCreateViewModel.Name"
                            placeholder="Наименование группы"
                            required
-                           maxlength="@EntityConstants.MediumLength">
+                           maxlength="@EntityConstants.ShortLength">
                     <span class="text-danger" asp-validation-for="GroupCreateViewModel.Name"></span>
                 </div>
 
@@ -156,6 +188,26 @@
             </div>
         </div>
     </form>
+</div>
+
+<div class="modal fade" id="confirmationModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Подтверждение действия</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+            </div>
+            <div class="modal-body" id="modalBody">
+            </div>
+            <div class="modal-footer">
+                <form id="confirmationForm" method="post">
+                    <input type="hidden" name="id" id="modalItemId">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Подтвердить</button>
+                </form>
+            </div>
+        </div>
+    </div>
 </div>
 
 @section Scripts

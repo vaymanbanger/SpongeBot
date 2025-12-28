@@ -3,7 +3,7 @@
 /// <summary>
 /// Модель ученика
 /// </summary>
-public class GroupMember : BaseLearnerModel
+public sealed class GroupMember : BaseLearnerModel
 {
     /// <summary>
     /// Идентификатор ученика

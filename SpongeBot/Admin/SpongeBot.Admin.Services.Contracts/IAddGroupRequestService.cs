@@ -1,4 +1,5 @@
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.AddGroupRequest;
+using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.Group;
 
 namespace NgSoftware.SpongeBot.Admin.Services.Contracts;
 
@@ -26,6 +27,11 @@ public interface IAddGroupRequestService
     /// Обновить запрос на добавление группы
     /// </summary>
     Task<AddGroupRequestModel> Update(AddGroupRequestModel model, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Принять запрос на добавление группы
+    /// </summary>
+    Task<GroupModel> Accept(AddGroupRequestModelForAccept model, CancellationToken cancellationToken);
 
     /// <summary>
     /// Удалить запрос на добавление группы

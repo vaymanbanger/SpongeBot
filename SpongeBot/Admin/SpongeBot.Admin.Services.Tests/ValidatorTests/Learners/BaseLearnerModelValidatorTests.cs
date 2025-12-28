@@ -12,7 +12,7 @@ namespace NgSoftware.SpongeBot.Admin.Services.Tests.ValidatorTests.Learners;
 /// </summary>
 public class BaseLearnerModelValidatorTests : SpongeBotContextInMemory
 {
-    private readonly BaseLearnerModelValidator validator;
+    private readonly BaseLearnerModelValidator<BaseLearnerModel> validator;
     private readonly TestEntityProvider entityProvider;
 
     /// <summary>

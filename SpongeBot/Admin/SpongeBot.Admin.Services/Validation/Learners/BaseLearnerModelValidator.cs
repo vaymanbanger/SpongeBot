@@ -7,10 +7,11 @@ namespace NgSoftware.SpongeBot.Admin.Services.Validation.Learners;
 /// <summary>
 /// Валидация <see cref="BaseLearnerModel"/>
 /// </summary>
-public class BaseLearnerModelValidator : AbstractValidator<BaseLearnerModel>, IAdminValidator
+public class BaseLearnerModelValidator<TModel> : AbstractValidator<TModel>
+where TModel : BaseLearnerModel
 {
     /// <summary>
-    /// Инициализирует новый экземпляр <see cref="BaseLearnerModelValidator"/>
+    /// Инициализирует новый экземпляр <see cref="BaseLearnerModelValidator{TModel}"/>
     /// </summary>
     public BaseLearnerModelValidator()
     {

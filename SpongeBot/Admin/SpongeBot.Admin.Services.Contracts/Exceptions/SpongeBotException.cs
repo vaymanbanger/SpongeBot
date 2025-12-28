@@ -3,12 +3,12 @@
 /// <summary>
 /// Базовый класс исключений
 /// </summary>
-public abstract class SpongeBobException : Exception
+public abstract class SpongeBotException : Exception
 {
     /// <summary>
-    /// Инициализирует новый экземпляр <see cref="SpongeBobException"/> с указанием
+    /// Инициализирует новый экземпляр <see cref="SpongeBotException"/> с указанием
     /// сообщения об ошибке
     /// </summary>
-    protected SpongeBobException(string message)
+    protected SpongeBotException(string message)
         : base(message) { }
 }

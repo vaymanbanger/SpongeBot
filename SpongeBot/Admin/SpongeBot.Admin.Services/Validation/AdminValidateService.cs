@@ -20,6 +20,6 @@ public class AdminValidateService : ValidateService, IAdminValidateService, IAdm
         var errors = validationFailures.Select(x
             => new InvalidateItemModel(x.PropertyName,
                 x.ErrorMessage));
-        throw new SpongeBobValidationException(errors.ToList());
+        throw new SpongeBotValidationException(errors.ToList());
     }
 }
