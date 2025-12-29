@@ -13,9 +13,9 @@ public sealed class TabGroupContext
     /// <summary>
     /// Инициализирует новый экземпляр <see cref="TabGroupContext"/>
     /// </summary>
-    public TabGroupContext(IRouteBasedTabProvider[] providers)
+    public TabGroupContext(IEnumerable<IRouteBasedTabProvider> providers)
     {
-        this.providers = providers;
+        this.providers = providers.ToArray();
     }
 
     /// <summary>
@@ -34,7 +34,7 @@ public sealed class TabGroupContext
             throw new InvalidOperationException($"Не найден провайдер вкладок для маршрута: {currentRoute}");
         }
 
-        var currentTub = tabs.FirstOrDefault(x => currentAction.Equals(x.ActionLink));
+        var currentTub = tabs.FirstOrDefault(x => currentAction.IsSameAction(x.ActionLink));
 
         if (currentTub == null)
         {

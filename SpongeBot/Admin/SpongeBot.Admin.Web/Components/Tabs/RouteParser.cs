@@ -7,6 +7,6 @@ namespace NgSoftware.SpongeBot.Admin.Web.Components.Tabs;
 /// </summary>
 public partial class RouteParser
 {
-    [GeneratedRegex(@"/group/\d+")]
+    [GeneratedRegex(@"\/group\/(\d+)")]
     public static partial Regex GroupIdRegex();
 }

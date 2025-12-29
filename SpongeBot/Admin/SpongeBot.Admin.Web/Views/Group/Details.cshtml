@@ -15,23 +15,7 @@
 
 <nav class="navbar navbar-expand px-3 py-2 border-bottom mb-5">
     <div class="container-fluid d-flex align-items-center">
-        <div class="d-flex align-items-center">
-            <ul class="nav nav-pills" role="tablist">
-                <li class="nav-item" role="presentation">
-                    <a class="nav-link active" href="@Url.Action("Details","Group")">
-                        Ведомость
-                    </a>
-                </li>
-                <li class="nav-item" role="presentation">
-                    <a class="nav-link" href="#">
-                        Участники
-                    </a>
-                </li>
-                <li class="nav-item" role="presentation">
-                    <a class="nav-link" href="@Url.Action("Settings", "Group", new { groupId = @Model.Id})">Настройки</a>
-                </li>
-            </ul>
-        </div>
+        @await Component.InvokeAsync("TabList")
         <div class="d-flex align-items-center">
             <div class="btn-group" role="group">
                 <button class="btn btn-outline-secondary" type="button" data-bs-toggle="offcanvas"

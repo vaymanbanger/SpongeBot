@@ -4,6 +4,7 @@ using NgSoftware.SpongeBot.Admin.Services.AutoMapper;
 using NgSoftware.SpongeBot.Admin.Services.Validation;
 using NgSoftware.SpongeBot.Admin.Web.AutoMapper;
 using NgSoftware.SpongeBot.Admin.Web.Components.Tabs;
+using NgSoftware.SpongeBot.Admin.Web.Components.Tabs.Providers;
 using NgSoftware.SpongeBot.Admin.Web.Infrastructures;
 using NgSoftware.SpongeBot.Common.Core.Implementations;
 using NgSoftware.SpongeBot.Common.Mvc.Extensions;
@@ -35,9 +36,10 @@ public class ApiModule : Module
         });
         services.AddHttpContextAccessor();
 
+        // TODO Проблема с регистрацией завиимостей IRouteBasedTabProvider
         var validatorsAssembly = typeof(AdminValidateService).Assembly;
         services.RegisterImplementationsOf<IAdminValidator>(validatorsAssembly, ServiceLifetime.Scoped);
-        var tabProvidersAssembly = typeof(TabGroupContext).Assembly;
+        var tabProvidersAssembly = typeof(GroupManagementProvider).Assembly;
         services.RegisterImplementationsOf<IRouteBasedTabProvider>(tabProvidersAssembly, ServiceLifetime.Singleton);
         services.AddSingleton<TabGroupContext>();
     }

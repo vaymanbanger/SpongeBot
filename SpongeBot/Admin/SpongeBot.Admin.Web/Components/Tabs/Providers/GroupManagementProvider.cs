@@ -1,5 +1,6 @@
 ﻿using NgSoftware.SpongeBot.Admin.Web.Components.Tabs.Models;
 using NgSoftware.SpongeBot.Admin.Web.Controllers;
+using NgSoftware.SpongeBot.Admin.Web.Extensions;
 
 namespace NgSoftware.SpongeBot.Admin.Web.Components.Tabs.Providers;
 
@@ -17,11 +18,24 @@ public sealed class GroupManagementProvider : IRouteBasedTabProvider
         }
         tabs =
         [
-            new() { DisplayText = "Активные", ActionLink = new(nameof(GroupController), nameof(GroupController.Index)) },
+            new()
+            {
+                DisplayText = "Активные",
+                ActionLink = ControllerNameExtensions.CreateActionLink<GroupController>(nameof(GroupController.Index))
+            },
 
-            new() { DisplayText = "Архив", ActionLink = new(nameof(GroupController), nameof(GroupController.Archive)) },
+            new()
+            {
+                DisplayText = "Архив",
+                ActionLink = ControllerNameExtensions.CreateActionLink<GroupController>(nameof(GroupController.Archive)
+                )
+            },
 
-            new() { DisplayText = "Запросы на создание", ActionLink = new(nameof(GroupController), nameof(GroupController.Index)) }
+            new()
+            {
+                DisplayText = "Запросы на создание",
+                ActionLink = ControllerNameExtensions.CreateActionLink<AddGroupRequestController>(nameof(AddGroupRequestController.Requests))
+            }
         ];
 
         return true;
