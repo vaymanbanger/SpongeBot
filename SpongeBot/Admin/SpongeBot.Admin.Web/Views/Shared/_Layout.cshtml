@@ -25,8 +25,8 @@
                 <li class="nav-item ms-3 @(currentController is "Group" or "AddGroupRequest" ? "active" : "")">
                     <a class="nav-link" asp-controller="Group" asp-action="Index">Группы</a>
                 </li>
-                <li class="nav-item ms-3">
-                    <a class="nav-link">Задания</a>
+                <li class="nav-item ms-3 @(currentController is "Assignment" ? "active" : "")">
+                    <a class="nav-link" asp-controller="Assignment" asp-action="Index">Задания</a>
                 </li>
                 <li class="nav-item ms-3">
                     <a class="nav-link">Верифаеры</a>
