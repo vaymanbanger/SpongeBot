@@ -50,6 +50,17 @@ public class GroupController : Controller
     }
 
     /// <summary>
+    /// Удаление активной группы
+    /// </summary>
+    [HttpPost("delete")]
+    public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
+    {
+        await groupService.DeleteAsync(id, cancellationToken);
+
+        return RedirectToAction(nameof(Index));
+    }
+
+    /// <summary>
     /// Отображение формы архивных групп
     /// </summary>
     [HttpGet("archive")]
