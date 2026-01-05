@@ -5,16 +5,9 @@ using NgSoftware.SpongeBot.Context.Contracts;
 
 namespace NgSoftware.SpongeBot.Admin.Repositories.WriteRepositories;
 
-/// <inheritdoc cref="ILearnerWriteRepository"/>
-public class LearnerWriteRepository : BaseWriteRepository<Learner>,
+/// <summary>
+/// Репозиторий на запись <see cref="Learner"/>
+/// </summary>
+public class LearnerWriteRepository(IDbWriterContext writerContext) : BaseWriteRepository<Learner>(writerContext),
     ILearnerWriteRepository,
-    IAdminRepositoriesAnchor
-{
-    /// <summary>
-    /// Инициализирует новый экземпляр <see cref="LearnerWriteRepository"/>
-    /// </summary>
-    public LearnerWriteRepository(IDbWriterContext writerContext)
-        : base(writerContext)
-    {
-    }
-}
+    IAdminRepositoriesAnchor;

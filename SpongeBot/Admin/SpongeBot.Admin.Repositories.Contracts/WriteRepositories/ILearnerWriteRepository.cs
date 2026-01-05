@@ -4,6 +4,6 @@ using NgSoftware.SpongeBot.Common.Repositories.Contracts;
 namespace NgSoftware.SpongeBot.Admin.Repositories.Contracts.WriteRepositories;
 
 /// <summary>
-/// Репозиторий записи сущности <see cref="Learner"/>
+/// Репозиторий на запись <see cref="Learner"/>
 /// </summary>
 public interface ILearnerWriteRepository : IDbWriter<Learner>;
