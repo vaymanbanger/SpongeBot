@@ -30,10 +30,10 @@ public interface ILearnerService
     /// <summary>
     /// Удаляет <see cref="GroupMember"/> по идентификатору
     /// </summary>
-    Task<GroupMember> DeleteAsync(int id, CancellationToken cancellationToken);
+    Task DeleteAsync(int id, CancellationToken cancellationToken);
 
     /// <summary>
     /// Восстанавливает <see cref="GroupMember"/> по идентификатору
     /// </summary>
-    Task<GroupMember> RecoveryAsync(int id, CancellationToken cancellationToken);
+    Task RecoveryAsync(int id, CancellationToken cancellationToken);
 }

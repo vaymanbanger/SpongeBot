@@ -36,7 +36,6 @@ public class ApiModule : Module
         });
         services.AddHttpContextAccessor();
 
-        // TODO Проблема с регистрацией завиимостей IRouteBasedTabProvider
         var validatorsAssembly = typeof(AdminValidateService).Assembly;
         services.RegisterImplementationsOf<IAdminValidator>(validatorsAssembly, ServiceLifetime.Scoped);
         var tabProvidersAssembly = typeof(GroupManagementProvider).Assembly;

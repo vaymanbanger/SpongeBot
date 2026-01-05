@@ -1,16 +1,24 @@
 ﻿@model NgSoftware.SpongeBot.Admin.Web.Models.Learner.LearnerIndexViewModel
 @{
-    ViewData["Title"] = "SpongeBot - Участники";
+    ViewData["Title"] = $"SpongeBot - {Model.GroupName}";
 }
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-controller="Group" asp-action="Index">
+                <i class="bi bi-house-door"></i>  Группы</a>
+        </li>
+        <li class="breadcrumb-item active" aria-current="page">@Model.GroupName</li>
+    </ol>
+</nav>
 <nav class="navbar navbar-expand px-3 py-2 border-bottom mb-5">
     <div class="container-fluid d-flex align-items-center">
         @await Component.InvokeAsync("TabList")
 
         <div class="d-flex align-items-center">
             <div class="btn-group" role="group">
-                <button class="btn btn-outline-secondary" type="button">
+                <a asp-controller="Learner" asp-action="Add" asp-route-groupId="@Model.GroupId" class="btn btn-outline-secondary">
                     <i class="bi bi-plus"></i> Добавить
-                </button>
+                </a>
             </div>
         </div>
     </div>
@@ -27,7 +35,7 @@
     </thead>
     @foreach (var learner in Model.Learners)
     {
-        <tr>
+        <tr class="@(learner.IsDeleted ? "table-secondary" : string.Empty)">
             <td>@learner.LastName</td>
             <td>@learner.FirstName</td>
             <td>@learner.Patronymic</td>
@@ -38,31 +46,53 @@
                         <i class="bi bi-wrench-adjustable"></i>
                     </button>
                     <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-                        <a class="dropdown-item" asp-controller="Group"
-                           asp-action="Details" asp-route-groupId="@learner.Id">Редактировать</a>
+                        <a class="dropdown-item"
+                           asp-controller="Learner" asp-action="Update" asp-route-groupId="@Model.GroupId" asp-route-learnerId="@learner.Id">
+                            Редактировать
+                        </a>
                         <a class="dropdown-item" role="button" data-bs-toggle="modal"
-                           data-bs-target="#groupModal_@learner.Id">@(learner.IsDeleted ? "Восстановить" : "Удалить")</a>
+                           data-bs-target="#learnerModal_@learner.Id">@(learner.IsDeleted ? "Восстановить" : "Удалить")</a>
                     </ul>
                 </div>
             </td>
         </tr>
 
-        <div class="modal fade" id="groupModal_@learner.Id" tabindex="-1">
+        <div class="modal fade" id="learnerModal_@learner.Id" tabindex="-1">
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title" id="groupModalLabel">Удаление участника</h5>
+                        <h5 class="modal-title" id="learnerModalLabel">@(learner.IsDeleted ? "Восстановление" : "Удаление") участника</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
                     </div>
                     <div class="modal-body">
-                        <p>Вы действительно желаете удалить <strong>@($"{learner.LastName} {learner.FirstName} {learner.Patronymic}")</strong></p>
+                        <p>
+                            Вы действительно желаете @(learner.IsDeleted ? "восстановить" : "удалить") <strong>@($"{learner.LastName} {learner.FirstName} {learner.Patronymic}")</strong>
+                            @(learner.IsDeleted ? "в группу" : "из группы") <strong>@Model.GroupName</strong>?
+                        </p>
                     </div>
                     <div class="modal-footer">
-                        <form asp-controller="Group" asp-action="Archive" method="post">
-                            <input type="hidden" name="id" value="@learner.Id"/>
-                            <button type="submit" class="btn btn-primary">Удалить</button>
-                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
-                        </form>
+                        @if (learner.IsDeleted)
+                        {
+                            <form asp-controller="Learner"
+                                  asp-action="Recovery"
+                                  asp-route-groupId="@Model.GroupId"
+                                  asp-route-learnerId="@learner.Id"
+                                  method="post">
+                                <button type="submit" class="btn btn-primary">Восстановить</button>
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <form asp-controller="Learner"
+                                  asp-action="Delete"
+                                  asp-route-groupId="@Model.GroupId"
+                                  asp-route-learnerId="@learner.Id"
+                                  method="post">
+                                <button type="submit" class="btn btn-primary">Удалить</button>
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                            </form>
+                        }
                     </div>
                 </div>
             </div>

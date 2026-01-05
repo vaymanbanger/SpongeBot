@@ -81,18 +81,16 @@ public sealed class LearnerService : ILearnerService, IAdminServicesAnchor
         return mapper.Map<GroupMember>(learner);
     }
 
-    async Task<GroupMember> ILearnerService.DeleteAsync(int id, CancellationToken cancellationToken)
+    async Task ILearnerService.DeleteAsync(int id, CancellationToken cancellationToken)
     {
         var learner = await learnerReadRepository.GetByIdAsync(id, cancellationToken)
             .OrThrowIfNull(() => new SpongeBobNotFoundByIdException<Learner>(id));
 
         learnerWriteRepository.Delete(learner!);
         await unitOfWork.SaveChangesAsync(cancellationToken);
-
-        return mapper.Map<GroupMember>(learner);
     }
 
-    async Task<GroupMember> ILearnerService.RecoveryAsync(int id, CancellationToken cancellationToken)
+    async Task ILearnerService.RecoveryAsync(int id, CancellationToken cancellationToken)
     {
         var learner = await learnerReadRepository.GetByIdAsync(id, cancellationToken)
             .OrThrowIfNull(() => new SpongeBobNotFoundByIdException<Learner>(id));
@@ -101,7 +99,5 @@ public sealed class LearnerService : ILearnerService, IAdminServicesAnchor
 
         learnerWriteRepository.Update(learner);
         await unitOfWork.SaveChangesAsync(cancellationToken);
-
-        return mapper.Map<GroupMember>(learner);
     }
 }

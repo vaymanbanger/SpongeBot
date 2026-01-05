@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using NgSoftware.SpongeBot.Admin.Services.Contracts;
+using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.Learner;
 using NgSoftware.SpongeBot.Admin.Web.Models.Learner;
 using NgSoftware.SpongeBot.Common.Core.Contracts;
 
@@ -14,6 +15,7 @@ namespace NgSoftware.SpongeBot.Admin.Web.Controllers;
 public sealed class LearnerController : Controller
 {
     private readonly ILearnerService learnerService;
+    private readonly IGroupService groupService;
     private readonly IMapper mapper;
     private readonly IValidateService validateService;
 
@@ -21,24 +23,28 @@ public sealed class LearnerController : Controller
     /// Инициализирует новый экземпляр <see cref="LearnerController"/>
     /// </summary>
     public LearnerController(ILearnerService learnerService,
+        IGroupService groupService,
         IMapper mapper,
         IValidateService validateService)
     {
         this.learnerService = learnerService;
         this.mapper = mapper;
         this.validateService = validateService;
+        this.groupService = groupService;
     }
 
     /// <summary>
     /// Отображение списка учеников
     /// </summary>
-    [HttpGet]
+    [HttpGet("group/{groupId:int}/learners")]
     public async Task<IActionResult> Index(int groupId, CancellationToken cancellationToken)
     {
         var learners = await learnerService.GetAllByGroupIdAsync(groupId, cancellationToken);
+        var group = await groupService.GetByIdAsync(groupId, cancellationToken);
         var learnerIndex = new LearnerIndexViewModel
         {
             GroupId = groupId,
+            GroupName = group.Name,
             Learners = mapper.Map<IReadOnlyCollection<GroupMemberViewModel>>(learners),
         };
 
@@ -48,27 +54,95 @@ public sealed class LearnerController : Controller
     /// <summary>
     /// Возвращает страницу редактирования обучающегося
     /// </summary>
-    [HttpGet]
-    public async Task<IActionResult> Update(int groupId, CancellationToken cancellationToken)
+    [HttpGet("group/{groupId:int}/learners/{learnerId:int}/update")]
+    public async Task<IActionResult> Update(int groupId, int learnerId, CancellationToken cancellationToken)
     {
-        var learners = await learnerService.GetAllByGroupIdAsync(groupId, cancellationToken);
-        var learnerIndex = new LearnerIndexViewModel
+        var learner = await learnerService.GetByIdAsync(learnerId, cancellationToken);
+        var group = await groupService.GetByIdAsync(groupId, cancellationToken);
+        var learnerUpdate = new LearnerUpdateViewModel
         {
             GroupId = groupId,
-            Learners = mapper.Map<IReadOnlyCollection<GroupMemberViewModel>>(learners),
+            GroupName = group.Name,
+            Learner = mapper.Map<LearnerEditViewModel>(learner)
         };
 
-        return View(learnerIndex);
+        return View(learnerUpdate);
     }
 
-    // /// <summary>
-    // /// Возвращает страницу редактирования обучающегося
-    // /// </summary>
-    // [HttpPut]
-    // public async Task<IActionResult> Update(LearnerEditViewModel model, CancellationToken cancellationToken)
-    // {
-    //
-    //
-    //     return View(learnerIndex);
-    // }
+    /// <summary>
+    /// Обновляет обучающегося
+    /// </summary>
+    [HttpPost("group/{groupId:int}/learners/{learnerId:int}/update")]
+    public async Task<IActionResult> Update(int groupId, LearnerUpdateViewModel model, CancellationToken cancellationToken)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(nameof(Update), model);
+        }
+
+        var learner = mapper.Map<LearnerEditModel>(model.Learner);
+
+        await validateService.ValidateAsync(learner, cancellationToken);
+        await learnerService.UpdateAsync(learner, cancellationToken);
+
+        return RedirectToAction(nameof(Index), new { groupId });
+    }
+
+    /// <summary>
+    /// Восстанавливает обучающегося
+    /// </summary>
+    [HttpPost("group/{groupId:int}/learners/{learnerId:int}/recovery")]
+    public async Task<IActionResult> Recovery(int groupId, int learnerId, CancellationToken cancellationToken)
+    {
+        await learnerService.RecoveryAsync(learnerId, cancellationToken);
+        return RedirectToAction(nameof(Index), new { groupId });
+    }
+
+    /// <summary>
+    /// Удаляет обучающегося
+    /// </summary>
+    [HttpPost("group/{groupId:int}/learners/{learnerId:int}/delete")]
+    public async Task<IActionResult> Delete(int groupId, int learnerId, CancellationToken cancellationToken)
+    {
+        await learnerService.DeleteAsync(learnerId, cancellationToken);
+        return RedirectToAction(nameof(Index), new { groupId });
+    }
+
+    /// <summary>
+    /// Возвращает страницу создания обучающегося
+    /// </summary>
+    [HttpGet("group/{groupId:int}/learners/add")]
+    public async Task<IActionResult> Add(int groupId, CancellationToken cancellationToken)
+    {
+        var learner = new LearnerEditViewModel { Id = -1 };
+        var group = await groupService.GetByIdAsync(groupId, cancellationToken);
+        var learnerAdd = new LearnerUpdateViewModel
+        {
+            GroupId = groupId,
+            GroupName = group.Name,
+            Learner = learner
+        };
+
+        return View(nameof(Update), learnerAdd);
+    }
+
+    /// <summary>
+    /// Добавляет обучающегося
+    /// </summary>
+    [HttpPost("group/{groupId:int}/learners/add")]
+    public async Task<IActionResult> Add(int groupId, LearnerUpdateViewModel model, CancellationToken cancellationToken)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(nameof(Update), model);
+        }
+
+        var learner = mapper.Map<LearnerCreateModel>(model.Learner);
+        learner.GroupId = groupId;
+
+        await validateService.ValidateAsync(learner, cancellationToken);
+        await learnerService.CreateAsync(learner, cancellationToken);
+
+        return RedirectToAction(nameof(Index), new { groupId });
+    }
 }

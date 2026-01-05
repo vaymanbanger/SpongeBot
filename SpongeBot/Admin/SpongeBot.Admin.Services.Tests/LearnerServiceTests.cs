@@ -1,6 +1,7 @@
 using Ahatornn.TestGenerator;
 using AutoMapper;
 using FluentAssertions;
+using Microsoft.EntityFrameworkCore;
 using NgSoftware.SpongeBot.Admin.Entities;
 using NgSoftware.SpongeBot.Admin.Repositories.ReadRepositories;
 using NgSoftware.SpongeBot.Admin.Repositories.WriteRepositories;
@@ -188,10 +189,12 @@ public class LearnerServiceTests : SpongeBotContextInMemory
         await UnitOfWork.SaveChangesAsync();
 
         // Act
-        var result = await learnerService.DeleteAsync(learner.Id, CancellationToken.None);
+        await learnerService.DeleteAsync(learner.Id, CancellationToken.None);
 
         // Assert
-        result.IsDeleted.Should().BeTrue();
+        var result = await Context.Set<Learner>().FirstOrDefaultAsync(x => x.Id == learner.Id, CancellationToken.None);
+        result.Should().NotBeNull();
+        result!.DeletedAt.Should().NotBeNull();
     }
 
     /// <summary>
@@ -226,10 +229,12 @@ public class LearnerServiceTests : SpongeBotContextInMemory
         await UnitOfWork.SaveChangesAsync();
 
         // Act
-        var result = await learnerService.RecoveryAsync(learner.Id, CancellationToken.None);
+        await learnerService.RecoveryAsync(learner.Id, CancellationToken.None);
 
         // Assert
-        result.IsDeleted.Should().BeFalse();
+        var result = await Context.Set<Learner>().FirstOrDefaultAsync(x => x.Id == learner.Id, CancellationToken.None);
+        result.Should().NotBeNull();
+        result!.DeletedAt.Should().BeNull();
     }
 
     /// <summary>
