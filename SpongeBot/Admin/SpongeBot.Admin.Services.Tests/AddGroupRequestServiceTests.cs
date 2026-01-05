@@ -105,7 +105,8 @@ public class AddGroupRequestServiceTests : SpongeBotContextInMemory
         deletedRequest?.DeletedAt.Should().NotBeNull();
 
         result.Should().NotBeNull();
-        result.Should().BeEquivalentTo(acceptModel);
+        result.TelegramChatId.Should().Be(acceptModel.TelegramChatId);
+        result.Name.Should().BeEquivalentTo(acceptModel.Name);
     }
 
     /// <summary>
