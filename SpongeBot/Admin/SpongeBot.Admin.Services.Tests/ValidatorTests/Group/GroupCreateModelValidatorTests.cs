@@ -3,7 +3,6 @@ using FluentValidation.TestHelper;
 using NgSoftware.SpongeBot.Admin.Repositories.ReadRepositories;
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.Group;
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.Learner;
-using NgSoftware.SpongeBot.Admin.Services.Validation;
 using NgSoftware.SpongeBot.Admin.Services.Validation.Group;
 using NgSoftware.SpongeBot.Context.Entities.Contracts;
 using NgSoftware.SpongeBot.Context.Tests;
