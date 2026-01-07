@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using NgSoftware.SpongeBot.Admin.Entities;
 using NgSoftware.SpongeBot.Admin.Services.Contracts;
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.AddGroupRequest;
+using NgSoftware.SpongeBot.Admin.Web.Filters;
 using NgSoftware.SpongeBot.Admin.Web.Models.AddGroupRequest;
 using NgSoftware.SpongeBot.Admin.Web.Models.Group;
 using NgSoftware.SpongeBot.Common.Core.Contracts;
@@ -15,7 +16,7 @@ namespace NgSoftware.SpongeBot.Admin.Web.Controllers;
 /// </summary>
 [Authorize]
 [Route("group/requests")]
-public class AddGroupRequestController : BaseController
+public class AddGroupRequestController : Controller
 {
     private readonly IMapper mapper;
     private readonly IAddGroupRequestService addGroupRequestService;
@@ -26,9 +27,8 @@ public class AddGroupRequestController : BaseController
     /// Инициализирует новый экземпляр <see cref="AddGroupRequestController"/>
     /// </summary>
     public AddGroupRequestController(IAddGroupRequestService addGroupRequestService, IMapper mapper,
-        IValidateService validateService,
         IQrCodeGenerator qrCodeGenerator,
-        IParserService parserService) : base(mapper, validateService)
+        IParserService parserService)
     {
         this.addGroupRequestService = addGroupRequestService;
         this.mapper = mapper;
@@ -76,20 +76,9 @@ public class AddGroupRequestController : BaseController
     /// Добавление запроса на группу
     /// </summary>
     [HttpPost("prompt")]
+    [ValidateModel(nameof(Prompt), typeof(CreateAddGroupRequestModel))]
     public async Task<IActionResult> Prompt(AddGroupRequestCreateViewModel model, CancellationToken cancellationToken)
     {
-        if (!ModelState.IsValid)
-        {
-            return View(nameof(Prompt), model);
-        }
-
-        var errors = await ValidateMappedModel<AddGroupRequestCreateViewModel, CreateAddGroupRequestModel>(
-            model, nameof(Prompt), cancellationToken);
-        if (errors != null)
-        {
-            return errors;
-        }
-
         var requestModel = mapper.Map<CreateAddGroupRequestModel>(model);
         await addGroupRequestService.Create(requestModel, cancellationToken);
 
@@ -112,20 +101,10 @@ public class AddGroupRequestController : BaseController
     /// Редактирование запроса на группу
     /// </summary>
     [HttpPost("{id:int}/update")]
+    [ValidateModel(nameof(Details), typeof(AddGroupRequestModel))]
     public async Task<IActionResult> UpdateDetails(AddGroupRequestViewModel model, int id, CancellationToken cancellationToken)
     {
         model.Id = id;
-        if (!ModelState.IsValid)
-        {
-            return View(nameof(Details), model);
-        }
-
-        var errors = await ValidateMappedModel<AddGroupRequestViewModel, AddGroupRequestModel>(
-            model, nameof(Details), cancellationToken);
-        if (errors != null)
-        {
-            return errors;
-        }
 
         var addGroupRequest = mapper.Map<AddGroupRequestModel>(model);
         await addGroupRequestService.Update(addGroupRequest, cancellationToken);
@@ -137,20 +116,10 @@ public class AddGroupRequestController : BaseController
     /// Принятие запроса на группу
     /// </summary>
     [HttpPost("{id:int}/accept")]
+    [ValidateModel(nameof(Index), typeof(AddGroupRequestModelForAccept))]
     public async Task<IActionResult> Accept(AddGroupRequestViewModel model, int id, CancellationToken cancellationToken)
     {
         model.Id = id;
-        if (!ModelState.IsValid)
-        {
-            return View(nameof(Details), model);
-        }
-
-        var errors = await ValidateMappedModel<AddGroupRequestViewModel, AddGroupRequestModelForAccept>(
-            model, nameof(Index), cancellationToken);
-        if (errors != null)
-        {
-            return errors;
-        }
 
         var requestModel = mapper.Map<AddGroupRequestModelForAccept>(model);
         requestModel.Learners = parserService.ParseLearners(model.Learners);
@@ -190,20 +159,10 @@ public class AddGroupRequestController : BaseController
     /// </summary>
     [AllowAnonymous]
     [HttpPost("create/{id:int}")]
+    [ValidateModel(nameof(AnonymousUpdate), typeof(AddGroupRequestModel))]
     public async Task<IActionResult> AnonymousUpdate(AddGroupRequestViewModel model, int id, CancellationToken cancellationToken)
     {
         model.Id = id;
-        if (!ModelState.IsValid)
-        {
-            return View(model);
-        }
-
-        var errors = await ValidateMappedModel<AddGroupRequestViewModel, AddGroupRequestModel>(
-            model, nameof(AnonymousUpdate), cancellationToken);
-        if (errors != null)
-        {
-            return errors;
-        }
 
         var addGroupRequest = mapper.Map<AddGroupRequestModel>(model);
         await addGroupRequestService.Update(addGroupRequest, cancellationToken);
