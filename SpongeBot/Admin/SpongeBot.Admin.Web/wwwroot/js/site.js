@@ -62,35 +62,29 @@ function actionSelectionForm(actionUrl) {
     fetch(actionUrl, {
         method: 'POST',
         body: formData,
-        headers: {
-            'RequestVerificationToken': tokenInput?.value || ''
-        }
     })
-        .then(response => {
+        .then(async response => {
+        const contentType = response.headers.get('content-type');
+
+        if (contentType && contentType.includes('text/html')) {
+            const html = await response.text();
+
             if (response.redirected) {
                 window.location.href = response.url;
                 return;
             }
 
-            return response.text().then(html => {
-                if (!response.ok) {
-                    document.open();
-                    document.write(html);
-                    document.close();
-                    return;
-                }
-
-                const parser = new DOMParser();
-                const doc = parser.parseFromString(html, 'text/html');
-
-                const scrollY = window.scrollY;
-                document.body.innerHTML = doc.body.innerHTML;
-
-                window.scrollTo(0, scrollY);
-            });
-        })
-        .catch(error => {
-            console.error('Ошибка при отправке формы:', error);
-            alert('Произошла ошибка при отправке данных. Попробуйте ещё раз.');
-        });
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(html, 'text/html');
+            const scrollY = window.scrollY;
+            document.body.innerHTML = doc.body.innerHTML;
+            window.scrollTo(0, scrollY);
+        } else {
+            window.location.reload();
+        }
+    })
+    .catch(error => {
+            console.error('Ошибка:', error);
+            alert('Не удалось выполнить действие.');
+    });
 }
