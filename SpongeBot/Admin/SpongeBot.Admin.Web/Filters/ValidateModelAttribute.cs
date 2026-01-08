@@ -12,18 +12,17 @@ namespace NgSoftware.SpongeBot.Admin.Web.Filters;
 /// Фильтр для валидации моделей
 /// </summary>
 [AttributeUsage(AttributeTargets.Method)]
-public class ValidateModelAttribute : ActionFilterAttribute
+public class ValidateModelAttribute<TModel> : ActionFilterAttribute
+    where TModel : class
 {
     private readonly string viewName;
-    private readonly Type dtoType;
 
     /// <summary>
-    /// Инициализирует новый экземпляр <see cref="ValidateModelAttribute"/>
+    /// Инициализирует новый экземпляр <see cref="ValidateModelAttribute{TModel}"/>
     /// </summary>
-    public ValidateModelAttribute(string viewName, Type dtoType)
+    public ValidateModelAttribute(string viewName)
     {
         this.viewName = viewName;
-        this.dtoType = dtoType;
     }
 
     /// <summary>
@@ -42,7 +41,7 @@ public class ValidateModelAttribute : ActionFilterAttribute
             await next();
             return;
         }
-        var model = mapper.Map(viewModel, viewModel.GetType(), dtoType);
+        var model = mapper.Map<TModel>(viewModel);
         var cancellationToken = context.HttpContext.RequestAborted;
 
         var validationResult = await validateService.ValidateAsync(model, cancellationToken);

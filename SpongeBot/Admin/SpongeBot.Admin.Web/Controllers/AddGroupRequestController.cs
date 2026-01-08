@@ -7,7 +7,6 @@ using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.AddGroupRequest;
 using NgSoftware.SpongeBot.Admin.Web.Filters;
 using NgSoftware.SpongeBot.Admin.Web.Models.AddGroupRequest;
 using NgSoftware.SpongeBot.Admin.Web.Models.Group;
-using NgSoftware.SpongeBot.Common.Core.Contracts;
 
 namespace NgSoftware.SpongeBot.Admin.Web.Controllers;
 
@@ -76,7 +75,7 @@ public class AddGroupRequestController : Controller
     /// Добавление запроса на группу
     /// </summary>
     [HttpPost("prompt")]
-    [ValidateModel(nameof(Prompt), typeof(CreateAddGroupRequestModel))]
+    [ValidateModel<CreateAddGroupRequestModel>(nameof(Prompt))]
     public async Task<IActionResult> Prompt(AddGroupRequestCreateViewModel model, CancellationToken cancellationToken)
     {
         var requestModel = mapper.Map<CreateAddGroupRequestModel>(model);
@@ -101,7 +100,7 @@ public class AddGroupRequestController : Controller
     /// Редактирование запроса на группу
     /// </summary>
     [HttpPost("{id:int}/update")]
-    [ValidateModel(nameof(Details), typeof(AddGroupRequestModel))]
+    [ValidateModel<AddGroupRequestModel>(nameof(Details))]
     public async Task<IActionResult> UpdateDetails(AddGroupRequestViewModel model, int id, CancellationToken cancellationToken)
     {
         model.Id = id;
@@ -116,7 +115,7 @@ public class AddGroupRequestController : Controller
     /// Принятие запроса на группу
     /// </summary>
     [HttpPost("{id:int}/accept")]
-    [ValidateModel(nameof(Index), typeof(AddGroupRequestModelForAccept))]
+    [ValidateModel<AddGroupRequestModelForAccept>(nameof(Index))]
     public async Task<IActionResult> Accept(AddGroupRequestViewModel model, int id, CancellationToken cancellationToken)
     {
         model.Id = id;
@@ -159,7 +158,7 @@ public class AddGroupRequestController : Controller
     /// </summary>
     [AllowAnonymous]
     [HttpPost("create/{id:int}")]
-    [ValidateModel(nameof(AnonymousUpdate), typeof(AddGroupRequestModel))]
+    [ValidateModel<AddGroupRequestModel>(nameof(AnonymousUpdate))]
     public async Task<IActionResult> AnonymousUpdate(AddGroupRequestViewModel model, int id, CancellationToken cancellationToken)
     {
         model.Id = id;
