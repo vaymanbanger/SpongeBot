@@ -3,9 +3,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using NgSoftware.SpongeBot.Admin.Services.Contracts;
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.Group;
+using NgSoftware.SpongeBot.Admin.Web.Filters;
 using NgSoftware.SpongeBot.Admin.Web.Models.Group;
-using NgSoftware.SpongeBot.Common.Core.Contracts;
-using NgSoftware.SpongeBot.Common.Mvc.Extensions;
 
 namespace NgSoftware.SpongeBot.Admin.Web.Controllers;
 
@@ -19,18 +18,17 @@ public class GroupController : Controller
     private readonly IGroupService groupService;
     private readonly IMapper mapper;
     private readonly IParserService parserService;
-    private readonly IValidateService validateService;
 
     /// <summary>
     /// Инициализирует новый экземпляр <see cref="GroupController"/>
     /// </summary>
-    public GroupController(IGroupService groupService, IMapper mapper, IParserService parserService,
-        IValidateService validateService)
+    public GroupController(IGroupService groupService,
+        IMapper mapper,
+        IParserService parserService)
     {
         this.groupService = groupService;
         this.mapper = mapper;
         this.parserService = parserService;
-        this.validateService = validateService;
     }
 
     /// <summary>
@@ -47,17 +45,6 @@ public class GroupController : Controller
         };
 
         return View(groupIndex);
-    }
-
-    /// <summary>
-    /// Удаление активной группы
-    /// </summary>
-    [HttpPost("delete")]
-    public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
-    {
-        await groupService.DeleteAsync(id, cancellationToken);
-
-        return RedirectToAction(nameof(Index));
     }
 
     /// <summary>
@@ -115,21 +102,12 @@ public class GroupController : Controller
     /// Редактирование группы
     /// </summary>
     [HttpPost("{groupId:int}/settings")]
+    [ValidateModel<GroupModel>(nameof(Index))]
     public async Task<IActionResult> UpdateSettings(GroupViewModel model, int groupId, CancellationToken cancellationToken)
     {
         model.Id = groupId;
-        if (!ModelState.IsValid)
-        {
-            return View(nameof(Settings), model);
-        }
 
         var group = mapper.Map<GroupModel>(model);
-        var validationResult = await validateService.ValidateAsync(group, cancellationToken);
-        if (!validationResult.IsValid)
-        {
-            ModelState.AddServerErrors(validationResult.Errors);
-            return View(nameof(Index));
-        }
         await groupService.UpdateAsync(group, cancellationToken);
 
         return RedirectToAction(nameof(Index));
@@ -139,25 +117,15 @@ public class GroupController : Controller
     /// Добавление группы
     /// </summary>
     [HttpPost]
+    [ValidateModel<GroupCreateModel>(nameof(Index))]
     public async Task<IActionResult> Create(GroupIndexViewModel model, CancellationToken cancellationToken)
     {
-        if (!ModelState.IsValid)
-        {
-            return View(nameof(Index), model);
-        }
-
         var requestModel = mapper.Map<GroupCreateModel>(model.GroupCreateViewModel);
         if (model.GroupCreateViewModel.Learners != null)
         {
             requestModel.Learners = parserService.ParseLearners(model.GroupCreateViewModel.Learners);
         }
 
-        var validationResult = await validateService.ValidateAsync(requestModel, cancellationToken);
-        if (!validationResult.IsValid)
-        {
-            ModelState.AddServerErrors(validationResult.Errors);
-            return View(nameof(Details));
-        }
         await groupService.CreateAsync(requestModel, cancellationToken);
 
         return RedirectToAction(nameof(Index));
