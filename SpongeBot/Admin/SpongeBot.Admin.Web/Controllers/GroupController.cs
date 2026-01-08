@@ -117,7 +117,7 @@ public class GroupController : Controller
     /// Добавление группы
     /// </summary>
     [HttpPost]
-    [ValidateModel<GroupCreateModel>(nameof(Details))]
+    [ValidateModel<GroupCreateModel>(nameof(Index))]
     public async Task<IActionResult> Create(GroupIndexViewModel model, CancellationToken cancellationToken)
     {
         var requestModel = mapper.Map<GroupCreateModel>(model.GroupCreateViewModel);
