@@ -19,4 +19,9 @@ public class EntityConstants
     /// Длина полей с описанием
     /// </summary>
     public const int LongLength = 4095;
+
+    /// <summary>
+    /// Длина иконки задания
+    /// </summary>
+    public const int IconLength = 1;
 }
