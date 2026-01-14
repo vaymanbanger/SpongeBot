@@ -1,17 +1,16 @@
-﻿using NgSoftware.SpongeBot.Admin.Repositories.Contracts.Models.Assignment;
-using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.Assignment;
+﻿using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.Assignment;
 
 namespace NgSoftware.SpongeBot.Admin.Services.Contracts;
 
 /// <summary>
-/// Сервис для работы с задачами
+/// Интерфейс сервиса для работы с задачами
 /// </summary>
 public interface IAssignmentService
 {
     /// <summary>
     /// Получить все задания
     /// </summary>
-    Task<IReadOnlyCollection<AssignmentServiceTableModel>> GetAll(AssignmentFilter filter, CancellationToken cancellationToken);
+    Task<IReadOnlyCollection<AssignmentServiceTableModel>> GetAll(AssignmentModelFilter filter, CancellationToken cancellationToken);
 
     /// <summary>
     /// Получить задание по идентификатору
