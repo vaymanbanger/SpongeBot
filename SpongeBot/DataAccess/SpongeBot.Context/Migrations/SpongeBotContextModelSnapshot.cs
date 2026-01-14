@@ -84,6 +84,11 @@ namespace NgSoftware.SpongeBot.Context.Migrations
                         .HasMaxLength(4095)
                         .HasColumnType("character varying(4095)");
 
+                    b.Property<string>("Icon")
+                        .IsRequired()
+                        .HasMaxLength(1)
+                        .HasColumnType("character varying(1)");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(255)

@@ -43,7 +43,7 @@ public class AssignmentService : IAssignmentService, IAdminServicesAnchor
 
     async Task<AssignmentModel?> IAssignmentService.GetById(int id, CancellationToken cancellationToken)
     {
-        var request = await assignmentReadRepository.GetById(id, cancellationToken);
+        var request = await GetAssignmentOrThrowIfNonExist(id, cancellationToken);
         return mapper.Map<AssignmentModel>(request);
     }
 
@@ -58,8 +58,7 @@ public class AssignmentService : IAssignmentService, IAdminServicesAnchor
 
     async Task<AssignmentModel> IAssignmentService.Update(AssignmentModel model, CancellationToken cancellationToken)
     {
-        _ = await assignmentReadRepository.GetById(model.Id, cancellationToken)
-            .OrThrowIfNull(() => new SpongeBotNotFoundException(NotFoundMessage(model.Id)));
+        _ = await GetAssignmentOrThrowIfNonExist(model.Id, cancellationToken);
 
         var request = mapper.Map<Assignment>(model);
         assignmentWriteRepository.Update(request);
@@ -70,8 +69,7 @@ public class AssignmentService : IAssignmentService, IAdminServicesAnchor
 
     async Task IAssignmentService.Delete(int id, CancellationToken cancellationToken)
     {
-        var request = await assignmentReadRepository.GetById(id, cancellationToken)
-            .OrThrowIfNull(() => new SpongeBotNotFoundException(NotFoundMessage(id)));
+        var request = await GetAssignmentOrThrowIfNonExist(id, cancellationToken);
 
         assignmentWriteRepository.Delete(request!);
         await unitOfWork.SaveChangesAsync(cancellationToken);
@@ -79,8 +77,7 @@ public class AssignmentService : IAssignmentService, IAdminServicesAnchor
 
     async Task<AssignmentModel> IAssignmentService.Recover(int id, CancellationToken cancellationToken)
     {
-        var request = await assignmentReadRepository.GetById(id, cancellationToken)
-        .OrThrowIfNull(() => new SpongeBotNotFoundException(NotFoundMessage(id)));
+        var request = await GetAssignmentOrThrowIfNonExist(id, cancellationToken);
         request!.DeletedAt = null;
 
         assignmentWriteRepository.Update(request);
@@ -88,6 +85,10 @@ public class AssignmentService : IAssignmentService, IAdminServicesAnchor
 
         return mapper.Map<AssignmentModel>(request);
     }
+
+    private Task<Assignment?> GetAssignmentOrThrowIfNonExist(int id, CancellationToken cancellationToken)
+        => assignmentReadRepository.GetById(id, cancellationToken)
+            .OrThrowIfNull(() => new SpongeBotNotFoundException(NotFoundMessage(id)))!;
 
     private static string NotFoundMessage(int id) => $"Задания c id={id} не найдено";
 }

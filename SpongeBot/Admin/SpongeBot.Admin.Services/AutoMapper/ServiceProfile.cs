@@ -2,7 +2,9 @@ using AutoMapper;
 using NgSoftware.SpongeBot.Admin.Entities;
 using NgSoftware.SpongeBot.Admin.Repositories.Contracts.Models;
 using NgSoftware.SpongeBot.Admin.Repositories.Contracts.Models.AddGroupRequest;
+using NgSoftware.SpongeBot.Admin.Repositories.Contracts.Models.Assignment;
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.AddGroupRequest;
+using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.Assignment;
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.Group;
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.Learner;
 
@@ -40,5 +42,15 @@ public class ServiceProfile : Profile
         CreateMap<AddGroupRequestModelFilter, AddGroupRequestFilter>();
         CreateMap<AddGroupRequest, AddGroupRequestModel>(MemberList.Destination).ReverseMap();
         CreateMap<CreateAddGroupRequestModel, AddGroupRequest>(MemberList.Source);
+
+        CreateMap<AssignmentTableModel, AssignmentServiceTableModel>(MemberList.Destination);
+        CreateMap<Assignment, AssignmentModel>(MemberList.Destination)
+            .ForMember(dest => dest.Picture,
+                opt => opt.MapFrom(src => src.Picture))
+            .ReverseMap();
+        CreateMap<AssignmentModelFilter, AssignmentFilter>();
+        CreateMap<AssignmentCreateModel, Assignment>(MemberList.Source)
+            .ForMember(dest => dest.Picture,
+                opt => opt.MapFrom(src => src.Picture));
     }
 }
