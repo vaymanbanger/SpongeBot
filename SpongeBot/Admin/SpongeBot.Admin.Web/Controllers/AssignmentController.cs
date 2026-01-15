@@ -1,5 +1,10 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using AutoMapper;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using NgSoftware.SpongeBot.Admin.Services.Contracts;
+using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.Assignment;
+using NgSoftware.SpongeBot.Admin.Web.Filters;
+using NgSoftware.SpongeBot.Admin.Web.Models.Assignment;
 
 namespace NgSoftware.SpongeBot.Admin.Web.Controllers;
 
@@ -7,17 +12,103 @@ namespace NgSoftware.SpongeBot.Admin.Web.Controllers;
 /// Контроллер для работы с задачами
 /// </summary>
 [Authorize]
-[Route("tasks")]
+[Route("assignment")]
 public class AssignmentController : Controller
 {
+    private readonly IAssignmentService assignmentService;
+    private readonly IMapper mapper;
+
+    /// <summary>
+    /// Инициализирует новый экземпляр <see cref="AssignmentController"/>
+    /// </summary>
+    public AssignmentController(IAssignmentService assignmentService, IMapper mapper)
+    {
+        this.assignmentService = assignmentService;
+        this.mapper = mapper;
+    }
+
     /// <summary>
     /// Отображение активных заданий
     /// </summary>
     [HttpGet]
-    public IActionResult Index()
+    public async Task<IActionResult> Index(AssignmentModelFilter filter, CancellationToken cancellationToken)
     {
-        // TODO: После пуша задачи #34 - сделать вывод активных заданий
+        var models = await assignmentService.GetAll(filter, cancellationToken);
+        var assignments = mapper.Map<IReadOnlyCollection<AssignmentTableViewModel>>(models);
 
-        return View();
+        return View(nameof(Index), assignments);
+    }
+
+    /// <summary>
+    /// Форма добавления запроса на группу
+    /// </summary>
+    [HttpGet("create")]
+    public IActionResult Create()
+    {
+        var model = new AssignmentCreateViewModel();
+
+        return View(model);
+    }
+
+    /// <summary>
+    /// Добавление задания
+    /// </summary>
+    [HttpPost("create")]
+    [ValidateModel<AssignmentCreateModel>(nameof(Index))]
+    public async Task<IActionResult> Create(AssignmentCreateViewModel model, CancellationToken cancellationToken)
+    {
+        var requestModel = mapper.Map<AssignmentCreateModel>(model);
+        await assignmentService.Create(requestModel, cancellationToken);
+
+        return RedirectToAction(nameof(Index));
+    }
+
+    /// <summary>
+    /// Редактирование задания
+    /// </summary>
+    [HttpPost("{id:int}/update")]
+    [ValidateModel<AssignmentModel>(nameof(Index))]
+    public async Task<IActionResult> Update(AssignmentViewModel model, int id, CancellationToken cancellationToken)
+    {
+        model.Id = id;
+
+        var requestModel = mapper.Map<AssignmentModel>(model);
+        await assignmentService.Update(requestModel, cancellationToken);
+        return RedirectToAction(nameof(Index));
+    }
+
+    /// <summary>
+    /// Удаление задания
+    /// </summary>
+    [HttpPost]
+    public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
+    {
+        await assignmentService.Delete(id, cancellationToken);
+
+        return RedirectToAction(nameof(Index));
+    }
+
+    /// <summary>
+    /// Отображение формы архивных групп
+    /// </summary>
+    [HttpGet("archive")]
+    public async Task<IActionResult> Archive(AssignmentModelFilter filter, CancellationToken cancellationToken)
+    {
+        filter.OnlyDeleted = true;
+        var models = await assignmentService.GetAll(filter, cancellationToken);
+        var assignments = mapper.Map<IReadOnlyCollection<AssignmentTableViewModel>>(models);
+
+        return View(nameof(Archive), assignments);
+    }
+
+    /// <summary>
+    /// Восстановление архивной группы
+    /// </summary>
+    [HttpPost("{id:int}/recover")]
+    public async Task<IActionResult> Recover(int id, CancellationToken cancellationToken)
+    {
+        await assignmentService.Recover(id, cancellationToken);
+
+        return RedirectToAction(nameof(Index));
     }
 }
