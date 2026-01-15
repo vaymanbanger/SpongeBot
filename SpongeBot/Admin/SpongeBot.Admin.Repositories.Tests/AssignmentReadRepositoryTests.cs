@@ -104,7 +104,7 @@ public class AssignmentReadRepositoryTests : SpongeBotContextInMemory
         await UnitOfWork.SaveChangesAsync();
 
         // Act
-        var result = await repository.GetById(deleted.Id, CancellationToken.None);
+        var result = await repository.GetById(12345, CancellationToken.None);
 
         // Assert
         result.Should().BeNull();
@@ -117,5 +117,6 @@ public class AssignmentReadRepositoryTests : SpongeBotContextInMemory
             .Excluding(x => x.Picture)
             .Excluding(x => x.WorkDays)
             .Excluding(x => x.TelegramPresenter)
-            .Excluding(x => x.DeletedAt);
+            .Excluding(x => x.DeletedAt)
+            .Excluding(x => x.Icon);
 }

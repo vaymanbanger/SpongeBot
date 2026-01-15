@@ -37,5 +37,8 @@ public class AssignmentConfiguration : IEntityTypeConfiguration<Assignment>
         builder.Property(e => e.Checklist)
             .IsRequired()
             .HasMaxLength(EntityConstants.LongLength);
+
+        builder.Property(e => e.Icon)
+            .HasMaxLength(EntityConstants.IconLength);
     }
 }
