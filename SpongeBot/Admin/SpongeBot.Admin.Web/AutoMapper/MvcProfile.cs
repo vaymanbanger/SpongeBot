@@ -39,5 +39,6 @@ public class MvcProfile : Profile
 
         CreateMap<AssignmentTableModel, AssignmentTableViewModel>(MemberList.Destination).ReverseMap();
         CreateMap<AssignmentCreateViewModel, AssignmentCreateModel>(MemberList.Destination).ReverseMap();
+        CreateMap<AssignmentViewModel, AssignmentModel>(MemberList.Destination).ReverseMap();
     }
 }

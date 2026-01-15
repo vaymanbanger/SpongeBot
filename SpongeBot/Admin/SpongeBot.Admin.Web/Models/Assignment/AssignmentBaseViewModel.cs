@@ -20,7 +20,7 @@ public class AssignmentBaseViewModel
     /// Список требований к заданию
     /// </summary>
     [StringLengthWithConstants(EntityConstants.LongLength)]
-    public string Checklist { get; set; } = string.Empty;
+    public string? Checklist { get; set; } = string.Empty;
 
     /// <summary>
     /// Описание

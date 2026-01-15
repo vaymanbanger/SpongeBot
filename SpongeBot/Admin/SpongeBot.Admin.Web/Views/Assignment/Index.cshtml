@@ -1,7 +1,9 @@
-﻿@{
+﻿@model IEnumerable<NgSoftware.SpongeBot.Admin.Web.Models.Assignment.AssignmentTableViewModel>
+@{
     ViewData["Title"] = "SpongeBot - Задания";
     var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
     var isActiveTab = currentAction == "Index";
+    var isArchiveTab = currentAction == "Archive";
 }
 
 <nav class="navbar navbar-expand px-3 py-2 border-bottom mb-5">
@@ -14,7 +16,7 @@
                     </a>
                 </li>
                 <li class="nav-item" role="presentation">
-                    <a class="nav-link">
+                    <a class="nav-link @(isArchiveTab ? "active" : "")" href="@Url.Action("Archive","Assignment")">
                         Архив
                     </a>
                 </li>
@@ -28,10 +30,9 @@
                 <input type="text" class="form-control border-start-0 ps-0">
             </div>
             <div class="btn-group" role="group">
-                <button class="btn btn-outline-secondary" type="button" data-bs-toggle="offcanvas"
-                        data-bs-target="#offcanvasRight">
+                <a href="@Url.Action("Create", "Assignment")" class="btn btn-outline-secondary">
                     <i class="bi bi-plus"></i> Добавить
-                </button>
+                </a>
                 <button class="btn btn-outline-secondary">
                     <i class="bi bi-arrow-clockwise"></i>
                 </button>
@@ -49,4 +50,57 @@
         <th scope="col">Действие</th>
     </tr>
     </thead>
+        @foreach (var assignment in Model)
+    {
+        <tr>
+            <td>
+                <a class="text-primary text-decoration-none" style="cursor: pointer;" asp-controller="Group"
+                   href="#">
+                    @assignment.Name
+                </a>
+            </td>
+            <td>@assignment.Checklist</td>
+            <td>@assignment.Description</td>
+            @if (isActiveTab)
+            {
+                <td>
+                    <div class="dropdown">
+                        <button class="btn btn-secondary dropdown-toggle btn-sm" type="button" id="dropdownMenuButton"
+                                data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            <i class="bi bi-wrench-adjustable"></i>
+                        </button>
+                        <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                            <a class="dropdown-item" data-bs-toggle="modal" data-bs-target="#confirmationModal"
+                               data-id="@assignment.Id" role="button"
+                               data-body="Вы действительно желаете удалить задание <strong>@assignment.Name</strong>?"
+                               data-action=@Url.Action("Delete","Assignment", new { id = assignment.Id})
+                               data-btn-text="Удалить">
+                                Удалить
+                            </a>
+                        </ul>
+                    </div>
+                </td>
+            }
+            @if (isArchiveTab)
+            {
+                <td>
+                    <div class="dropdown">
+                        <button class="btn btn-secondary dropdown-toggle btn-sm" type="button" id="dropdownMenuButton"
+                                data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            <i class="bi bi-wrench-adjustable"></i>
+                        </button>
+                        <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                            <a class="dropdown-item" data-bs-toggle="modal" data-bs-target="#confirmationModal"
+                               data-id="@assignment.Id" role="button"
+                               data-body="Вы действительно желаете восстановить задание <strong>@assignment.Name</strong>?"
+                               data-action=@Url.Action("Recover","Assignment")
+                               data-btn-text="Восстановить">
+                                Восстановить
+                            </a>
+                        </ul>
+                    </div>
+                </td>
+            }
+        </tr>
+    }
 </table>

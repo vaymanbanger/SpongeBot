@@ -54,7 +54,6 @@ public class AssignmentController : Controller
     /// Добавление задания
     /// </summary>
     [HttpPost("create")]
-    [ValidateModel<AssignmentCreateModel>(nameof(Index))]
     public async Task<IActionResult> Create(AssignmentCreateViewModel model, CancellationToken cancellationToken)
     {
         var requestModel = mapper.Map<AssignmentCreateModel>(model);
@@ -98,7 +97,7 @@ public class AssignmentController : Controller
         var models = await assignmentService.GetAll(filter, cancellationToken);
         var assignments = mapper.Map<IReadOnlyCollection<AssignmentTableViewModel>>(models);
 
-        return View(nameof(Archive), assignments);
+        return View(nameof(Index), assignments);
     }
 
     /// <summary>

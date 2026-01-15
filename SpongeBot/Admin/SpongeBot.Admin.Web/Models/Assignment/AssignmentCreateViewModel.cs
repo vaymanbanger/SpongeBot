@@ -23,5 +23,5 @@ public class AssignmentCreateViewModel : AssignmentBaseViewModel
     /// Иконка задания
     /// </summary>
     [StringLengthWithConstants(EntityConstants.IconLength)]
-    public string Icon { get; set; } = string.Empty;
+    public string? Icon { get; set; } = string.Empty;
 }
