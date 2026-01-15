@@ -88,7 +88,7 @@ public class AssignmentService : IAssignmentService, IAdminServicesAnchor
 
     private Task<Assignment?> GetAssignmentOrThrowIfNonExist(int id, CancellationToken cancellationToken)
         => assignmentReadRepository.GetById(id, cancellationToken)
-            .OrThrowIfNull(() => new SpongeBotNotFoundException(NotFoundMessage(id)))!;
+            .OrThrowIfNull(() => new SpongeBotNotFoundException(NotFoundMessage(id)));
 
     private static string NotFoundMessage(int id) => $"Задания c id={id} не найдено";
 }
