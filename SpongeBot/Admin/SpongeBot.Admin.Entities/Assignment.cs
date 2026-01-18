@@ -36,4 +36,9 @@ public class Assignment : BaseAuditEntity
     /// Список требований к заданию
     /// </summary>
     public string Checklist { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Иконка задания
+    /// </summary>
+    public string Icon { get; set; } = string.Empty;
 }

@@ -22,7 +22,6 @@ public class AssignmentReadRepository(IReader reader) : IAssignmentReadRepositor
 
     Task<Assignment?> IAssignmentReadRepository.GetById(int id, CancellationToken cancellationToken)
         => reader.Read<Assignment>()
-            .NotDeletedAt()
             .SingleOrDefaultAsync(x => x.Id == id, cancellationToken);
 
     private static Expression<Func<Assignment, AssignmentTableModel>> TableModel()
