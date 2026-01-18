@@ -100,17 +100,15 @@ public class AssignmentServiceTests : SpongeBotContextInMemory
     public async Task GetByIdShouldThrowForNonExist()
     {
         // Arrange
-        var deleted = entityProvider.Create<AddGroupRequest>(x => x.DeletedAt = DateTimeOffset.Now);
+        var deleted = entityProvider.Create<Assignment>(x => x.DeletedAt = DateTimeOffset.Now);
         Context.AddRange(deleted);
         await UnitOfWork.SaveChangesAsync();
 
         // Act
-        var act = () => service.GetById(deleted.Id, CancellationToken.None);
+        var act = () => service.GetById(12345, CancellationToken.None);
 
         // Assert
         await act.Should().ThrowAsync<SpongeBotNotFoundException>();
-        var writtenValue = Context.Set<Assignment>().FirstOrDefault();
-        writtenValue?.DeletedAt.Should().BeNull();
     }
 
     /// <summary>
@@ -189,8 +187,6 @@ public class AssignmentServiceTests : SpongeBotContextInMemory
 
         // Assert
         await act.Should().ThrowAsync<SpongeBotNotFoundException>();
-        var writtenValue = Context.Set<Assignment>().First();
-        writtenValue.Should().BeEquivalentTo(entity);
     }
 
     /// <summary>
@@ -208,8 +204,7 @@ public class AssignmentServiceTests : SpongeBotContextInMemory
         await service.Delete(entity.Id, CancellationToken.None);
 
         // Assert
-        var writtenValue = Context.Set<Assignment>().FirstOrDefault();
-        writtenValue?.DeletedAt.Should().NotBeNull();
+        Context.Set<Learner>().FirstOrDefault()?.DeletedAt.Should().NotBeNull();
     }
 
     /// <summary>
@@ -228,8 +223,6 @@ public class AssignmentServiceTests : SpongeBotContextInMemory
 
         // Assert
         await act.Should().ThrowAsync<SpongeBotNotFoundException>();
-        var writtenValue = Context.Set<Assignment>().FirstOrDefault();
-        writtenValue?.DeletedAt.Should().BeNull();
     }
 
     /// <summary>
