@@ -10,4 +10,9 @@ public class AssignmentViewModel : AssignmentCreateViewModel
     /// Идентификатор
     /// </summary>
     public int Id { get; set; }
+
+    /// <summary>
+    /// Изображение в виде массива байтов
+    /// </summary>
+    public byte[]? Picture { get; set; }
 }

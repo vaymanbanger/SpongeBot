@@ -38,8 +38,27 @@ public class MvcProfile : Profile
             .ReverseMap();
 
         CreateMap<AssignmentTableModel, AssignmentTableViewModel>(MemberList.Destination).ReverseMap();
-        CreateMap<AssignmentCreateViewModel, AssignmentCreateModel>(MemberList.Destination).ReverseMap();
-        CreateMap<AssignmentViewModel, AssignmentModel>(MemberList.Destination).ReverseMap();
+        CreateMap<AssignmentCreateViewModel, AssignmentCreateModel>(MemberList.Destination)
+            .ForMember(dest => dest.Picture, opt =>
+                opt.MapFrom((src, dest) =>
+            {
+                if (src.PictureFile == null || src.PictureFile.Length == 0)
+                {
+                    return null;
+                }
+
+                using var memoryStream = new MemoryStream();
+                src.PictureFile.CopyTo(memoryStream);
+                return memoryStream.ToArray();
+            }));
+        CreateMap<AssignmentModel, AssignmentViewModel>(MemberList.Destination)
+            .ForMember(dest => dest.Picture, opt =>
+                opt.MapFrom(src => src.Picture))
+            .ForMember(dest => dest.PictureFile, opt =>
+                opt.Ignore());
+        CreateMap<AssignmentViewModel, AssignmentModel>(MemberList.Destination)
+            .ForMember(dest => dest.Picture, opt =>
+                opt.MapFrom(src => src.Picture));
         CreateMap<AssignmentServiceTableModel, AssignmentTableViewModel>(MemberList.Destination).ReverseMap();
     }
 }

@@ -9,9 +9,9 @@ namespace NgSoftware.SpongeBot.Admin.Web.Models.Assignment;
 public class AssignmentCreateViewModel : AssignmentBaseViewModel
 {
     /// <summary>
-    /// Изображение, связанное с заданием
+    /// Файл изображения, связанное с заданием
     /// </summary>
-    public byte[]? Picture { get; set; }
+    public IFormFile? PictureFile { get; set; }
 
     /// <summary>
     /// Специфичный для Telegram текст описания

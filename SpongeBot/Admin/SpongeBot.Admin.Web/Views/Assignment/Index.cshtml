@@ -69,10 +69,12 @@
                             <i class="bi bi-wrench-adjustable"></i>
                         </button>
                         <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                            <a class="dropdown-item" asp-controller="Assignment"
+                               asp-action="Update" asp-route-id="@assignment.Id">Редактировать</a>
                             <a class="dropdown-item" data-bs-toggle="modal" data-bs-target="#confirmationModal"
                                data-id="@assignment.Id" role="button"
                                data-body="Вы действительно желаете удалить задание <strong>@assignment.Name</strong>?"
-                               data-action=@Url.Action("Delete","Assignment", new { id = assignment.Id})
+                               data-action=@Url.Action("Delete", "Assignment", new { id = assignment.Id })
                                data-btn-text="Удалить">
                                 Удалить
                             </a>
@@ -92,7 +94,7 @@
                             <a class="dropdown-item" data-bs-toggle="modal" data-bs-target="#confirmationModal"
                                data-id="@assignment.Id" role="button"
                                data-body="Вы действительно желаете восстановить задание <strong>@assignment.Name</strong>?"
-                               data-action=@Url.Action("Recover","Assignment")
+                               data-action=@Url.Action("Recover","Assignment", new { id = assignment.Id })
                                data-btn-text="Восстановить">
                                 Восстановить
                             </a>
@@ -103,3 +105,47 @@
         </tr>
     }
 </table>
+
+<div class="modal fade" id="confirmationModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Подтверждение действия</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+            </div>
+            <div class="modal-body" id="modalBody">
+            </div>
+            <div class="modal-footer">
+                <form id="confirmationForm" method="post">
+                    <input type="hidden" name="id" id="modalItemId">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Подтвердить</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const confirmationModal = document.getElementById('confirmationModal');
+
+            if (confirmationModal) {
+                confirmationModal.addEventListener('show.bs.modal', function(event) {
+                    const btn = event.relatedTarget;
+
+                    const form = document.getElementById('confirmationForm');
+                    const modalItemId = document.getElementById('modalItemId');
+                    const modalBody = document.getElementById('modalBody');
+                    const confirmBtn = confirmationModal.querySelector('.btn-primary');
+
+                    if (form) form.action = btn.dataset.action || '#';
+                    if (modalItemId) modalItemId.value = btn.dataset.id || '';
+                    if (modalBody) modalBody.innerHTML = btn.dataset.body || '';
+                    if (confirmBtn) confirmBtn.textContent = btn.dataset.btnText || 'Подтвердить';
+                });
+            }
+        });
+    </script>
+}

@@ -88,3 +88,4 @@ function actionSelectionForm(actionUrl) {
             alert('Не удалось выполнить действие.');
     });
 }
+

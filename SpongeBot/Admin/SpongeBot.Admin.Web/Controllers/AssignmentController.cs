@@ -40,7 +40,7 @@ public class AssignmentController : Controller
     }
 
     /// <summary>
-    /// Форма добавления запроса на группу
+    /// Форма добавления задания
     /// </summary>
     [HttpGet("create")]
     public IActionResult Create()
@@ -54,12 +54,25 @@ public class AssignmentController : Controller
     /// Добавление задания
     /// </summary>
     [HttpPost("create")]
+    [ValidateModel<AssignmentCreateModel>(nameof(Index))]
     public async Task<IActionResult> Create(AssignmentCreateViewModel model, CancellationToken cancellationToken)
     {
         var requestModel = mapper.Map<AssignmentCreateModel>(model);
         await assignmentService.Create(requestModel, cancellationToken);
 
         return RedirectToAction(nameof(Index));
+    }
+
+    /// <summary>
+    /// Форма редактирования задания
+    /// </summary>
+    [HttpGet("{id:int}/update")]
+    public async Task<IActionResult> Update(int id, CancellationToken cancellationToken)
+    {
+        var model = await assignmentService.GetById(id, cancellationToken);
+        var requestModel = mapper.Map<AssignmentViewModel>(model);
+
+        return View(requestModel);
     }
 
     /// <summary>
@@ -71,6 +84,24 @@ public class AssignmentController : Controller
     {
         model.Id = id;
 
+        var removePicture = Request.Form["RemovePicture"] == "true";
+        if (removePicture)
+        {
+            model.Picture = null;
+        }
+        else if (model.PictureFile is { Length: > 0 })
+        {
+            using var memoryStream = new MemoryStream();
+            await model.PictureFile.CopyToAsync(memoryStream, cancellationToken);
+            model.Picture = memoryStream.ToArray();
+        }
+        else
+        {
+            var currentAssignment = await assignmentService.GetById(id, cancellationToken);
+            model.Picture = currentAssignment?.Picture;
+        }
+        ModelState.Remove("PictureFile");
+
         var requestModel = mapper.Map<AssignmentModel>(model);
         await assignmentService.Update(requestModel, cancellationToken);
         return RedirectToAction(nameof(Index));
@@ -79,7 +110,7 @@ public class AssignmentController : Controller
     /// <summary>
     /// Удаление задания
     /// </summary>
-    [HttpPost]
+    [HttpPost("{id:int}/delete")]
     public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
     {
         await assignmentService.Delete(id, cancellationToken);
@@ -88,7 +119,7 @@ public class AssignmentController : Controller
     }
 
     /// <summary>
-    /// Отображение формы архивных групп
+    /// Отображение формы архивных заданий
     /// </summary>
     [HttpGet("archive")]
     public async Task<IActionResult> Archive(AssignmentModelFilter filter, CancellationToken cancellationToken)
@@ -101,7 +132,7 @@ public class AssignmentController : Controller
     }
 
     /// <summary>
-    /// Восстановление архивной группы
+    /// Восстановление архивного задания
     /// </summary>
     [HttpPost("{id:int}/recover")]
     public async Task<IActionResult> Recover(int id, CancellationToken cancellationToken)
