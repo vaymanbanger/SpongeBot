@@ -61,8 +61,7 @@ public class AssignmentService : IAssignmentService, IAdminServicesAnchor
     {
         _ = await GetAssignmentOrThrowIfNonExist(model.Id, cancellationToken);
 
-        var existing = await assignmentReadRepository.GetByNameAsync(model.Name, cancellationToken);
-        if (existing != null && existing.Id != model.Id)
+        if (await assignmentReadRepository.IsNameBusyAsync(model.Name, model.Id, cancellationToken))
         {
             throw new SpongeBotValidationException([
                 new InvalidateItemModel(nameof(model.Name), "Название задания уже занято")

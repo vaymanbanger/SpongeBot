@@ -18,8 +18,9 @@ public interface IAssignmentReadRepository
     /// </summary>
     Task<Assignment?> GetById(int id, CancellationToken cancellationToken);
 
+
     /// <summary>
-    /// Получает задание по названию группы
+    /// Проверяет уникальность названия задания
     /// </summary>
-    Task<Assignment?> GetByNameAsync(string name, CancellationToken cancellationToken);
+    Task<bool> IsNameBusyAsync(string name, int id, CancellationToken cancellationToken);
 }

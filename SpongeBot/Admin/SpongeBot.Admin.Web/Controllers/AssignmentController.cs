@@ -84,22 +84,7 @@ public class AssignmentController : Controller
     {
         model.Id = id;
 
-        var removePicture = Request.Form["RemovePicture"] == "true";
-        if (removePicture)
-        {
-            model.Picture = null;
-        }
-        else if (model.PictureFile is { Length: > 0 })
-        {
-            using var memoryStream = new MemoryStream();
-            await model.PictureFile.CopyToAsync(memoryStream, cancellationToken);
-            model.Picture = memoryStream.ToArray();
-        }
-        else
-        {
-            var currentAssignment = await assignmentService.GetById(id, cancellationToken);
-            model.Picture = currentAssignment?.Picture;
-        }
+        await SetAssignmentPicture(model, id, cancellationToken);
         ModelState.Remove("PictureFile");
 
         var requestModel = mapper.Map<AssignmentModel>(model);
@@ -140,5 +125,30 @@ public class AssignmentController : Controller
         await assignmentService.Recover(id, cancellationToken);
 
         return RedirectToAction(nameof(Index));
+    }
+
+    private async Task SetAssignmentPicture(AssignmentViewModel model, int id, CancellationToken cancellationToken)
+    {
+        var removePictureKey = "RemovePicture";
+        var trueValue = "true";
+
+        var shouldRemovePicture = Request.Form[removePictureKey] == trueValue;
+
+        if (shouldRemovePicture)
+        {
+            model.Picture = null;
+            return;
+        }
+
+        if (model.PictureFile is { Length: > 0 })
+        {
+            using var memoryStream = new MemoryStream();
+            await model.PictureFile.CopyToAsync(memoryStream, cancellationToken);
+            model.Picture = memoryStream.ToArray();
+            return;
+        }
+
+        var currentAssignment = await assignmentService.GetById(id, cancellationToken);
+        model.Picture = currentAssignment?.Picture;
     }
 }
