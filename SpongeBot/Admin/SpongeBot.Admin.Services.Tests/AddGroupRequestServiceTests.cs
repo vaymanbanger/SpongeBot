@@ -2,6 +2,7 @@ using Ahatornn.TestGenerator;
 using AutoMapper;
 using FluentAssertions;
 using FluentAssertions.Equivalency;
+using Microsoft.Extensions.Logging.Abstractions;
 using NgSoftware.SpongeBot.Admin.Entities;
 using NgSoftware.SpongeBot.Admin.Repositories.ReadRepositories;
 using NgSoftware.SpongeBot.Admin.Repositories.WriteRepositories;
@@ -27,10 +28,10 @@ public class AddGroupRequestServiceTests : SpongeBotContextInMemory
     /// </summary>
     public AddGroupRequestServiceTests()
     {
-        var config = new MapperConfiguration(opts =>
-        {
-            opts.AddProfile<ServiceProfile>();
-        }, null);
+        var expression = new MapperConfigurationExpression();
+        expression.AddProfile<ServiceProfile>();
+
+        var config = new MapperConfiguration(expression, NullLoggerFactory.Instance);
         var mapper = config.CreateMapper();
 
         service = new AddGroupRequestService(
