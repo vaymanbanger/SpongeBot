@@ -19,6 +19,9 @@ public class AssignmentConfiguration : IEntityTypeConfiguration<Assignment>
         builder.Property(e => e.Name)
             .IsRequired()
             .HasMaxLength(EntityConstants.MediumLength);
+        builder.HasIndex(e => e.Name)
+            .IsUnique()
+            .HasDatabaseName($"IX_{nameof(Assignment)}_{nameof(Assignment.Name)}");
 
         builder.Property(e => e.Description)
             .IsRequired()
