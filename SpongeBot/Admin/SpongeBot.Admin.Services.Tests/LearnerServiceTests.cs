@@ -27,7 +27,7 @@ public class LearnerServiceTests : SpongeBotContextInMemory
     /// </summary>
     public LearnerServiceTests()
     {
-        var mapper = new MapperConfiguration(opts => opts.AddProfile<ServiceProfile>()).CreateMapper();
+        var mapper = new MapperConfiguration(opts => opts.AddProfile<ServiceProfile>(), null).CreateMapper();
         service = new LearnerService(new LearnerReadRepository(Context),
             new LearnerWriteRepository(WriterContext),
             new GroupReadRepository(Context),

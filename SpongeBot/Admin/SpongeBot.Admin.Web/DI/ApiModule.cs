@@ -28,7 +28,7 @@ public class ApiModule : Module
             {
                 cfg.AddProfile<ServiceProfile>();
                 cfg.AddProfile<MvcProfile>();
-            });
+            }, null);
             var mapper = mapperConfig.CreateMapper();
             return mapper;
         });

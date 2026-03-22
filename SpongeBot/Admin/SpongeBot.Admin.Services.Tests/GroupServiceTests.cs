@@ -28,7 +28,7 @@ public class GroupServiceTests : SpongeBotContextInMemory
         var config = new MapperConfiguration(opts =>
         {
             opts.AddProfile<ServiceProfile>();
-        });
+        }, null);
         var mapper = config.CreateMapper();
         groupService = new GroupService(new GroupReadRepository(Context), mapper,
             new GroupWriteRepository(WriterContext),

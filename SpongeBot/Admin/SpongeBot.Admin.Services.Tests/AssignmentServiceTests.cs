@@ -29,7 +29,7 @@ public class AssignmentServiceTests : SpongeBotContextInMemory
         var config = new MapperConfiguration(opts =>
         {
             opts.AddProfile<ServiceProfile>();
-        });
+        }, null);
         var mapper = config.CreateMapper();
 
         service = new AssignmentService(
