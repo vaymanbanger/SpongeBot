@@ -7,6 +7,7 @@ using NgSoftware.SpongeBot.Admin.Services.Contracts;
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Exceptions;
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.Assignment;
 using NgSoftware.SpongeBot.Common.Core;
+using NgSoftware.SpongeBot.Common.Core.Contracts.Models;
 using NgSoftware.SpongeBot.Context.Contracts;
 
 namespace NgSoftware.SpongeBot.Admin.Services;
@@ -60,6 +61,13 @@ public class AssignmentService : IAssignmentService, IAdminServicesAnchor
     {
         _ = await GetAssignmentOrThrowIfNonExist(model.Id, cancellationToken);
 
+        if (await assignmentReadRepository.IsNameBusyAsync(model.Name, model.Id, cancellationToken))
+        {
+            throw new SpongeBotValidationException([
+                new InvalidateItemModel(nameof(model.Name), "Название задания уже занято")
+            ]);
+        }
+
         var request = mapper.Map<Assignment>(model);
         assignmentWriteRepository.Update(request);
         await unitOfWork.SaveChangesAsync(cancellationToken);
@@ -88,7 +96,7 @@ public class AssignmentService : IAssignmentService, IAdminServicesAnchor
 
     private Task<Assignment?> GetAssignmentOrThrowIfNonExist(int id, CancellationToken cancellationToken)
         => assignmentReadRepository.GetById(id, cancellationToken)
-            .OrThrowIfNull(() => new SpongeBotNotFoundException(NotFoundMessage(id)))!;
+            .OrThrowIfNull(() => new SpongeBotNotFoundException(NotFoundMessage(id)));
 
     private static string NotFoundMessage(int id) => $"Задания c id={id} не найдено";
 }

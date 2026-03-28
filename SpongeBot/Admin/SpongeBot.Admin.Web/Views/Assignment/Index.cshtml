@@ -1,0 +1,151 @@
+﻿@model IEnumerable<NgSoftware.SpongeBot.Admin.Web.Models.Assignment.AssignmentTableViewModel>
+@{
+    ViewData["Title"] = "SpongeBot - Задания";
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+    var isActiveTab = currentAction == "Index";
+    var isArchiveTab = currentAction == "Archive";
+}
+
+<nav class="navbar navbar-expand px-3 py-2 border-bottom mb-5">
+    <div class="container-fluid d-flex align-items-center">
+        <div class="d-flex align-items-center">
+            <ul class="nav nav-pills" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <a class="nav-link @(isActiveTab ? "active" : "")" href="@Url.Action("Index","Assignment")">
+                        Активные
+                    </a>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <a class="nav-link @(isArchiveTab ? "active" : "")" href="@Url.Action("Archive","Assignment")">
+                        Архив
+                    </a>
+                </li>
+            </ul>
+        </div>
+        <div class="d-flex align-items-center">
+            <div class="input-group me-2" style="width: 200px;">
+                <span class="input-group-text bg-light border-end-0">
+                    <i class="bi bi-search"></i>
+                </span>
+                <input type="text" class="form-control border-start-0 ps-0">
+            </div>
+            <div class="btn-group" role="group">
+                <a href="@Url.Action("Create", "Assignment")" class="btn btn-outline-secondary">
+                    <i class="bi bi-plus"></i> Добавить
+                </a>
+                <button class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-clockwise"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<table class="table">
+    <thead>
+    <tr>
+        <th scope="col">Наименование</th>
+        <th scope="col">Верифаеры</th>
+        <th scope="col">Описание</th>
+        <th scope="col">Действие</th>
+    </tr>
+    </thead>
+        @foreach (var assignment in Model)
+    {
+        <tr>
+            <td>
+                <a class="text-primary text-decoration-none" style="cursor: pointer;" href="#">
+                    @assignment.Name
+                </a>
+            </td>
+            <td>@assignment.Checklist</td>
+            <td>@assignment.Description</td>
+            @if (isActiveTab)
+            {
+                <td>
+                    <div class="dropdown">
+                        <button class="btn btn-secondary dropdown-toggle btn-sm" type="button" id="dropdownMenuButton"
+                                data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            <i class="bi bi-wrench-adjustable"></i>
+                        </button>
+                        <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                            <a class="dropdown-item" asp-controller="Assignment"
+                               asp-action="Update" asp-route-id="@assignment.Id">Редактировать</a>
+                            <a class="dropdown-item" data-bs-toggle="modal" data-bs-target="#confirmationModal"
+                               data-id="@assignment.Id" role="button"
+                               data-body="Вы действительно желаете удалить задание <strong>@assignment.Name</strong>?"
+                               data-action=@Url.Action("Delete", "Assignment", new { id = assignment.Id })
+                               data-btn-text="Удалить">
+                                Удалить
+                            </a>
+                        </ul>
+                    </div>
+                </td>
+            }
+            @if (isArchiveTab)
+            {
+                <td>
+                    <div class="dropdown">
+                        <button class="btn btn-secondary dropdown-toggle btn-sm" type="button" id="dropdownMenuButton"
+                                data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            <i class="bi bi-wrench-adjustable"></i>
+                        </button>
+                        <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                            <a class="dropdown-item" data-bs-toggle="modal" data-bs-target="#confirmationModal"
+                               data-id="@assignment.Id" role="button"
+                               data-body="Вы действительно желаете восстановить задание <strong>@assignment.Name</strong>?"
+                               data-action=@Url.Action("Recover","Assignment", new { id = assignment.Id })
+                               data-btn-text="Восстановить">
+                                Восстановить
+                            </a>
+                        </ul>
+                    </div>
+                </td>
+            }
+        </tr>
+    }
+</table>
+
+<div class="modal fade" id="confirmationModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Подтверждение действия</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+            </div>
+            <div class="modal-body" id="modalBody">
+            </div>
+            <div class="modal-footer">
+                <form id="confirmationForm" method="post">
+                    <input type="hidden" name="id" id="modalItemId">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Подтвердить</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const confirmationModal = document.getElementById('confirmationModal');
+
+            if (confirmationModal) {
+                confirmationModal.addEventListener('show.bs.modal', function(event) {
+                    const btn = event.relatedTarget;
+
+                    const form = document.getElementById('confirmationForm');
+                    const modalItemId = document.getElementById('modalItemId');
+                    const modalBody = document.getElementById('modalBody');
+                    const confirmBtn = confirmationModal.querySelector('.btn-primary');
+
+                    if (form) form.action = btn.dataset.action || '#';
+                    if (modalItemId) modalItemId.value = btn.dataset.id || '';
+                    if (modalBody) modalBody.innerHTML = btn.dataset.body || '';
+                    if (confirmBtn) confirmBtn.textContent = btn.dataset.btnText || 'Подтвердить';
+                });
+            }
+        });
+    </script>
+}

@@ -130,5 +130,16 @@ public class GroupController : Controller
 
         return RedirectToAction(nameof(Index));
     }
+
+    /// <summary>
+    /// Удаление группы
+    /// </summary>
+    [HttpPost("{id:int}/delete")]
+    public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
+    {
+        await groupService.DeleteAsync(id, cancellationToken);
+
+        return RedirectToAction(nameof(Index));
+    }
 }
 

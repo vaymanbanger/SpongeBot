@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using Microsoft.Extensions.Logging.Abstractions;
 using NgSoftware.SpongeBot.Admin.Repositories;
 using NgSoftware.SpongeBot.Admin.Services.AutoMapper;
 using NgSoftware.SpongeBot.Admin.Services.Validation;
@@ -28,7 +29,7 @@ public class ApiModule : Module
             {
                 cfg.AddProfile<ServiceProfile>();
                 cfg.AddProfile<MvcProfile>();
-            });
+            }, NullLoggerFactory.Instance);
             var mapper = mapperConfig.CreateMapper();
             return mapper;
         });

@@ -40,5 +40,5 @@ public class Assignment : BaseAuditEntity
     /// <summary>
     /// Иконка задания
     /// </summary>
-    public string Icon { get; set; } = string.Empty;
+    public string? Icon { get; set; } = string.Empty;
 }

@@ -1,7 +1,10 @@
 using AutoMapper;
+using NgSoftware.SpongeBot.Admin.Repositories.Contracts.Models.Assignment;
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.AddGroupRequest;
+using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.Assignment;
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.Group;
 using NgSoftware.SpongeBot.Admin.Web.Models.AddGroupRequest;
+using NgSoftware.SpongeBot.Admin.Web.Models.Assignment;
 using NgSoftware.SpongeBot.Admin.Web.Models.Group;
 
 namespace NgSoftware.SpongeBot.Admin.Web.AutoMapper;
@@ -33,5 +36,29 @@ public class MvcProfile : Profile
         CreateMap<AddGroupRequestViewModel, AddGroupRequestModelForAccept>(MemberList.Destination)
             .ForMember(dest => dest.Learners, opt => opt.Ignore())
             .ReverseMap();
+
+        CreateMap<AssignmentTableModel, AssignmentTableViewModel>(MemberList.Destination).ReverseMap();
+        CreateMap<AssignmentCreateViewModel, AssignmentCreateModel>(MemberList.Destination)
+            .ForMember(dest => dest.Picture, opt =>
+                opt.MapFrom((src, _) =>
+            {
+                if (src.PictureFile == null || src.PictureFile.Length == 0)
+                {
+                    return null;
+                }
+
+                using var memoryStream = new MemoryStream();
+                src.PictureFile.CopyTo(memoryStream);
+                return memoryStream.ToArray();
+            }));
+        CreateMap<AssignmentModel, AssignmentViewModel>(MemberList.Destination)
+            .ForMember(dest => dest.Picture, opt =>
+                opt.MapFrom(src => src.Picture))
+            .ForMember(dest => dest.PictureFile, opt =>
+                opt.Ignore());
+        CreateMap<AssignmentViewModel, AssignmentModel>(MemberList.Destination)
+            .ForMember(dest => dest.Picture, opt =>
+                opt.MapFrom(src => src.Picture));
+        CreateMap<AssignmentServiceTableModel, AssignmentTableViewModel>(MemberList.Destination).ReverseMap();
     }
 }

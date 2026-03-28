@@ -24,6 +24,9 @@ public class AssignmentReadRepository(IReader reader) : IAssignmentReadRepositor
         => reader.Read<Assignment>()
             .SingleOrDefaultAsync(x => x.Id == id, cancellationToken);
 
+    Task<bool> IAssignmentReadRepository.IsNameBusyAsync(string name, int id, CancellationToken cancellationToken)
+        => reader.Read<Assignment>()
+            .AnyAsync(x => x.Name.ToUpper() == name.ToUpper() && x.Id != id, cancellationToken);
     private static Expression<Func<Assignment, AssignmentTableModel>> TableModel()
         => x => new AssignmentTableModel
         {

@@ -85,7 +85,6 @@ namespace NgSoftware.SpongeBot.Context.Migrations
                         .HasColumnType("character varying(4095)");
 
                     b.Property<string>("Icon")
-                        .IsRequired()
                         .HasMaxLength(1)
                         .HasColumnType("character varying(1)");
 
@@ -106,6 +105,10 @@ namespace NgSoftware.SpongeBot.Context.Migrations
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique()
+                        .HasDatabaseName("IX_Assignment_Name");
 
                     b.ToTable("Assignments", (string)null);
                 });
