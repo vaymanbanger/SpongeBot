@@ -40,5 +40,16 @@ public class AssignmentConfiguration : IEntityTypeConfiguration<Assignment>
 
         builder.Property(e => e.Icon)
             .HasMaxLength(EntityConstants.IconLength);
+
+        builder.Property(e => e.VerifierIds)
+            .HasConversion(
+                list => list.Count == 0 ? string.Empty : string.Join(";", list),
+                str => string.IsNullOrWhiteSpace(str) ? new List<Guid>()
+                    : str.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                        .Select(Guid.Parse).ToList()
+            )
+            .IsRequired()
+            .HasMaxLength(EntityConstants.LongLength)
+            .HasDefaultValue(string.Empty);
     }
 }
