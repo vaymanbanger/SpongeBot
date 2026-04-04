@@ -55,9 +55,9 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution 
 		Directory.Packages.props = Directory.Packages.props
 	EndProjectSection
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpongeBot.Admin.Verifiers.Contracts", "SpongeBot.Admin.Verifiers.Contracts\SpongeBot.Admin.Verifiers.Contracts.csproj", "{85827B31-6FD6-4DE3-ABDE-B9710F2A9730}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpongeBot.Admin.Verifiers.Contracts", "Admin\SpongeBot.Admin.Verifiers.Contracts\SpongeBot.Admin.Verifiers.Contracts.csproj", "{85827B31-6FD6-4DE3-ABDE-B9710F2A9730}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpongeBot.Admin.Verifiers", "SpongeBot.Admin.Verifiers\SpongeBot.Admin.Verifiers.csproj", "{9DADEA23-377D-47AE-B43B-B5FC0F3E148B}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpongeBot.Admin.Verifiers", "Admin\SpongeBot.Admin.Verifiers\SpongeBot.Admin.Verifiers.csproj", "{9DADEA23-377D-47AE-B43B-B5FC0F3E148B}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
