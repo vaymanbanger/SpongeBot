@@ -12,6 +12,7 @@
       <ProjectReference Include="..\..\Common\SpongeBot.Common.Core\SpongeBot.Common.Core.csproj" />
       <ProjectReference Include="..\..\Common\SpongeBot.Common.Mvc\SpongeBot.Common.Mvc.csproj" />
       <ProjectReference Include="..\..\DataAccess\SpongeBot.Context\SpongeBot.Context.csproj" />
+      <ProjectReference Include="..\..\SpongeBot.Admin.Verifiers.Contracts\SpongeBot.Admin.Verifiers.Contracts.csproj" />
       <ProjectReference Include="..\SpongeBot.Admin.Repositories\SpongeBot.Admin.Repositories.csproj" />
       <ProjectReference Include="..\SpongeBot.Admin.Services.Contracts\SpongeBot.Admin.Services.Contracts.csproj" />
       <ProjectReference Include="..\SpongeBot.Admin.Services\SpongeBot.Admin.Services.csproj" />

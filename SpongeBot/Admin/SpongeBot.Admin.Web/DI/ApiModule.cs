@@ -6,6 +6,7 @@ using NgSoftware.SpongeBot.Admin.Web.AutoMapper;
 using NgSoftware.SpongeBot.Admin.Web.Infrastructures;
 using NgSoftware.SpongeBot.Common.Core.Implementations;
 using NgSoftware.SpongeBot.Common.Mvc.Extensions;
+using SpongeBot.Admin.Verifiers.Contracts;
 using Module = NgSoftware.SpongeBot.Common.Mvc.Module;
 using SpongeBotConfiguration = NgSoftware.SpongeBot.Admin.Web.Infrastructures.Configuration.SpongeBotConfiguration;
 
@@ -36,5 +37,6 @@ public class ApiModule : Module
 
         var validatorsAssembly = typeof(AdminValidateService).Assembly;
         services.RegisterImplementationsOf<IAdminValidator>(validatorsAssembly, ServiceLifetime.Scoped);
+        services.RegisterMultipleInterfacesAssignableTo<IVerifier, IVerifier>(ServiceLifetime.Singleton);
     }
 }
