@@ -106,6 +106,10 @@ namespace NgSoftware.SpongeBot.Context.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Name")
+                        .IsUnique()
+                        .HasDatabaseName("IX_Assignment_Name");
+
                     b.ToTable("Assignments", (string)null);
                 });
 

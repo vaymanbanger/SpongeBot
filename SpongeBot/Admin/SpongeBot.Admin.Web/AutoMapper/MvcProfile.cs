@@ -40,7 +40,7 @@ public class MvcProfile : Profile
         CreateMap<AssignmentTableModel, AssignmentTableViewModel>(MemberList.Destination).ReverseMap();
         CreateMap<AssignmentCreateViewModel, AssignmentCreateModel>(MemberList.Destination)
             .ForMember(dest => dest.Picture, opt =>
-                opt.MapFrom((src, dest) =>
+                opt.MapFrom((src, _) =>
             {
                 if (src.PictureFile == null || src.PictureFile.Length == 0)
                 {

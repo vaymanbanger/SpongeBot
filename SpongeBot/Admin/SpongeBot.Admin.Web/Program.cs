@@ -3,7 +3,9 @@ using NgSoftware.SpongeBot.Common.Mvc.Extensions;
 using NgSoftware.SpongeBot.Context;
 using NgSoftware.SpongeBot.Context.Extensions;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Mvc.ApplicationModels;
 using NgSoftware.SpongeBot.Admin.Web.Infrastructures;
+using NgSoftware.SpongeBot.Admin.Web.Infrastructures.Routing;
 
 namespace NgSoftware.SpongeBot.Admin.Web;
 
@@ -25,7 +27,10 @@ public class Program
         }
 
         // Add services to the container.
-        builder.Services.AddControllersWithViews();
+        builder.Services.AddControllersWithViews(opts =>
+        {
+            opts.Conventions.Add(new RouteTokenTransformerConvention(new KebabCaseRouteTransformer()));
+        });
         builder.Services.AddSpongeBotContext(builder.Environment.IsDevelopment());
         builder.Services.RegisterModule<ApiModule>();
         builder.Services.ConfigureAdminServices(builder.Configuration);

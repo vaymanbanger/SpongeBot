@@ -85,7 +85,6 @@ public class AssignmentController : Controller
         model.Id = id;
 
         await SetAssignmentPicture(model, id, cancellationToken);
-        ModelState.Remove("PictureFile");
 
         var requestModel = mapper.Map<AssignmentModel>(model);
         await assignmentService.Update(requestModel, cancellationToken);
