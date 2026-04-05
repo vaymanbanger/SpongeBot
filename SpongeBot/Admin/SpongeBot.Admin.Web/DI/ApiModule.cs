@@ -3,11 +3,11 @@ using Microsoft.Extensions.Logging.Abstractions;
 using NgSoftware.SpongeBot.Admin.Repositories;
 using NgSoftware.SpongeBot.Admin.Services.AutoMapper;
 using NgSoftware.SpongeBot.Admin.Services.Validation;
+using NgSoftware.SpongeBot.Admin.Verifiers.Contracts;
 using NgSoftware.SpongeBot.Admin.Web.AutoMapper;
 using NgSoftware.SpongeBot.Admin.Web.Infrastructures;
 using NgSoftware.SpongeBot.Common.Core.Implementations;
 using NgSoftware.SpongeBot.Common.Mvc.Extensions;
-using SpongeBot.Admin.Verifiers.Contracts;
 using Module = NgSoftware.SpongeBot.Common.Mvc.Module;
 using SpongeBotConfiguration = NgSoftware.SpongeBot.Admin.Web.Infrastructures.Configuration.SpongeBotConfiguration;
 

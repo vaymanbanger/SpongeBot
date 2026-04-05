@@ -1,4 +1,4 @@
-﻿namespace SpongeBot.Admin.Verifiers.Contracts;
+﻿namespace NgSoftware.SpongeBot.Admin.Verifiers.Contracts;
 
 /// <summary>
 /// Сущность верифаера

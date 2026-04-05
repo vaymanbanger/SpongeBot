@@ -1,6 +1,6 @@
-﻿using SpongeBot.Admin.Verifiers.Contracts;
+﻿using NgSoftware.SpongeBot.Admin.Verifiers.Contracts;
 
-namespace SpongeBot.Admin.Verifiers;
+namespace NgSoftware.SpongeBot.Admin.Verifiers;
 
 /// <summary>
 /// Верифаер на покрытие тестами не ниже 88%
