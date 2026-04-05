@@ -55,7 +55,9 @@ public class MvcProfile : Profile
             .ForMember(dest => dest.Picture, opt =>
                 opt.MapFrom(src => src.Picture))
             .ForMember(dest => dest.PictureFile, opt =>
-                opt.Ignore());
+                opt.Ignore())
+            .ForMember(dest => dest.SelectedVerifierIds, opt =>
+                opt.MapFrom(src => src.VerifierIds));
         CreateMap<AssignmentViewModel, AssignmentModel>(MemberList.Destination)
             .ForMember(dest => dest.Picture, opt =>
                 opt.MapFrom(src => src.Picture))

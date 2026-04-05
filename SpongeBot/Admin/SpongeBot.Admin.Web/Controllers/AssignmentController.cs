@@ -101,6 +101,14 @@ public class AssignmentController : Controller
     {
         var model = await assignmentService.GetById(id, cancellationToken);
         var requestModel = mapper.Map<AssignmentViewModel>(model);
+        requestModel.AvailableVerifiers = verifiers
+            .Select(x => new VerifierViewModel
+            {
+                Id = x.Id,
+                Name = x.Name,
+                Icon = x.Icon
+            })
+            .ToList();
 
         return View(requestModel);
     }
