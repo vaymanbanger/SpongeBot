@@ -101,6 +101,11 @@ namespace NgSoftware.SpongeBot.Context.Migrations
                         .HasMaxLength(4095)
                         .HasColumnType("character varying(4095)");
 
+                    b.Property<string>("VerifierIds")
+                        .IsRequired()
+                        .HasMaxLength(4095)
+                        .HasColumnType("character varying(4095)");
+
                     b.Property<int>("WorkDays")
                         .HasColumnType("integer");
 
