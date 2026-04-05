@@ -16,4 +16,9 @@ public class AssignmentTableViewModel : AssignmentBaseViewModel
     /// Список верифаеров, привязанных к заданию
     /// </summary>
     public List<VerifierViewModel> Verifiers { get; set; } = new();
+
+    /// <summary>
+    /// Список идентификаторов верифаеров, полученных из сервиса
+    /// </summary>
+    public List<Guid> VerifierIds { get; set; } = new();
 }

@@ -59,7 +59,8 @@ public class MvcProfile : Profile
         CreateMap<AssignmentViewModel, AssignmentModel>(MemberList.Destination)
             .ForMember(dest => dest.Picture, opt =>
                 opt.MapFrom(src => src.Picture))
-            .ForMember(dest => dest.VerifierIds, opt => opt.Ignore());
+            .ForMember(dest => dest.VerifierIds, opt =>
+                opt.MapFrom(src => src.SelectedVerifierIds));
         CreateMap<AssignmentServiceTableModel, AssignmentTableViewModel>(MemberList.Destination).ReverseMap();
     }
 }

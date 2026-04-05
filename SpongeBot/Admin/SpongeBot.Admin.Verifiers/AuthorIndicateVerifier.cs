@@ -5,7 +5,7 @@ namespace NgSoftware.SpongeBot.Admin.Verifiers;
 /// <summary>
 /// Верифаер на наличие указания автора и задания
 /// </summary>
-public class AuthorIndicateVerifier : IVerifier
+public class AuthorIndicateVerifier : IVerifier, IVerifiersAnchor
 {
     /// <summary>
     /// Уникальный идентификатор

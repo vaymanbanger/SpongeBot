@@ -1,4 +1,5 @@
 ﻿using NgSoftware.SpongeBot.Admin.Web.Attributes;
+using NgSoftware.SpongeBot.Admin.Web.Models.Verifier;
 using NgSoftware.SpongeBot.Context.Entities.Contracts;
 
 namespace NgSoftware.SpongeBot.Admin.Web.Models.Assignment;
@@ -24,4 +25,14 @@ public class AssignmentCreateViewModel : AssignmentBaseViewModel
     /// </summary>
     [StringLengthWithConstants(EntityConstants.IconLength)]
     public string? Icon { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Выбранные верифаеры
+    /// </summary>
+    public List<Guid> SelectedVerifierIds { get; set; } = [];
+
+    /// <summary>
+    /// Все верифаеры
+    /// </summary>
+    public List<VerifierViewModel> AvailableVerifiers { get; set; } = [];
 }
