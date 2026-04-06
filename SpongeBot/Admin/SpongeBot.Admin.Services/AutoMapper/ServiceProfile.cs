@@ -43,14 +43,20 @@ public class ServiceProfile : Profile
         CreateMap<AddGroupRequest, AddGroupRequestModel>(MemberList.Destination).ReverseMap();
         CreateMap<CreateAddGroupRequestModel, AddGroupRequest>(MemberList.Source);
 
-        CreateMap<AssignmentTableModel, AssignmentServiceTableModel>(MemberList.Destination);
+        CreateMap<AssignmentTableModel, AssignmentServiceTableModel>(MemberList.Destination)
+            .ForMember(dest => dest.VerifierIds,
+                opt => opt.MapFrom(src => src.VerifierIds));
         CreateMap<Assignment, AssignmentModel>(MemberList.Destination)
             .ForMember(dest => dest.Picture,
                 opt => opt.MapFrom(src => src.Picture))
+            .ForMember(dest => dest.VerifierIds,
+                opt => opt.MapFrom(src => src.VerifierIds))
             .ReverseMap();
         CreateMap<AssignmentModelFilter, AssignmentFilter>();
         CreateMap<AssignmentCreateModel, Assignment>(MemberList.Source)
             .ForMember(dest => dest.Picture,
-                opt => opt.MapFrom(src => src.Picture));
+                opt => opt.MapFrom(src => src.Picture))
+            .ForMember(dest => dest.VerifierIds,
+                opt => opt.MapFrom(src => src.VerifierIds));
     }
 }

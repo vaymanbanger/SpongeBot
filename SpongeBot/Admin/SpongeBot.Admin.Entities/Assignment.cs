@@ -41,4 +41,9 @@ public class Assignment : BaseAuditEntity
     /// Иконка задания
     /// </summary>
     public string? Icon { get; set; } = string.Empty;
+
+    /// <summary>
+    /// ID привязанных верифаеров
+    /// </summary>
+    public List<Guid> VerifierIds { get; set; } = [];
 }

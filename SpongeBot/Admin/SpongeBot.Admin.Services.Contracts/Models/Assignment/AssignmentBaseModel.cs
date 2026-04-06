@@ -19,4 +19,9 @@ public class AssignmentBaseModel
     /// Описание
     /// </summary>
     public string Description { get; set; } = string.Empty;
+
+    /// <summary>
+    /// ID привязанных верифаеров
+    /// </summary>
+    public List<Guid> VerifierIds { get; set; } = [];
 }

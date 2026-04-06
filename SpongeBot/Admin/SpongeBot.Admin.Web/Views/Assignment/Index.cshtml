@@ -58,7 +58,23 @@
                     @assignment.Name
                 </a>
             </td>
-            <td>@assignment.Checklist</td>
+            <td>
+                @if (assignment.Verifiers.Any())
+                {
+                    <div class="d-flex gap-1 flex-wrap">
+                        @foreach (var verifier in assignment.Verifiers)
+                        {
+                            <span class="badge bg-light text-dark border" title="@verifier.Name">
+                                @verifier.Icon @verifier.Name
+                            </span>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <span class="text-muted small">—</span>
+                }
+            </td>
             <td>@assignment.Description</td>
             @if (isActiveTab)
             {

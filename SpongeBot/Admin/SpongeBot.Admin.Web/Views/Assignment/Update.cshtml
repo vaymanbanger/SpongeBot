@@ -76,30 +76,29 @@
             </div>
 
             <div class="row mb-3 align-items-start">
-                <label class="col-sm-2 col-form-label">Требования к заданию</label>
+                <label class="col-sm-2 col-form-label">Верифаеры (требования)</label>
                 <div class="col-sm-6">
                     <div class="border rounded p-0">
                         <div class="list-group list-group-flush">
-                            <label class="list-group-item d-flex align-items-center mb-0">
-                                <input type="checkbox" class="form-check-input me-2" style="margin-top: 0;">
-                                Присутствует README.md
-                            </label>
-                            <label class="list-group-item d-flex align-items-center mb-0">
-                                <input type="checkbox" class="form-check-input me-2" style="margin-top: 0;">
-                                Указаны автор и задание
-                            </label>
-                            <label class="list-group-item d-flex align-items-center mb-0">
-                                <input type="checkbox" class="form-check-input me-2" style="margin-top: 0;">
-                                Проект компилируется
-                            </label>
-                            <label class="list-group-item d-flex align-items-center mb-0">
-                                <input type="checkbox" class="form-check-input me-2" style="margin-top: 0;">
-                                Покрытие тестами не ниже 88%
-                            </label>
-                            <label class="list-group-item d-flex align-items-center mb-0">
-                                <input type="checkbox" class="form-check-input me-2" style="margin-top: 0;">
-                                Нет ошибок линтера
-                            </label>
+                            @if (Model.AvailableVerifiers.Any())
+                            {
+                                @foreach (var verifier in Model.AvailableVerifiers)
+                                {
+                                    <label class="list-group-item d-flex align-items-center mb-0">
+                                        <input type="checkbox"
+                                               name="SelectedVerifierIds"
+                                               value="@verifier.Id"
+                                               class="form-check-input me-2"
+                                               style="margin-top: 0;"
+                                               @(Model.SelectedVerifierIds.Contains(verifier.Id) ? "checked" : "") />
+                                        @verifier.Icon @verifier.Name
+                                    </label>
+                                }
+                            }
+                            else
+                            {
+                                <div class="list-group-item text-muted small">Нет доступных верифаеров</div>
+                            }
                         </div>
                     </div>
                 </div>

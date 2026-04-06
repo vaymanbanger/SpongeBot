@@ -1,10 +1,12 @@
-﻿using AutoMapper;
+using AutoMapper;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using NgSoftware.SpongeBot.Admin.Services.Contracts;
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.Assignment;
+using NgSoftware.SpongeBot.Admin.Verifiers.Contracts;
 using NgSoftware.SpongeBot.Admin.Web.Filters;
 using NgSoftware.SpongeBot.Admin.Web.Models.Assignment;
+using NgSoftware.SpongeBot.Admin.Web.Models.Verifier;
 
 namespace NgSoftware.SpongeBot.Admin.Web.Controllers;
 
@@ -17,14 +19,17 @@ public class AssignmentController : Controller
 {
     private readonly IAssignmentService assignmentService;
     private readonly IMapper mapper;
+    private readonly IEnumerable<IVerifier> verifiers;
 
     /// <summary>
     /// Инициализирует новый экземпляр <see cref="AssignmentController"/>
     /// </summary>
-    public AssignmentController(IAssignmentService assignmentService, IMapper mapper)
+    public AssignmentController(IAssignmentService assignmentService, IMapper mapper,
+        IEnumerable<IVerifier> verifiers)
     {
         this.assignmentService = assignmentService;
         this.mapper = mapper;
+        this.verifiers = verifiers;
     }
 
     /// <summary>
@@ -36,6 +41,11 @@ public class AssignmentController : Controller
         var models = await assignmentService.GetAll(filter, cancellationToken);
         var assignments = mapper.Map<IReadOnlyCollection<AssignmentTableViewModel>>(models);
 
+        foreach (var viewModel in assignments)
+        {
+            viewModel.Verifiers = MapVerifiers(viewModel.VerifierIds);
+        }
+
         return View(nameof(Index), assignments);
     }
 
@@ -45,7 +55,10 @@ public class AssignmentController : Controller
     [HttpGet("create")]
     public IActionResult Create()
     {
-        var model = new AssignmentCreateViewModel();
+        var model = new AssignmentCreateViewModel
+        {
+            AvailableVerifiers = MapAllVerifiers()
+        };
 
         return View(model);
     }
@@ -58,6 +71,7 @@ public class AssignmentController : Controller
     public async Task<IActionResult> Create(AssignmentCreateViewModel model, CancellationToken cancellationToken)
     {
         var requestModel = mapper.Map<AssignmentCreateModel>(model);
+        requestModel.VerifierIds = model.SelectedVerifierIds;
         await assignmentService.Create(requestModel, cancellationToken);
 
         return RedirectToAction(nameof(Index));
@@ -71,6 +85,7 @@ public class AssignmentController : Controller
     {
         var model = await assignmentService.GetById(id, cancellationToken);
         var requestModel = mapper.Map<AssignmentViewModel>(model);
+        requestModel.AvailableVerifiers = MapAllVerifiers();
 
         return View(requestModel);
     }
@@ -112,6 +127,11 @@ public class AssignmentController : Controller
         var models = await assignmentService.GetAll(filter, cancellationToken);
         var assignments = mapper.Map<IReadOnlyCollection<AssignmentTableViewModel>>(models);
 
+        foreach (var viewModel in assignments)
+        {
+            viewModel.Verifiers = MapVerifiers(viewModel.VerifierIds);
+        }
+
         return View(nameof(Index), assignments);
     }
 
@@ -124,6 +144,33 @@ public class AssignmentController : Controller
         await assignmentService.Recover(id, cancellationToken);
 
         return RedirectToAction(nameof(Index));
+    }
+
+    private List<VerifierViewModel> MapVerifiers(IEnumerable<Guid> ids)
+    {
+        var lookup = verifiers.ToDictionary(v => v.Id);
+
+        return ids
+            .Where(lookup.ContainsKey)
+            .Select(id => new VerifierViewModel
+            {
+                Id = id,
+                Name = lookup[id].Name,
+                Icon = lookup[id].Icon
+            })
+            .ToList();
+    }
+
+    private List<VerifierViewModel> MapAllVerifiers()
+    {
+        return verifiers
+            .Select(x => new VerifierViewModel
+            {
+                Id = x.Id,
+                Name = x.Name,
+                Icon = x.Icon
+            })
+            .ToList();
     }
 
     private async Task SetAssignmentPicture(AssignmentViewModel model, int id, CancellationToken cancellationToken)

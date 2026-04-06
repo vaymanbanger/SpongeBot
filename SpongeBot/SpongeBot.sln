@@ -55,6 +55,10 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution 
 		Directory.Packages.props = Directory.Packages.props
 	EndProjectSection
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpongeBot.Admin.Verifiers.Contracts", "Admin\SpongeBot.Admin.Verifiers.Contracts\SpongeBot.Admin.Verifiers.Contracts.csproj", "{85827B31-6FD6-4DE3-ABDE-B9710F2A9730}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpongeBot.Admin.Verifiers", "Admin\SpongeBot.Admin.Verifiers\SpongeBot.Admin.Verifiers.csproj", "{9DADEA23-377D-47AE-B43B-B5FC0F3E148B}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -137,6 +141,14 @@ Global
 		{A2F06544-5E46-4475-957C-BF623B8CF466}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{A2F06544-5E46-4475-957C-BF623B8CF466}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{A2F06544-5E46-4475-957C-BF623B8CF466}.Release|Any CPU.Build.0 = Release|Any CPU
+		{85827B31-6FD6-4DE3-ABDE-B9710F2A9730}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{85827B31-6FD6-4DE3-ABDE-B9710F2A9730}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{85827B31-6FD6-4DE3-ABDE-B9710F2A9730}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{85827B31-6FD6-4DE3-ABDE-B9710F2A9730}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9DADEA23-377D-47AE-B43B-B5FC0F3E148B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9DADEA23-377D-47AE-B43B-B5FC0F3E148B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9DADEA23-377D-47AE-B43B-B5FC0F3E148B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9DADEA23-377D-47AE-B43B-B5FC0F3E148B}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -161,6 +173,8 @@ Global
 		{64493DED-A20A-43B1-A4AD-3788A89602D2} = {FA2B99A9-9C3D-4EC4-930B-BD954C92AB0E}
 		{611E3240-71D5-47DE-A5A9-96EFD0DC9DB7} = {FA2B99A9-9C3D-4EC4-930B-BD954C92AB0E}
 		{A2F06544-5E46-4475-957C-BF623B8CF466} = {FA2B99A9-9C3D-4EC4-930B-BD954C92AB0E}
+		{85827B31-6FD6-4DE3-ABDE-B9710F2A9730} = {FA2B99A9-9C3D-4EC4-930B-BD954C92AB0E}
+		{9DADEA23-377D-47AE-B43B-B5FC0F3E148B} = {FA2B99A9-9C3D-4EC4-930B-BD954C92AB0E}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {AD07C31A-E2F6-4666-85F0-CE96022B2E15}
