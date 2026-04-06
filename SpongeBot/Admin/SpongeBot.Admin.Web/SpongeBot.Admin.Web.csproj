@@ -26,8 +26,4 @@
       </PackageReference>
     </ItemGroup>
 
-    <ItemGroup>
-      <_ContentIncludedByDefault Remove="Pages\Assignment\Index.cshtml" />
-    </ItemGroup>
-
 </Project>

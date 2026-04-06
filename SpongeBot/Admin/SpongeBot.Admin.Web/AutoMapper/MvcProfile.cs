@@ -41,16 +41,16 @@ public class MvcProfile : Profile
         CreateMap<AssignmentCreateViewModel, AssignmentCreateModel>(MemberList.Destination)
             .ForMember(dest => dest.Picture, opt =>
                 opt.MapFrom((src, _) =>
-            {
-                if (src.PictureFile == null || src.PictureFile.Length == 0)
                 {
-                    return null;
-                }
+                    if (src.PictureFile == null || src.PictureFile.Length == 0)
+                    {
+                        return null;
+                    }
 
-                using var memoryStream = new MemoryStream();
-                src.PictureFile.CopyTo(memoryStream);
-                return memoryStream.ToArray();
-            }));
+                    using var memoryStream = new MemoryStream();
+                    src.PictureFile.CopyTo(memoryStream);
+                    return memoryStream.ToArray();
+                }));
         CreateMap<AssignmentModel, AssignmentViewModel>(MemberList.Destination)
             .ForMember(dest => dest.Picture, opt =>
                 opt.MapFrom(src => src.Picture))

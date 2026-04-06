@@ -50,10 +50,16 @@ public class AssignmentConfiguration : IEntityTypeConfiguration<Assignment>
                 str => string.IsNullOrWhiteSpace(str)
                     ? new List<Guid>()
                     : str.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-                        .Select(Guid.Parse)
+                        .Select(ToGuid)
+                        .Where(g => g != Guid.Empty)
                         .ToList()
             )
             .IsRequired()
             .HasMaxLength(EntityConstants.LongLength);
+    }
+
+    private static Guid ToGuid(string input)
+    {
+        return Guid.TryParse(input, out var guid) ? guid : Guid.Empty;
     }
 }
