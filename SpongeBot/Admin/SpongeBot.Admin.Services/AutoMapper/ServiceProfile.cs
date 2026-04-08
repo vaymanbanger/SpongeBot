@@ -32,11 +32,10 @@ public class ServiceProfile : Profile
         CreateMap<GroupWithLearnersCount, GroupModelWithLearnersCount>(MemberList.Destination).ReverseMap();
         CreateMap<GroupModel, GroupCreateModel>(MemberList.Destination).ReverseMap();
 
-        CreateMap<GroupLearnerCreateModel, Learner>(MemberList.Destination);
-        CreateMap<Learner, LearnerServiceTableModel>(MemberList.Destination);
-        CreateMap<Learner, LearnerModelWithId>(MemberList.Destination).ReverseMap();
-        CreateMap<LearnerModelFilter, LearnerFilter>(MemberList.Destination);
-        CreateMap<Learner, LearnerCreateModel>(MemberList.Destination).ReverseMap();
+        CreateMap<Learner, LearnerCreateModel>(MemberList.Destination);
+        CreateMap<LearnerCreateModel, Learner>(MemberList.Source);
+        CreateMap<Learner, GroupMember>(MemberList.Destination)
+            .ForMember(x => x.IsDeleted, opt => opt.MapFrom(x => x.DeletedAt != null));
 
         CreateMap<AddGroupRequestTableModel, AddGroupRequestServiceTableModel>(MemberList.Destination);
         CreateMap<AddGroupRequestModelFilter, AddGroupRequestFilter>();

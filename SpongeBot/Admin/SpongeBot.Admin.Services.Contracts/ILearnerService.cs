@@ -3,32 +3,37 @@ using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.Learner;
 namespace NgSoftware.SpongeBot.Admin.Services.Contracts;
 
 /// <summary>
-/// Сервис для работы со студентами групп
+/// Интерфейс сервиса для работы с учениками
 /// </summary>
 public interface ILearnerService
 {
     /// <summary>
-    /// Получить всех студентов группы
+    /// Возвращает список <see cref="GroupMember"/> по идентификатору группы
     /// </summary>
-    Task<IReadOnlyCollection<LearnerServiceTableModel>> GetAll(int id, LearnerModelFilter filter, CancellationToken cancellationToken);
+    Task<IReadOnlyCollection<GroupMember>> GetAllByGroupIdAsync(int groupId, CancellationToken cancellationToken);
 
     /// <summary>
-    /// Добавить студента в группу
+    /// Возвращает <see cref="GroupMember"/> по идентификатору
     /// </summary>
-    Task<LearnerServiceTableModel> Create(GroupLearnerCreateModel model, CancellationToken cancellationToken);
+    Task<GroupMember> GetByIdAsync(int id, CancellationToken cancellationToken);
 
     /// <summary>
-    /// Обновить информацию о студенте
+    /// Добавляет <see cref="GroupMember"/>
     /// </summary>
-    Task<LearnerServiceTableModel> Update(LearnerModelWithId model, CancellationToken cancellationToken);
+    Task<GroupMember> CreateAsync(LearnerCreateModel model, CancellationToken cancellationToken);
 
     /// <summary>
-    /// Удалить студента
+    /// Редактирует <see cref="GroupMember"/>
     /// </summary>
-    Task Delete(int id, CancellationToken cancellationToken);
+    Task<GroupMember> UpdateAsync(LearnerEditModel model, CancellationToken cancellationToken);
 
     /// <summary>
-    /// Восстановить удалённого студента
+    /// Удаляет <see cref="GroupMember"/> по идентификатору
     /// </summary>
-    Task Recover(int id, CancellationToken cancellationToken);
+    Task DeleteAsync(int id, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Восстанавливает <see cref="GroupMember"/> по идентификатору
+    /// </summary>
+    Task RecoverAsync(int id, CancellationToken cancellationToken);
 }

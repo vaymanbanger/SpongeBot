@@ -1,20 +1,19 @@
 using NgSoftware.SpongeBot.Admin.Entities;
-using NgSoftware.SpongeBot.Admin.Repositories.Contracts.Models;
 
 namespace NgSoftware.SpongeBot.Admin.Repositories.Contracts.ReadRepositories;
 
 /// <summary>
-/// Репозиторий на чтение <see cref="Learner"/>
+/// Репозиторий чтения сущности <see cref="Learner"/>
 /// </summary>
 public interface ILearnerReadRepository
 {
     /// <summary>
-    /// Получить всех студентов
+    /// Получает коллекцию <see cref="Learner"/> по id группы
     /// </summary>
-    Task<IReadOnlyCollection<Learner>> GetAll(int id, LearnerFilter filter, CancellationToken cancellationToken);
+    Task<IReadOnlyCollection<Learner>> GetAllByGroupIdAsync(int groupId, CancellationToken cancellationToken);
 
     /// <summary>
-    /// Найти студента по идентификатору
+    /// Получает <see cref="Learner"/> по идентификатору
     /// </summary>
-    Task<Learner?> GetById(int id, CancellationToken cancellationToken);
+    Task<Learner?> GetByIdAsync(int id, CancellationToken cancellationToken);
 }

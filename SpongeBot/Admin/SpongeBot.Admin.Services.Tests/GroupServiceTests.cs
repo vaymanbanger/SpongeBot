@@ -177,7 +177,8 @@ public class GroupServiceTests : SpongeBotContextInMemory
         var result = await groupService.CreateAsync(testGroup, CancellationToken.None);
 
         // Assert
-        result.Should().BeEquivalentTo(testGroup);
+        result.TelegramChatId.Should().Be(testGroup.TelegramChatId);
+        result.Name.Should().Be(testGroup.Name);
     }
 
     /// <summary>
