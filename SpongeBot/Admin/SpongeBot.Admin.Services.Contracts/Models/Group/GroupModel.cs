@@ -11,11 +11,6 @@ public class GroupModel : GroupBaseModel
     public int Id { get; set; }
 
     /// <summary>
-    /// Внешний уникальный идентификатор группы
-    /// </summary>
-    public Guid ExternalId { get; set; }
-
-    /// <summary>
     /// Навигационное свойство: список учеников
     /// </summary>
     public ICollection<Entities.Learner> Learners { get; set; } = new List<Entities.Learner>();
