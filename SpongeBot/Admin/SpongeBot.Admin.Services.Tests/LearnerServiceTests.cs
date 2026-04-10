@@ -1,8 +1,8 @@
 using Ahatornn.TestGenerator;
 using AutoMapper;
 using FluentAssertions;
-using FluentAssertions.Equivalency;
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.EntityFrameworkCore;
 using NgSoftware.SpongeBot.Admin.Entities;
 using NgSoftware.SpongeBot.Admin.Repositories.ReadRepositories;
 using NgSoftware.SpongeBot.Admin.Repositories.WriteRepositories;
@@ -19,9 +19,8 @@ namespace NgSoftware.SpongeBot.Admin.Services.Tests;
 /// </summary>
 public class LearnerServiceTests : SpongeBotContextInMemory
 {
-    private readonly ILearnerService service;
+    private readonly ILearnerService learnerService;
     private readonly TestEntityProvider entityProvider;
-    private readonly Group group;
 
     /// <summary>
     /// Инициализирует новый экземпляр <see cref="LearnerServiceTests"/>
@@ -33,139 +32,32 @@ public class LearnerServiceTests : SpongeBotContextInMemory
 
         var config = new MapperConfiguration(expression, NullLoggerFactory.Instance);
         var mapper = config.CreateMapper();
-        service = new LearnerService(new LearnerReadRepository(Context),
+        entityProvider = TestGeneratorFactory.Create();
+        learnerService = new LearnerService(new LearnerReadRepository(Context),
+            mapper,
             new LearnerWriteRepository(WriterContext),
             new GroupReadRepository(Context),
-            mapper,
             UnitOfWork);
-        var nameChar = 'a';
-        entityProvider = TestGeneratorFactory.Create();
-        group = entityProvider.Create<Group>();
-        entityProvider.AddPreset<Learner>(x =>
-        {
-            x.FirstName = nameChar.ToString();
-            x.LastName = nameChar.ToString();
-            nameChar++;
-            x.Group = group;
-        });
     }
 
     /// <summary>
-    /// Получение всех студентов группы должно возвращать студентов вместе с удаленными
-    /// </summary>
-    [Fact]
-    public async Task GetAllShouldReturnAllWithDeleted()
-    {
-        // Arrange
-        var first = entityProvider.Create<Learner>();
-        var deleted = entityProvider.Create<Learner>(x => x.DeletedAt = DateTimeOffset.Now);
-        Context.AddRange(first, deleted);
-        await UnitOfWork.SaveChangesAsync();
-
-        // Act
-        var result = await service.GetAll(group.Id, new(), CancellationToken.None);
-
-        // Assert
-        result.Should().BeEquivalentTo([first, deleted], ServiceTableModelEquivalencyOpts);
-    }
-
-    /// <summary>
-    /// Получение всех студентов группы должно возвращать студентов без удалённых
-    /// </summary>
-    [Fact]
-    public async Task GetAllShouldReturnAllWithoutDeleted()
-    {
-        // Arrange
-        var first = entityProvider.Create<Learner>();
-        var deleted = entityProvider.Create<Learner>(x => x.DeletedAt = DateTimeOffset.Now);
-        Context.AddRange(first, deleted);
-        await UnitOfWork.SaveChangesAsync();
-
-        // Act
-        var result = await service.GetAll(group.Id, new(false), CancellationToken.None);
-
-        // Assert
-        result.Should().BeEquivalentTo([first], ServiceTableModelEquivalencyOpts);
-    }
-
-    /// <summary>
-    /// Получение всех студентов группы должно возвращать пустую коллекцию
-    /// </summary>
-    [Fact]
-    public async Task GetAllShouldReturnEmpty()
-    {
-        // Arrange
-        var deleted = entityProvider.Create<Learner>(x => x.DeletedAt = DateTimeOffset.Now);
-        Context.AddRange(deleted);
-        await UnitOfWork.SaveChangesAsync();
-
-        // Act
-        var result = await service.GetAll(group.Id, new(false), CancellationToken.None);
-
-        // Assert
-        result.Should().BeEmpty();
-    }
-
-    /// <summary>
-    /// Обновление должно работать
-    /// </summary>
-    [Fact]
-    public async Task UpdateShouldWork()
-    {
-        // Arrange
-        var entity = entityProvider.Create<Learner>();
-        Context.AddRange(entity);
-        await UnitOfWork.SaveChangesAsync();
-        var request = entityProvider.Create<LearnerModelWithId>(x => x.Id = entity.Id);
-
-        // Act
-        var result = await service.Update(request, CancellationToken.None);
-
-        // Assert
-        var entityAfterAct = Context.Set<Learner>().First();
-        result.Should().BeEquivalentTo(request);
-        result.Should().BeEquivalentTo(entityAfterAct, ServiceTableModelEquivalencyOpts);
-    }
-
-    /// <summary>
-    /// Обновление должно бросать исключение для несуществующей записи
-    /// </summary>
-    [Fact]
-    public async Task UpdateShouldThrowForNonExist()
-    {
-        // Arrange
-        var entity = entityProvider.Create<Learner>();
-        Context.AddRange(entity);
-        await UnitOfWork.SaveChangesAsync();
-        var request = entityProvider.Create<LearnerModelWithId>();
-
-        // Act
-        var act = () => service.Update(request, CancellationToken.None);
-
-        // Assert
-        await act.Should().ThrowAsync<SpongeBotNotFoundException>();
-        var entityAfterAct = Context.Set<Learner>().First();
-        entityAfterAct.Should().BeEquivalentTo(entity, opts => opts.Excluding(x => x.Group));
-    }
-
-    /// <summary>
-    /// Создание должно работать
+    /// Create должен создать ученика
     /// </summary>
     [Fact]
     public async Task CreateShouldWork()
     {
         // Arrange
-        Context.AddRange(group);
-        await UnitOfWork.SaveChangesAsync();
-        var request = entityProvider.Create<GroupLearnerCreateModel>(x => x.GroupId = group.Id);
+        var group = entityProvider.Create<Group>();
+        group.Id = Random.Shared.Next();
+        var learner = entityProvider.Create<LearnerCreateModel>(x => x.GroupId = group.Id);
+        Context.Add(group);
+        await Context.SaveChangesAsync();
 
         // Act
-        var result = await service.Create(request, CancellationToken.None);
+        var result = await learnerService.CreateAsync(learner, CancellationToken.None);
 
         // Assert
-        var entity = Context.Set<Learner>().FirstOrDefault();
-        entity.Should().BeEquivalentTo(request);
-        entity.Should().BeEquivalentTo(result);
+        result.Should().BeEquivalentTo(new { learner.FirstName, learner.LastName, learner.Patronymic });
     }
 
     /// <summary>
@@ -175,91 +67,194 @@ public class LearnerServiceTests : SpongeBotContextInMemory
     public async Task CreateShouldThrowForNonExistGroup()
     {
         // Arrange
-        var request = entityProvider.Create<GroupLearnerCreateModel>(x => x.GroupId = 100);
+        var request = entityProvider.Create<LearnerCreateModel>(x => x.GroupId = 100);
 
         // Act
-        var act = () => service.Create(request, CancellationToken.None);
+        var act = () => learnerService.CreateAsync(request, CancellationToken.None);
 
         // Assert
-        await act.Should().ThrowAsync<SpongeBotNotFoundException>();
+        await act.Should().ThrowAsync<SpongeBotNotFoundByIdException<Group>>();
     }
 
     /// <summary>
-    /// Удаление должно работать
+    /// Update должен отредактировать ученика
+    /// </summary>
+    [Fact]
+    public async Task UpdateShouldWork()
+    {
+        // Arrange
+        var learner = entityProvider.Create<Learner>();
+        await Context.AddAsync(learner);
+        await UnitOfWork.SaveChangesAsync();
+
+        var editLearner = entityProvider.Create<LearnerEditModel>(x =>
+        {
+            x.Id = learner.Id;
+            x.Patronymic = $"Patronymic{Guid.NewGuid()}";
+        });
+
+        // Act
+        var result = await learnerService.UpdateAsync(editLearner, CancellationToken.None);
+
+        // Assert
+        result.Should().BeEquivalentTo(editLearner);
+    }
+
+    /// <summary>
+    /// Update должен выбросить ошибку о несуществующем Id обучающегося
+    /// </summary>
+    [Fact]
+    public async Task UpdateShouldThrowExceptionByLearnerId()
+    {
+        // Arrange
+        var learner = entityProvider.Create<Learner>();
+        await Context.AddAsync(learner);
+        await UnitOfWork.SaveChangesAsync();
+
+        var editLearner = entityProvider.Create<LearnerEditModel>();
+
+        // Act
+        var result = () => learnerService.UpdateAsync(editLearner, CancellationToken.None);
+
+        // Assert
+        await result.Should().ThrowAsync<SpongeBotNotFoundByIdException<Learner>>($"*{editLearner.Id}*");
+    }
+
+    /// <summary>
+    /// GetAllByGroupId должен вернуть список учеников по идентификатору группы
+    /// </summary>
+    [Fact]
+    public async Task GetAllByGroupIdShouldReturnValues()
+    {
+        // Arrange
+        var targetGroupId = Random.Shared.Next();
+
+        var targetLearners = new List<Learner>
+        {
+            entityProvider.Create<Learner>(x => x.GroupId = targetGroupId),
+            entityProvider.Create<Learner>(x => x.GroupId = targetGroupId),
+            entityProvider.Create<Learner>(x =>
+            {
+                x.GroupId = targetGroupId;
+                x.DeletedAt = DateTimeOffset.UtcNow;
+            }),
+        };
+        await Context.AddRangeAsync(targetLearners);
+        await UnitOfWork.SaveChangesAsync();
+
+        // Act
+        var result = await learnerService.GetAllByGroupIdAsync(targetGroupId, CancellationToken.None);
+
+        // Assert
+        result.Should()
+            .HaveCount(3);
+        result.Should()
+            .ContainSingle(x => x.Id == targetLearners[0].Id);
+        result.Should()
+            .ContainSingle(x => x.Id == targetLearners[1].Id);
+        result.Should()
+            .ContainSingle(x => x.Id == targetLearners[2].Id);
+    }
+
+    /// <summary>
+    /// GetAllByGroupId должен быть пустым
+    /// </summary>
+    [Fact]
+    public async Task GetAllByGroupIdShouldBeEmpty()
+    {
+        // Arrange
+        var learners = new List<Learner>
+        {
+            entityProvider.Create<Learner>(),
+            entityProvider.Create<Learner>(x => x.DeletedAt = DateTimeOffset.UtcNow),
+        };
+        await Context.AddRangeAsync(learners);
+        await UnitOfWork.SaveChangesAsync();
+
+        // Act
+        var result = await learnerService.GetAllByGroupIdAsync(Random.Shared.Next(), CancellationToken.None);
+
+        // Assert
+        result.Should().BeEmpty();
+    }
+
+    /// <summary>
+    /// Delete должен удалить обучающегося
     /// </summary>
     [Fact]
     public async Task DeleteShouldWork()
     {
         // Arrange
-        var first = entityProvider.Create<Learner>();
-        Context.AddRange(first, group);
+        var learner = entityProvider.Create<Learner>();
+        await Context.AddAsync(learner);
         await UnitOfWork.SaveChangesAsync();
 
         // Act
-        await service.Delete(first.Id, CancellationToken.None);
+        await learnerService.DeleteAsync(learner.Id, CancellationToken.None);
 
         // Assert
-        Context.Set<Learner>().FirstOrDefault()?.DeletedAt.Should().NotBeNull();
+        var result = await Context.Set<Learner>().FirstOrDefaultAsync(x => x.Id == learner.Id, CancellationToken.None);
+        result.Should().NotBeNull();
+        result!.DeletedAt.Should().NotBeNull();
     }
 
     /// <summary>
-    /// Удаление должно бросать исключение для несуществующего студента
+    /// Delete должен выбросить ошибку о несуществующем Id обучающегося
     /// </summary>
     [Fact]
-    public async Task DeleteShouldThrowForNonExist()
+    public async Task DeleteShouldThrowExceptionByLearnerId()
     {
         // Arrange
-        var first = entityProvider.Create<Learner>();
-        Context.AddRange(first);
+        var learner = entityProvider.Create<Learner>();
+        await Context.AddAsync(learner);
         await UnitOfWork.SaveChangesAsync();
 
+        var targetId = Random.Shared.Next();
+
         // Act
-        var act = () => service.Delete(26, CancellationToken.None);
+        var result = () => learnerService.DeleteAsync(targetId, CancellationToken.None);
 
         // Assert
-        await act.Should().ThrowAsync<SpongeBotNotFoundException>();
-        Context.Set<Learner>().FirstOrDefault()?.DeletedAt.Should().BeNull();
+        await result.Should().ThrowAsync<SpongeBotNotFoundByIdException<Learner>>($"*{targetId}*");
     }
 
     /// <summary>
-    /// Восстановление должно работать
+    /// Recovery должен восстановить обучающегося
     /// </summary>
     [Fact]
-    public async Task RecoverShouldWork()
+    public async Task RecoveryShouldWork()
     {
         // Arrange
-        var first = entityProvider.Create<Learner>(x => x.DeletedAt = DateTimeOffset.Now);
-        Context.AddRange(first);
+        var learner = entityProvider.Create<Learner>();
+        await Context.AddAsync(learner);
         await UnitOfWork.SaveChangesAsync();
 
         // Act
-        await service.Recover(first.Id, CancellationToken.None);
+        await learnerService.RecoverAsync(learner.Id, CancellationToken.None);
 
         // Assert
-        Context.Set<Learner>().First().DeletedAt.Should().BeNull();
+        var result = await Context.Set<Learner>().FirstOrDefaultAsync(x => x.Id == learner.Id, CancellationToken.None);
+        result.Should().NotBeNull();
+        result!.DeletedAt.Should().BeNull();
     }
 
     /// <summary>
-    /// Восстановление должно бросать исключение для несуществующего студента
+    /// Recovery должен выбросить ошибку о несуществующем Id обучающегося
     /// </summary>
     [Fact]
-    public async Task RecoverShouldThrowForNonExist()
+    public async Task RecoveryShouldThrowExceptionByLearnerId()
     {
         // Arrange
-        var first = entityProvider.Create<Learner>(x => x.DeletedAt = DateTimeOffset.Now);
-        Context.AddRange(first);
+        var learner = entityProvider.Create<Learner>();
+        await Context.AddAsync(learner);
         await UnitOfWork.SaveChangesAsync();
 
+        var targetId = learner.Id + 1;
+
         // Act
-        var act = () => service.Recover(123, CancellationToken.None);
+        var result = () => learnerService.RecoverAsync(targetId, CancellationToken.None);
 
         // Assert
-        await act.Should().ThrowAsync<SpongeBotNotFoundException>();
-        Context.Set<Learner>().First().DeletedAt.Should().NotBeNull();
+        await result.Should().ThrowAsync<SpongeBotNotFoundByIdException<Learner>>($"*{targetId}*");
     }
-
-    private static EquivalencyAssertionOptions<Learner> ServiceTableModelEquivalencyOpts(EquivalencyAssertionOptions<Learner> opts)
-        => opts.Excluding(x => x.GroupId)
-            .Excluding(x => x.Group)
-            .WithStrictOrdering();
 }

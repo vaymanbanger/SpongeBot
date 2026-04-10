@@ -1,6 +1,5 @@
 using AutoMapper;
 using NgSoftware.SpongeBot.Admin.Entities;
-using NgSoftware.SpongeBot.Admin.Repositories.Contracts.Models;
 using NgSoftware.SpongeBot.Admin.Repositories.Contracts.ReadRepositories;
 using NgSoftware.SpongeBot.Admin.Repositories.Contracts.WriteRepositories;
 using NgSoftware.SpongeBot.Admin.Services.Contracts;
@@ -12,62 +11,87 @@ using NgSoftware.SpongeBot.Context.Contracts;
 namespace NgSoftware.SpongeBot.Admin.Services;
 
 /// <inheritdoc cref="ILearnerService" />
-public class LearnerService(
-    ILearnerReadRepository learnerReadRepository,
-    ILearnerWriteRepository learnerWriteRepository,
-    IGroupReadRepository groupReadRepository,
-    IMapper mapper,
-    IUnitOfWork unitOfWork) : ILearnerService, IAdminServicesAnchor
+public sealed class LearnerService : ILearnerService, IAdminServicesAnchor
 {
-    async Task<IReadOnlyCollection<LearnerServiceTableModel>> ILearnerService.GetAll(int id, LearnerModelFilter filter, CancellationToken cancellationToken)
-    {
-        var mappedFilter = mapper.Map<LearnerFilter>(filter);
-        var learners = await learnerReadRepository.GetAll(id, mappedFilter, cancellationToken);
+    private readonly IMapper mapper;
+    private readonly ILearnerReadRepository learnerReadRepository;
+    private readonly ILearnerWriteRepository learnerWriteRepository;
+    private readonly IGroupReadRepository groupReadRepository;
+    private readonly IUnitOfWork unitOfWork;
 
-        return mapper.Map<IReadOnlyCollection<LearnerServiceTableModel>>(learners);
+    /// <summary>
+    /// Инициализирует новый экземпляр <see cref="LearnerService"/>
+    /// </summary>
+    public LearnerService(ILearnerReadRepository learnerReadRepository,
+        IMapper mapper,
+        ILearnerWriteRepository learnerWriteRepository,
+        IGroupReadRepository groupReadRepository,
+        IUnitOfWork unitOfWork)
+    {
+        this.learnerReadRepository = learnerReadRepository;
+        this.mapper = mapper;
+        this.learnerWriteRepository = learnerWriteRepository;
+        this.groupReadRepository = groupReadRepository;
+        this.unitOfWork = unitOfWork;
     }
 
-    async Task<LearnerServiceTableModel> ILearnerService.Create(GroupLearnerCreateModel model, CancellationToken cancellationToken)
+    async Task<IReadOnlyCollection<GroupMember>> ILearnerService.GetAllByGroupIdAsync(int groupId, CancellationToken cancellationToken)
+    {
+        var learners = await learnerReadRepository.GetAllByGroupIdAsync(groupId, cancellationToken);
+        return mapper.Map<IReadOnlyCollection<GroupMember>>(learners);
+    }
+
+    async Task<GroupMember> ILearnerService.GetByIdAsync(int id, CancellationToken cancellationToken)
+    {
+        var learner = await learnerReadRepository.GetByIdAsync(id, cancellationToken)
+            .OrThrowIfNull(() => new SpongeBotNotFoundByIdException<Learner>(id));
+        return mapper.Map<GroupMember>(learner);
+    }
+
+    async Task<GroupMember> ILearnerService.CreateAsync(LearnerCreateModel model, CancellationToken cancellationToken)
     {
         _ = await groupReadRepository.GetByIdAsync(model.GroupId, cancellationToken)
-            .OrThrowIfNull(() => new SpongeBotNotFoundException($"Группа с идентификатором {model.GroupId} не найдена"));
+            .OrThrowIfNull(() => new SpongeBotNotFoundByIdException<Group>(model.GroupId));
 
-        var entity = mapper.Map<Learner>(model);
-        learnerWriteRepository.Add(entity);
+        var learner = mapper.Map<Learner>(model);
+        learnerWriteRepository.Add(learner);
         await unitOfWork.SaveChangesAsync(cancellationToken);
-        return mapper.Map<LearnerServiceTableModel>(entity);
+
+        return mapper.Map<GroupMember>(learner);
     }
 
-    async Task<LearnerServiceTableModel> ILearnerService.Update(LearnerModelWithId model, CancellationToken cancellationToken)
+    async Task<GroupMember> ILearnerService.UpdateAsync(LearnerEditModel model, CancellationToken cancellationToken)
     {
-        await GetLearnerOrThrowIfNonExist(model.Id, cancellationToken);
+        var learner = await learnerReadRepository.GetByIdAsync(model.Id, cancellationToken)
+            .OrThrowIfNull(() => new SpongeBotNotFoundByIdException<Learner>(model.Id));
 
-        var entity = mapper.Map<Learner>(model);
-        learnerWriteRepository.Update(entity);
+        learner.FirstName = model.FirstName;
+        learner.LastName = model.LastName;
+        learner.Patronymic = model.Patronymic;
+
+        learnerWriteRepository.Update(learner);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return mapper.Map<LearnerServiceTableModel>(entity);
+        return mapper.Map<GroupMember>(learner);
     }
 
-    async Task ILearnerService.Delete(int id, CancellationToken cancellationToken)
+    async Task ILearnerService.DeleteAsync(int id, CancellationToken cancellationToken)
     {
-        var existing = await GetLearnerOrThrowIfNonExist(id, cancellationToken);
-        learnerWriteRepository.Delete(existing);
+        var learner = await learnerReadRepository.GetByIdAsync(id, cancellationToken)
+            .OrThrowIfNull(() => new SpongeBotNotFoundByIdException<Learner>(id));
+
+        learnerWriteRepository.Delete(learner);
         await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 
-    async Task ILearnerService.Recover(int id, CancellationToken cancellationToken)
+    async Task ILearnerService.RecoverAsync(int id, CancellationToken cancellationToken)
     {
-        var found = await GetLearnerOrThrowIfNonExist(id, cancellationToken);
+        var learner = await learnerReadRepository.GetByIdAsync(id, cancellationToken)
+            .OrThrowIfNull(() => new SpongeBotNotFoundByIdException<Learner>(id));
 
-        found.DeletedAt = null;
-        learnerWriteRepository.Update(found);
+        learner.DeletedAt = null;
+
+        learnerWriteRepository.Update(learner);
         await unitOfWork.SaveChangesAsync(cancellationToken);
     }
-
-    private Task<Learner> GetLearnerOrThrowIfNonExist(int id, CancellationToken cancellationToken)
-        => learnerReadRepository.GetById(id, cancellationToken)
-            .OrThrowIfNull(() => new SpongeBotNotFoundException(NotFoundMessage(id)))!;
-
-    private static string NotFoundMessage(int id) => $"Студент с id={id} не найден";
 }

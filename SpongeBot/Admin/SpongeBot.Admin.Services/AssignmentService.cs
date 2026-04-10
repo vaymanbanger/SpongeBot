@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using NgSoftware.SpongeBot.Admin.Entities;
 using NgSoftware.SpongeBot.Admin.Repositories.Contracts.Models.Assignment;
 using NgSoftware.SpongeBot.Admin.Repositories.Contracts.ReadRepositories;
@@ -94,7 +94,7 @@ public class AssignmentService : IAssignmentService, IAdminServicesAnchor
         return mapper.Map<AssignmentModel>(request);
     }
 
-    private Task<Assignment?> GetAssignmentOrThrowIfNonExist(int id, CancellationToken cancellationToken)
+    private Task<Assignment> GetAssignmentOrThrowIfNonExist(int id, CancellationToken cancellationToken)
         => assignmentReadRepository.GetById(id, cancellationToken)
             .OrThrowIfNull(() => new SpongeBotNotFoundException(NotFoundMessage(id)));
 

@@ -8,7 +8,7 @@ public static class TaskExtensions
     /// <summary>
     /// Выбрасывает исключение если результатом таски был <see langword="null"/>
     /// </summary>
-    public static Task<TResult> OrThrowIfNull<TResult, TException>(this Task<TResult> task, Func<TException> exception)
+    public static Task<TResult> OrThrowIfNull<TResult, TException>(this Task<TResult?> task, Func<TException> exception)
         where TException : Exception
         => task.ContinueWith(x => x.Result ?? throw exception.Invoke());
 

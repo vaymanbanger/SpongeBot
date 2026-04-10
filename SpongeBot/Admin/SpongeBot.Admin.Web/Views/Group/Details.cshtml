@@ -23,12 +23,12 @@
                     </a>
                 </li>
                 <li class="nav-item" role="presentation">
-                    <a class="nav-link" href="#">
+                    <a class="nav-link" href="@Url.Action("Index", "Learner", new { groupId = Model.Id})">
                         Участники
                     </a>
                 </li>
                 <li class="nav-item" role="presentation">
-                    <a class="nav-link" href="@Url.Action("Settings", "Group", new { groupId = @Model.Id})">Настройки</a>
+                    <a class="nav-link" href="@Url.Action("Settings", "Group", new { groupId = Model.Id})">Настройки</a>
                 </li>
             </ul>
         </div>

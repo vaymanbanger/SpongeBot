@@ -1,5 +1,6 @@
 ﻿@{
     var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var isActiveGroupNavItem = currentController is "Group" or "AddGroupRequest" or "Learner";
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -22,7 +23,7 @@
                 <li class="nav-item ms-3 @(currentController == "Home" ? "active" : "")">
                     <a class="nav-link" asp-controller="Home" asp-action="Index">Главная</a>
                 </li>
-                <li class="nav-item ms-3 @(currentController is "Group" or "AddGroupRequest" ? "active" : "")">
+                    <li class="nav-item ms-3 @(isActiveGroupNavItem ? "active" : "")">
                     <a class="nav-link" asp-controller="Group" asp-action="Index">Группы</a>
                 </li>
                 <li class="nav-item ms-3 @(currentController is "Assignment" ? "active" : "")">

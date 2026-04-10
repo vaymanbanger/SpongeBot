@@ -1,6 +1,5 @@
 using Ahatornn.TestGenerator;
 using FluentAssertions;
-using FluentAssertions.Equivalency;
 using NgSoftware.SpongeBot.Admin.Entities;
 using NgSoftware.SpongeBot.Admin.Repositories.Contracts.ReadRepositories;
 using NgSoftware.SpongeBot.Admin.Repositories.ReadRepositories;
@@ -14,119 +13,161 @@ namespace NgSoftware.SpongeBot.Admin.Repositories.Tests;
 /// </summary>
 public class LearnerReadRepositoryTests : SpongeBotContextInMemory
 {
-    private readonly ILearnerReadRepository repository;
-    private readonly TestEntityProvider entityProvider;
+    private readonly ILearnerReadRepository learnerReadRepository;
+    private readonly TestEntityProvider testEntityProvider;
 
     /// <summary>
     /// Инициализирует новый экземпляр <see cref="LearnerReadRepositoryTests"/>
     /// </summary>
     public LearnerReadRepositoryTests()
     {
-        repository = new LearnerReadRepository(Context);
-        entityProvider = TestGeneratorFactory.Create();
-        var ch = 'a';
-        var group = entityProvider.Create<Group>();
-        entityProvider.AddPreset<Learner>(x =>
+        learnerReadRepository = new LearnerReadRepository(Context);
+        testEntityProvider = TestGeneratorFactory.Create();
+    }
+
+    /// <summary>
+    /// GetAllByGroupId должен вернуть пустой список
+    /// </summary>
+    [Fact]
+    public async Task GetAllByGroupIdShouldBeEmpty()
+    {
+        // Arrange
+        var targetId = Random.Shared.Next();
+        var learners = new List<Learner>
         {
-            x.FirstName = ch.ToString();
-            x.LastName = ch.ToString();
-            ch++;
-            x.Group = group;
-        });
-    }
-
-    /// <summary>
-    /// Получение всех студентов группы должно работать и возвращать всех студентов, включая удалённых
-    /// </summary>
-    [Fact]
-    public async Task GetAllShouldReturnWithDeleted()
-    {
-        // Arrange
-        var first = entityProvider.Create<Learner>();
-        var deleted = entityProvider.Create<Learner>(x => x.DeletedAt = DateTimeOffset.UtcNow);
-        Context.AddRange(first, deleted);
+            testEntityProvider.Create<Learner>(), testEntityProvider.Create<Learner>(x => x.DeletedAt = DateTimeOffset.UtcNow)
+        };
+        Context.AddRange(learners);
         await Context.SaveChangesAsync();
 
         // Act
-        var result = await repository.GetAll(first.GroupId, new(), CancellationToken.None);
-
-        // Assert
-        result.Should().BeEquivalentTo([first, deleted], LearnerEquivalencyOpts);
-    }
-
-    /// <summary>
-    /// Получение всех студентов группы должно работать и возвращать всех студентов, но не удалённых
-    /// </summary>
-    [Fact]
-    public async Task GetAllShouldReturnWithoutDeleted()
-    {
-        // Arrange
-        var first = entityProvider.Create<Learner>();
-        var deleted = entityProvider.Create<Learner>(x => x.DeletedAt = DateTimeOffset.UtcNow);
-        Context.AddRange(first, deleted);
-        await Context.SaveChangesAsync();
-
-        // Act
-        var result = await repository.GetAll(first.GroupId, new(false), CancellationToken.None);
-
-        // Assert
-        result.Should().BeEquivalentTo([first], LearnerEquivalencyOpts);
-    }
-
-    /// <summary>
-    /// Получение всех студентов должно вернуть пустую коллекцию
-    /// </summary>
-    [Fact]
-    public async Task GetAllShouldReturnEmpty()
-    {
-        // Arrange
-        var deleted = entityProvider.Create<Learner>(x => x.DeletedAt = DateTimeOffset.UtcNow);
-        Context.AddRange(deleted);
-        await Context.SaveChangesAsync();
-
-        // Act
-        var result = await repository.GetAll(deleted.GroupId, new(false), CancellationToken.None);
+        var result = await learnerReadRepository.GetAllByGroupIdAsync(targetId, CancellationToken.None);
 
         // Assert
         result.Should().BeEmpty();
     }
 
     /// <summary>
-    /// Получение студента по идентификатору должно вернуть значение
+    /// GetAllByGroupId должен вернуть список учеников
     /// </summary>
     [Fact]
-    public async Task GetByIdShouldReturnValue()
+    public async Task GetAllByGroupIdShouldReturnValue()
     {
         // Arrange
-        var deleted = entityProvider.Create<Learner>(x => x.DeletedAt = DateTimeOffset.UtcNow);
-        Context.AddRange(deleted);
+        var targetId = Random.Shared.Next();
+        var targetList = new List<Learner>
+        {
+            testEntityProvider.Create<Learner>(x => x.GroupId = targetId),
+            testEntityProvider.Create<Learner>(x =>
+            {
+                x.GroupId = targetId;
+                x.DeletedAt = DateTimeOffset.UtcNow;
+            })
+        };
+        var other = new List<Learner>
+        {
+            testEntityProvider.Create<Learner>(), testEntityProvider.Create<Learner>(x => x.DeletedAt = DateTimeOffset.UtcNow)
+        };
+        Context.AddRange(targetList);
+        Context.AddRange(other);
         await Context.SaveChangesAsync();
 
         // Act
-        var result = await repository.GetById(deleted.Id, CancellationToken.None);
+        var result = await learnerReadRepository.GetAllByGroupIdAsync(targetId, CancellationToken.None);
 
         // Assert
-        result.Should().BeEquivalentTo(deleted, LearnerEquivalencyOpts);
+        result.Should()
+            .NotBeEmpty()
+            .And.HaveCount(2)
+            .And.BeEquivalentTo(targetList);
     }
 
     /// <summary>
-    /// Получение студента по идентификатору должно вернуть null
+    /// GetAllByGroupId должен вернуть список учеников отсортированных по фамилии
+    /// </summary>
+    [Fact]
+    public async Task GetAllByGroupIdShouldReturnOrderedValue()
+    {
+        // Arrange
+        var targetId = Random.Shared.Next();
+        var targetList = new List<Learner>
+        {
+            testEntityProvider.Create<Learner>(x =>
+            {
+                x.GroupId = targetId;
+                x.LastName = "А";
+            }),
+            testEntityProvider.Create<Learner>(x =>
+            {
+                x.LastName = "Б";
+                x.GroupId = targetId;
+                x.DeletedAt = DateTimeOffset.UtcNow;
+            }),
+            testEntityProvider.Create<Learner>(x =>
+            {
+                x.GroupId = targetId;
+                x.LastName = "В";
+            })
+        };
+        Context.AddRange(targetList);
+        await Context.SaveChangesAsync();
+
+        // Act
+        var result = await learnerReadRepository.GetAllByGroupIdAsync(targetId, CancellationToken.None);
+
+        // Assert
+        result.Should()
+            .NotBeEmpty()
+            .And.HaveCount(3);
+        result.Select(x => x.Id)
+            .Should()
+            .ContainInOrder(targetList.Select(x => x.Id));
+    }
+
+    /// <summary>
+    /// GetById должен вернуть null
     /// </summary>
     [Fact]
     public async Task GetByIdShouldReturnNull()
     {
         // Arrange
-        var deleted = entityProvider.Create<Learner>(x => x.DeletedAt = DateTimeOffset.UtcNow);
-        Context.AddRange(deleted);
+        var targetId = Random.Shared.Next();
+        var learners = new List<Learner>
+        {
+            testEntityProvider.Create<Learner>(), testEntityProvider.Create<Learner>(x => x.DeletedAt = DateTimeOffset.UtcNow)
+        };
+        Context.AddRange(learners);
         await Context.SaveChangesAsync();
 
         // Act
-        var result = await repository.GetById(12345, CancellationToken.None);
+        var result = await learnerReadRepository.GetByIdAsync(targetId, CancellationToken.None);
 
         // Assert
         result.Should().BeNull();
     }
 
-    private static EquivalencyAssertionOptions<Learner> LearnerEquivalencyOpts(EquivalencyAssertionOptions<Learner> opts)
-        => opts.Excluding(x => x.Group);
+    /// <summary>
+    /// GetById должен вернуть ученика
+    /// </summary>
+    [Fact]
+    public async Task GetByIdShouldReturnValue()
+    {
+        // Arrange
+        var target = testEntityProvider.Create<Learner>();
+        var other = new List<Learner>
+        {
+            testEntityProvider.Create<Learner>(), testEntityProvider.Create<Learner>(x => x.DeletedAt = DateTimeOffset.UtcNow)
+        };
+        Context.Add(target);
+        Context.AddRange(other);
+        await Context.SaveChangesAsync();
+
+        // Act
+        var result = await learnerReadRepository.GetByIdAsync(target.Id, CancellationToken.None);
+
+        // Assert
+        result.Should()
+            .NotBeNull()
+            .And.BeEquivalentTo(target);
+    }
 }
