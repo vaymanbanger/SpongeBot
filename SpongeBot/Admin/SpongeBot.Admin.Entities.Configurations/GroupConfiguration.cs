@@ -26,5 +26,12 @@ public class GroupConfiguration : IEntityTypeConfiguration<Group>
 
         builder.Property(e => e.TelegramChatId)
             .IsRequired();
+
+        builder.Property(e => e.ExternalId)
+            .IsRequired();
+
+        builder.HasIndex(e => e.ExternalId)
+            .IsUnique()
+            .HasDatabaseName($"IX_{nameof(Group)}_{nameof(Group.ExternalId)}");
     }
 }

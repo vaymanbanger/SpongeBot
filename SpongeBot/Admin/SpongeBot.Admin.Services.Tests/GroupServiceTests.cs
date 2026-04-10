@@ -179,6 +179,7 @@ public class GroupServiceTests : SpongeBotContextInMemory
         // Assert
         result.TelegramChatId.Should().Be(testGroup.TelegramChatId);
         result.Name.Should().Be(testGroup.Name);
+        result.ExternalId.Should().NotBeEmpty();
     }
 
     /// <summary>
