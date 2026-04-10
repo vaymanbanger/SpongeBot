@@ -27,6 +27,11 @@ public class GroupWithLearners : IEntityWithId, IEntitySoftDeleted
     public long TelegramChatId { get; set; }
 
     /// <summary>
+    /// Внешний уникальный идентификатор группы
+    /// </summary>
+    public Guid ExternalId { get; set; }
+
+    /// <summary>
     /// <see cref="Learner"/>
     /// </summary>
     public required IEnumerable<Learner> Learners { get; set; }

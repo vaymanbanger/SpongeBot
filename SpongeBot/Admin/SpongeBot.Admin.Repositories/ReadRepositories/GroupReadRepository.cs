@@ -67,6 +67,7 @@ public class GroupReadRepository : IGroupReadRepository, IAdminRepositoriesAncho
             Name = g.Name,
             Description = g.Description,
             TelegramChatId = g.TelegramChatId,
+            ExternalId = g.ExternalId,
             DeletedAt = g.DeletedAt,
             Learners = g.Learners.Select(l => new Learner
             {
