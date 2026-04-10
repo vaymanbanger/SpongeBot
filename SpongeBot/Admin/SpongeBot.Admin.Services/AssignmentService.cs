@@ -79,14 +79,14 @@ public class AssignmentService : IAssignmentService, IAdminServicesAnchor
     {
         var request = await GetAssignmentOrThrowIfNonExist(id, cancellationToken);
 
-        assignmentWriteRepository.Delete(request!);
+        assignmentWriteRepository.Delete(request);
         await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 
     async Task<AssignmentModel> IAssignmentService.Recover(int id, CancellationToken cancellationToken)
     {
         var request = await GetAssignmentOrThrowIfNonExist(id, cancellationToken);
-        request!.DeletedAt = null;
+        request.DeletedAt = null;
 
         assignmentWriteRepository.Update(request);
         await unitOfWork.SaveChangesAsync(cancellationToken);

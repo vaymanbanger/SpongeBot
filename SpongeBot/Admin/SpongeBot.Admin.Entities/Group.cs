@@ -23,6 +23,11 @@ public class Group : BaseAuditEntity
     public long TelegramChatId { get; set; }
 
     /// <summary>
+    /// Внешний уникальный идентификатор группы
+    /// </summary>
+    public Guid ExternalId { get; set; } = Guid.NewGuid();
+
+    /// <summary>
     /// Навигационное свойство: список учеников
     /// </summary>
     public ICollection<Learner> Learners { get; set; } = new List<Learner>();

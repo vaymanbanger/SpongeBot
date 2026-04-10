@@ -30,8 +30,17 @@ public class GroupReadRepositoryTests : SpongeBotContextInMemory
     public async Task GetByNameReturnValues()
     {
         // Arrange
-        var first = TestEntityProvider.Shared.Create<Group>(x => x.Name = "aaa");
-        var second = TestEntityProvider.Shared.Create<Group>(x => x.Name = "bbb");
+        var externalId = Guid.NewGuid();
+        var first = TestEntityProvider.Shared.Create<Group>(x =>
+        {
+            x.Name = "aaa";
+            x.ExternalId = externalId;
+        });
+        var second = TestEntityProvider.Shared.Create<Group>(x =>
+        {
+            x.Name = "bbb";
+            x.ExternalId = Guid.NewGuid();
+        });
         Context.AddRange(first, second);
         await UnitOfWork.SaveChangesAsync();
 
@@ -272,7 +281,8 @@ public class GroupReadRepositoryTests : SpongeBotContextInMemory
     public async Task GetByIdAsyncShouldReturnValue()
     {
         // Arrange
-        var group1 = TestEntityProvider.Shared.Create<Group>();
+        var externalId = Guid.NewGuid();
+        var group1 = TestEntityProvider.Shared.Create<Group>(x => x.ExternalId = externalId);
         Context.AddRange(group1);
         await UnitOfWork.SaveChangesAsync();
 
@@ -307,7 +317,8 @@ public class GroupReadRepositoryTests : SpongeBotContextInMemory
     public async Task GetDeletedByIdAsyncShouldReturnValueActiveGroup()
     {
         // Arrange
-        var group1 = TestEntityProvider.Shared.Create<Group>();
+        var externalId = Guid.NewGuid();
+        var group1 = TestEntityProvider.Shared.Create<Group>(x => x.ExternalId = externalId);
         Context.AddRange(group1);
         await UnitOfWork.SaveChangesAsync();
 
@@ -326,8 +337,12 @@ public class GroupReadRepositoryTests : SpongeBotContextInMemory
     public async Task GetDeletedByIdAsyncShouldReturnValueArchiveGroup()
     {
         // Arrange
+        var externalId = Guid.NewGuid();
         var group1 = TestEntityProvider.Shared.Create<Group>(x =>
-            x.DeletedAt = DateTimeOffset.UtcNow);
+        {
+            x.DeletedAt = DateTimeOffset.UtcNow;
+            x.ExternalId = externalId;
+        });
         Context.AddRange(group1);
         await UnitOfWork.SaveChangesAsync();
 

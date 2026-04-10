@@ -66,7 +66,7 @@ public class GroupServiceTests : SpongeBotContextInMemory
         var result = await groupService.RestoreArchiveAsync(testGroup.Id, CancellationToken.None);
 
         // Assert
-        result.Should().BeEquivalentTo(testGroup, options => options.ExcludingMissingMembers());
+        result.Should().BeEquivalentTo(testGroup, options => options.ExcludingMissingMembers().Excluding(x => x.ExternalId));
     }
 
     /// <summary>
@@ -98,7 +98,7 @@ public class GroupServiceTests : SpongeBotContextInMemory
         var result = await groupService.GetWithArchiveByIdAsync(testGroup.Id, CancellationToken.None);
 
         // Assert
-        result.Should().BeEquivalentTo(testGroup, options => options.ExcludingMissingMembers());
+        result.Should().BeEquivalentTo(testGroup, options => options.ExcludingMissingMembers().Excluding(x => x.ExternalId));
     }
 
     /// <summary>
@@ -154,7 +154,7 @@ public class GroupServiceTests : SpongeBotContextInMemory
         var result = await groupService.GetByIdAsync(testGroup.Id, CancellationToken.None);
 
         // Assert
-        result.Should().BeEquivalentTo(testGroup, options => options.ExcludingMissingMembers());
+        result.Should().BeEquivalentTo(testGroup, options => options.ExcludingMissingMembers().Excluding(x => x.ExternalId));
     }
 
 

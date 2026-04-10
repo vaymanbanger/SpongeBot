@@ -105,7 +105,7 @@ public class AddGroupRequestService : IAddGroupRequestService, IAdminServicesAnc
             }).ToList()
         };
         groupWriteRepository.Add(group);
-        addGroupRequestWriteRepository.Delete(request!);
+        addGroupRequestWriteRepository.Delete(request);
 
         foreach (var learner in group.Learners)
         {
@@ -124,7 +124,7 @@ public class AddGroupRequestService : IAddGroupRequestService, IAdminServicesAnc
         var request = await addGroupRequestReadRepository.GetById(id, cancellationToken)
             .OrThrowIfNull(() => new SpongeBotNotFoundException($"Запрос на создание группы c id={id} не найден"));
 
-        addGroupRequestWriteRepository.Delete(request!);
+        addGroupRequestWriteRepository.Delete(request);
         await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 
