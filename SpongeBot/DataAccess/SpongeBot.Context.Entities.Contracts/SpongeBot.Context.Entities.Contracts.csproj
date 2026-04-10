@@ -1,7 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <TargetFramework>net8.0</TargetFramework>
         <RootNamespace>NgSoftware.SpongeBot.Context.Entities.Contracts</RootNamespace>
         <AssemblyName>SpongeBot.Context.Entities.Contracts</AssemblyName>
         <ImplicitUsings>enable</ImplicitUsings>

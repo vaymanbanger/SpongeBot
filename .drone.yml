@@ -8,7 +8,7 @@ trigger:
 
 steps:
   - name: test
-    image: mcr.microsoft.com/dotnet/sdk:8.0
+    image: mcr.microsoft.com/dotnet/sdk:10.0
     commands:
       - cd SpongeBot
       - dotnet test

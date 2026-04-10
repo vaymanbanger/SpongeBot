@@ -1,7 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <TargetFramework>net8.0</TargetFramework>
         <RootNamespace>NgSoftware.SpongeBot.Common.Mvc</RootNamespace>
         <AssemblyName>SpongeBot.Common.Mvc</AssemblyName>
         <ImplicitUsings>enable</ImplicitUsings>
@@ -10,7 +9,6 @@
 
     <ItemGroup>
       <PackageReference Include="FluentValidation" />
-      <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
       <FrameworkReference Include="Microsoft.AspNetCore.App" />
     </ItemGroup>
 </Project>
