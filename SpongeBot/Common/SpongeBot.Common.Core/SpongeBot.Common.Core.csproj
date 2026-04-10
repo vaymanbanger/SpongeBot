@@ -1,7 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <TargetFramework>net8.0</TargetFramework>
         <RootNamespace>NgSoftware.SpongeBot.Common.Core</RootNamespace>
         <AssemblyName>SpongeBot.Common.Core</AssemblyName>
         <ImplicitUsings>enable</ImplicitUsings>

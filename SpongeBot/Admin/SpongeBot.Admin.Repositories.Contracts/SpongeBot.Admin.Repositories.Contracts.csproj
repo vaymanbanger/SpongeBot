@@ -1,7 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <TargetFramework>net8.0</TargetFramework>
         <RootNamespace>NgSoftware.SpongeBot.Admin.Repositories.Contracts</RootNamespace>
         <AssemblyName>SpongeBot.Admin.Repositories.Contracts</AssemblyName>
         <ImplicitUsings>enable</ImplicitUsings>
