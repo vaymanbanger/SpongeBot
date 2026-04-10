@@ -17,7 +17,7 @@ namespace NgSoftware.SpongeBot.Context.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.3")
+                .HasAnnotation("ProductVersion", "10.0.0")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -134,6 +134,9 @@ namespace NgSoftware.SpongeBot.Context.Migrations
                         .HasMaxLength(4095)
                         .HasColumnType("character varying(4095)");
 
+                    b.Property<Guid>("ExternalId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(128)
@@ -143,6 +146,10 @@ namespace NgSoftware.SpongeBot.Context.Migrations
                         .HasColumnType("bigint");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ExternalId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_Group_ExternalId");
 
                     b.ToTable("Groups", (string)null);
                 });
