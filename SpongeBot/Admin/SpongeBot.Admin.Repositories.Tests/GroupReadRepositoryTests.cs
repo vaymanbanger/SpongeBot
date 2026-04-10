@@ -39,7 +39,7 @@ public class GroupReadRepositoryTests : SpongeBotContextInMemory
         var result = await groupReadRepository.GetByNameAsync("aaa", CancellationToken.None);
 
         // Assert
-        result.Should().BeEquivalentTo(first, options => options.Excluding(x => x.ExternalId));
+        result.Should().BeEquivalentTo(first);
     }
 
     /// <summary>
@@ -281,7 +281,7 @@ public class GroupReadRepositoryTests : SpongeBotContextInMemory
             await groupReadRepository.GetByIdAsync(group1.Id, CancellationToken.None);
 
         // Assert
-        result.Should().BeEquivalentTo(group1, options => options.Excluding(x => x.ExternalId));
+        result.Should().BeEquivalentTo(group1);
     }
 
     /// <summary>
@@ -316,7 +316,7 @@ public class GroupReadRepositoryTests : SpongeBotContextInMemory
             await groupReadRepository.GetByIdWithDeletedAsync(group1.Id, CancellationToken.None);
 
         // Assert
-        result.Should().BeEquivalentTo(group1, options => options.Excluding(x => x.ExternalId));
+        result.Should().BeEquivalentTo(group1);
     }
 
     /// <summary>
@@ -336,6 +336,6 @@ public class GroupReadRepositoryTests : SpongeBotContextInMemory
             await groupReadRepository.GetByIdWithDeletedAsync(group1.Id, CancellationToken.None);
 
         // Assert
-        result.Should().BeEquivalentTo(group1, options => options.Excluding(x => x.ExternalId));
+        result.Should().BeEquivalentTo(group1);
     }
 }

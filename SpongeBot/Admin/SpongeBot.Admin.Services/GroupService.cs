@@ -82,7 +82,6 @@ public class GroupService : IGroupService, IAdminServicesAnchor
             Name = model.Name,
             Description = model.Description,
             TelegramChatId = model.TelegramChatId,
-            ExternalId = Guid.NewGuid(),
             Learners = model.Learners.Select(x => new Learner
             {
                 FirstName = x.FirstName,

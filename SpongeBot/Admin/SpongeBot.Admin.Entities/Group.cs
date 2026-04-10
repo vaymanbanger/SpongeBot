@@ -25,7 +25,7 @@ public class Group : BaseAuditEntity
     /// <summary>
     /// Внешний уникальный идентификатор группы
     /// </summary>
-    public Guid ExternalId { get; set; }
+    public Guid ExternalId { get; set; } = Guid.NewGuid();
 
     /// <summary>
     /// Навигационное свойство: список учеников
