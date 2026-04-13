@@ -28,6 +28,12 @@ public class AssignmentReadRepository(IReader reader) : IAssignmentReadRepositor
         => reader.Read<Assignment>()
             .AnyAsync(x => x.Name.ToUpper() == name.ToUpper() && x.Id != id, cancellationToken);
 
+    Task<IReadOnlyCollection<GroupAssignment>> IAssignmentReadRepository.GetGroupAssignmentsAsync(int groupId, CancellationToken cancellationToken)
+        => reader.Read<GroupAssignment>()
+            .Where(x => x.GroupId == groupId)
+            .OrderBy(x => x.Order)
+            .ToReadOnlyCollectionAsync(cancellationToken);
+
     private static Expression<Func<Assignment, AssignmentTableModel>> TableModel()
         => x => new AssignmentTableModel
         {

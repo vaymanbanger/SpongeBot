@@ -60,6 +60,12 @@ public class GroupReadRepository : IGroupReadRepository, IAdminRepositoriesAncho
             .Select(ToGroupWithLearnersProjection)
             .SingleOrDefaultAsync(x => x.Name == name, cancellationToken);
 
+    Task<int?> IGroupReadRepository.GetIdByExternalIdAsync(Guid externalId, CancellationToken cancellationToken)
+        => reader.Read<Group>()
+            .Where(x => x.ExternalId == externalId)
+            .Select(x => (int?)x.Id)
+            .FirstOrDefaultAsync(cancellationToken);
+
     private static Expression<Func<Group, GroupWithLearners>> ToGroupWithLearnersProjection
         => g => new GroupWithLearners()
         {

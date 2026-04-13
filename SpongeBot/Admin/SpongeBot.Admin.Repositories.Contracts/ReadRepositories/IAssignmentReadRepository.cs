@@ -23,4 +23,9 @@ public interface IAssignmentReadRepository
     /// Проверяет уникальность названия задания
     /// </summary>
     Task<bool> IsNameBusyAsync(string name, int id, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Получить список назначений заданий группы, отсортированных по Order
+    /// </summary>
+    Task<IReadOnlyCollection<GroupAssignment>> GetGroupAssignmentsAsync(int groupId, CancellationToken cancellationToken);
 }

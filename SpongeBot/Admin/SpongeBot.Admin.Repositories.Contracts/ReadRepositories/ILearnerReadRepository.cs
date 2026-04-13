@@ -16,4 +16,9 @@ public interface ILearnerReadRepository
     /// Получает <see cref="Learner"/> по идентификатору
     /// </summary>
     Task<Learner?> GetByIdAsync(int id, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Получает список учеников группы с результатами заданий, отсортированных по ФИО
+    /// </summary>
+    Task<IReadOnlyCollection<Learner>> GetLearnersWithResultsAsync(int groupId, CancellationToken cancellationToken);
 }

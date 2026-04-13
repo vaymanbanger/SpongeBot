@@ -37,4 +37,9 @@ public interface IGroupReadRepository
     /// Получает <see cref="Group"/> по названию группы
     /// </summary>
     Task<GroupWithLearners?> GetByNameAsync(string name, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Получает идентификатор группы по внешнему идентификатору
+    /// </summary>
+    Task<int?> GetIdByExternalIdAsync(Guid externalId, CancellationToken cancellationToken);
 }
