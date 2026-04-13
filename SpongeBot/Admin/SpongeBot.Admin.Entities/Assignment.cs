@@ -46,4 +46,9 @@ public class Assignment : BaseAuditEntity
     /// ID привязанных верифаеров
     /// </summary>
     public List<Guid> VerifierIds { get; set; } = [];
+
+    /// <summary>
+    /// Навигационное свойство: назначения задания в группах
+    /// </summary>
+    public ICollection<GroupAssignment> GroupAssignments { get; set; } = new List<GroupAssignment>();
 }

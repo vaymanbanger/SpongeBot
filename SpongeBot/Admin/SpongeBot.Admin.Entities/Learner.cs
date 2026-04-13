@@ -31,4 +31,9 @@ public class Learner : BaseAuditEntity
     /// Навигационное свойство: группа, к которой принадлежит ученик.
     /// </summary>
     public Group? Group { get; set; }
+
+    /// <summary>
+    /// Навигационное свойство: результаты выполнения заданий
+    /// </summary>
+    public ICollection<AssignmentResult> AssignmentResults { get; set; } = new List<AssignmentResult>();
 }

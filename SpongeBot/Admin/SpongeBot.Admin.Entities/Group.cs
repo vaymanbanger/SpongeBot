@@ -31,4 +31,9 @@ public class Group : BaseAuditEntity
     /// Навигационное свойство: список учеников
     /// </summary>
     public ICollection<Learner> Learners { get; set; } = new List<Learner>();
+
+    /// <summary>
+    /// Навигационное свойство: назначения заданий в группе
+    /// </summary>
+    public ICollection<GroupAssignment> GroupAssignments { get; set; } = new List<GroupAssignment>();
 }
