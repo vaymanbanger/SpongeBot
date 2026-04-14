@@ -170,4 +170,61 @@ public class LearnerReadRepositoryTests : SpongeBotContextInMemory
             .NotBeNull()
             .And.BeEquivalentTo(target);
     }
+
+    /// <summary>
+    /// GetLearnersWithResultsAsync должен вернуть пустой список
+    /// </summary>
+    [Fact]
+    public async Task GetLearnersWithResultsAsyncShouldBeEmpty()
+    {
+        // Arrange
+        var targetId = Random.Shared.Next();
+        Context.AddRange(testEntityProvider.Create<Learner>());
+        await Context.SaveChangesAsync();
+
+        // Act
+        var result = await learnerReadRepository.GetLearnersWithResultsAsync(targetId, CancellationToken.None);
+
+        // Assert
+        result.Should().BeEmpty();
+    }
+
+    /// <summary>
+    /// GetLearnersWithResultsAsync должен вернуть учеников с результатами
+    /// </summary>
+    [Fact]
+    public async Task GetLearnersWithResultsAsyncShouldReturnLearnersWithResults()
+    {
+        // Arrange
+        var group = testEntityProvider.Create<Group>();
+        var assignment = testEntityProvider.Create<Assignment>();
+        var groupAssignment = testEntityProvider.Create<GroupAssignment>(x =>
+        {
+            x.GroupId = group.Id;
+            x.AssignmentId = assignment.Id;
+            x.Assignment = assignment;
+        });
+        var learner = testEntityProvider.Create<Learner>(x => x.GroupId = group.Id);
+        var result = testEntityProvider.Create<AssignmentResult>(x =>
+        {
+            x.LearnerId = learner.Id;
+            x.GroupAssignmentId = groupAssignment.Id;
+            x.Rate = 5;
+        });
+        learner.AssignmentResults = [result];
+        group.Learners = [learner];
+        group.GroupAssignments = [groupAssignment];
+
+        Context.AddRange(group, assignment, groupAssignment, learner, result);
+        await Context.SaveChangesAsync();
+
+        // Act
+        var learners = await learnerReadRepository.GetLearnersWithResultsAsync(group.Id, CancellationToken.None);
+
+        // Assert
+        learners.Should().HaveCount(1);
+        learners.First().Id.Should().Be(learner.Id);
+        learners.First().Results.Should().HaveCount(1);
+        learners.First().Results.First().Rate.Should().Be(5);
+    }
 }

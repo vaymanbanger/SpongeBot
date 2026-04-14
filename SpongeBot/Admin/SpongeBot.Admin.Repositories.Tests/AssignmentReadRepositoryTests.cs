@@ -118,5 +118,55 @@ public class AssignmentReadRepositoryTests : SpongeBotContextInMemory
             .Excluding(x => x.WorkDays)
             .Excluding(x => x.TelegramPresenter)
             .Excluding(x => x.DeletedAt)
-            .Excluding(x => x.Icon);
+            .Excluding(x => x.Icon)
+            .Excluding(x => x.GroupAssignments);
+
+    /// <summary>
+    /// Получение данных назначений заданий группы должно возвращать значения
+    /// </summary>
+    [Fact]
+    public async Task GetGroupAssignmentsDataAsyncShouldReturnValues()
+    {
+        // Arrange
+        var group = entityProvider.Create<Group>();
+        var assignment = entityProvider.Create<Assignment>(x => x.Name = "test");
+        var groupAssignment = entityProvider.Create<GroupAssignment>(x =>
+        {
+            x.GroupId = group.Id;
+            x.AssignmentId = assignment.Id;
+            x.Assignment = assignment;
+            x.Color = "#FF0000";
+        });
+        group.GroupAssignments = [groupAssignment];
+
+        Context.AddRange(group, assignment, groupAssignment);
+        await UnitOfWork.SaveChangesAsync();
+
+        // Act
+        var result = await repository.GetGroupAssignmentsDataAsync(group.Id, CancellationToken.None);
+
+        // Assert
+        result.Should().HaveCount(1);
+        result.First().AssignmentName.Should().Be("test");
+        result.First().Color.Should().Be("#FF0000");
+        result.First().AssignmentId.Should().Be(assignment.Id);
+    }
+
+    /// <summary>
+    /// Получение данных назначений заданий группы должно возвращать пустую коллекцию
+    /// </summary>
+    [Fact]
+    public async Task GetGroupAssignmentsDataAsyncShouldReturnEmpty()
+    {
+        // Arrange
+        var group = entityProvider.Create<Group>();
+        Context.AddRange(group);
+        await UnitOfWork.SaveChangesAsync();
+
+        // Act
+        var result = await repository.GetGroupAssignmentsDataAsync(group.Id, CancellationToken.None);
+
+        // Assert
+        result.Should().BeEmpty();
+    }
 }
