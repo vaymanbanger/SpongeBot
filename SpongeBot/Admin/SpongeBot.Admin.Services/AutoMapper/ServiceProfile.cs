@@ -3,8 +3,10 @@ using NgSoftware.SpongeBot.Admin.Entities;
 using NgSoftware.SpongeBot.Admin.Repositories.Contracts.Models;
 using NgSoftware.SpongeBot.Admin.Repositories.Contracts.Models.AddGroupRequest;
 using NgSoftware.SpongeBot.Admin.Repositories.Contracts.Models.Assignment;
+using NgSoftware.SpongeBot.Admin.Repositories.Contracts.Models.GradeSheet;
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.AddGroupRequest;
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.Assignment;
+using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.GradeSheet;
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.Group;
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.Learner;
 
@@ -57,5 +59,13 @@ public class ServiceProfile : Profile
                 opt => opt.MapFrom(src => src.Picture))
             .ForMember(dest => dest.VerifierIds,
                 opt => opt.MapFrom(src => src.VerifierIds));
+
+        CreateMap<GroupAssignmentData, AssignmentGradeModel>(MemberList.Destination)
+            .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.AssignmentId))
+            .ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.AssignmentName));
+
+        CreateMap<LearnerWithResultsData, LearnerGradeModel>(MemberList.Destination)
+            .ForMember(dest => dest.AssignmentResults,
+                opt => opt.MapFrom(src => src.Results.ToDictionary(r => r.GroupAssignmentId, r => r.Rate)));
     }
 }

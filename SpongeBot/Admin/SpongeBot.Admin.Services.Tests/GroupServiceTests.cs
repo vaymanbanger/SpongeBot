@@ -31,10 +31,14 @@ public class GroupServiceTests : SpongeBotContextInMemory
 
         var config = new MapperConfiguration(expression, NullLoggerFactory.Instance);
         var mapper = config.CreateMapper();
-        groupService = new GroupService(new GroupReadRepository(Context), mapper,
+        groupService = new GroupService(
+            new GroupReadRepository(Context),
+            mapper,
             new GroupWriteRepository(WriterContext),
             UnitOfWork,
-            new LearnerWriteRepository(WriterContext));
+            new LearnerWriteRepository(WriterContext),
+            new AssignmentReadRepository(Context),
+            new LearnerReadRepository(Context));
     }
 
     /// <summary>
@@ -411,5 +415,134 @@ public class GroupServiceTests : SpongeBotContextInMemory
 
         // Assert
         await result.Should().ThrowAsync<SpongeBotNotFoundException>();
+    }
+
+    /// <summary>
+    /// GetGradeSheetByGroupIdAsync должен выбросить ошибку о несуществующем Id группы
+    /// </summary>
+    [Fact]
+    public async Task GetGradeSheetByGroupIdAsyncShouldThrowExceptionByGroupId()
+    {
+        // Act
+        var result = () => groupService.GetGradeSheetByGroupIdAsync(0, CancellationToken.None);
+
+        // Assert
+        await result.Should().ThrowAsync<SpongeBotNotFoundException>();
+    }
+
+    /// <summary>
+    /// GetGradeSheetByGroupIdAsync должен вернуть ведомость с данными
+    /// </summary>
+    [Fact]
+    public async Task GetGradeSheetByGroupIdAsyncShouldReturnGradeSheet()
+    {
+        // Arrange
+        var testAssignment = TestEntityProvider.Shared.Create<Assignment>();
+        var testGroupAssignment = TestEntityProvider.Shared.Create<GroupAssignment>(x =>
+        {
+            x.Assignment = testAssignment;
+            x.AssignmentId = testAssignment.Id;
+            x.Color = "#FF0000";
+            x.GradeType = 1;
+            x.StartDate = DateTime.UtcNow;
+            x.EndDate = DateTime.UtcNow.AddDays(7);
+        });
+        var testLearner = TestEntityProvider.Shared.Create<Learner>(x =>
+        {
+            x.FirstName = "Иван";
+            x.LastName = "Иванов";
+            x.Patronymic = "Иванович";
+        });
+        var testResult = TestEntityProvider.Shared.Create<AssignmentResult>(x =>
+        {
+            x.GroupAssignment = testGroupAssignment;
+            x.GroupAssignmentId = testGroupAssignment.Id;
+            x.Learner = testLearner;
+            x.LearnerId = testLearner.Id;
+            x.Rate = 5;
+        });
+        var testGroup = TestEntityProvider.Shared.Create<Group>(x =>
+        {
+            x.GroupAssignments = [testGroupAssignment];
+            x.Learners = [testLearner];
+        });
+        testGroupAssignment.GroupId = testGroup.Id;
+        testLearner.GroupId = testGroup.Id;
+
+        await Context.AddRangeAsync(testGroup, testAssignment, testGroupAssignment, testLearner, testResult);
+        await UnitOfWork.SaveChangesAsync();
+
+        // Act
+        var result = await groupService.GetGradeSheetByGroupIdAsync(testGroup.Id, CancellationToken.None);
+
+        // Assert
+        result.Should().NotBeNull();
+        result.Assignments.Should().HaveCount(1);
+        result.Assignments.First().Name.Should().Be(testAssignment.Name);
+        result.Assignments.First().Color.Should().Be("#FF0000");
+        result.Learners.Should().HaveCount(1);
+        result.Learners.First().FirstName.Should().Be("Иван");
+        result.Learners.First().AssignmentResults.Should().ContainKey(testGroupAssignment.Id);
+        result.Learners.First().AssignmentResults[testGroupAssignment.Id].Should().Be(5);
+    }
+
+    /// <summary>
+    /// GetGradeSheetByGroupIdAsync должен вернуть пустую ведомость (нет учеников и заданий)
+    /// </summary>
+    [Fact]
+    public async Task GetGradeSheetByGroupIdAsyncShouldReturnEmptyGradeSheet()
+    {
+        // Arrange
+        var testGroup = TestEntityProvider.Shared.Create<Group>();
+        await Context.AddRangeAsync(testGroup);
+        await UnitOfWork.SaveChangesAsync();
+
+        // Act
+        var result = await groupService.GetGradeSheetByGroupIdAsync(testGroup.Id, CancellationToken.None);
+
+        // Assert
+        result.Should().NotBeNull();
+        result.Assignments.Should().BeEmpty();
+        result.Learners.Should().BeEmpty();
+    }
+
+    /// <summary>
+    /// GetGradeSheetByExternalIdAsync должен выбросить ошибку о несуществующем ExternalId
+    /// </summary>
+    [Fact]
+    public async Task GetGradeSheetByExternalIdAsyncShouldThrowExceptionByExternalId()
+    {
+        // Act
+        var result = () => groupService.GetGradeSheetByExternalIdAsync(Guid.NewGuid(), CancellationToken.None);
+
+        // Assert
+        await result.Should().ThrowAsync<SpongeBotNotFoundException>();
+    }
+
+    /// <summary>
+    /// GetGradeSheetByExternalIdAsync должен вернуть ведомость по внешнему идентификатору
+    /// </summary>
+    [Fact]
+    public async Task GetGradeSheetByExternalIdAsyncShouldReturnGradeSheet()
+    {
+        // Arrange
+        var externalId = Guid.NewGuid();
+        var testLearner = TestEntityProvider.Shared.Create<Learner>();
+        var testGroup = TestEntityProvider.Shared.Create<Group>(x =>
+        {
+            x.ExternalId = externalId;
+            x.Learners = [testLearner];
+        });
+        testLearner.GroupId = testGroup.Id;
+
+        await Context.AddRangeAsync(testGroup, testLearner);
+        await UnitOfWork.SaveChangesAsync();
+
+        // Act
+        var result = await groupService.GetGradeSheetByExternalIdAsync(externalId, CancellationToken.None);
+
+        // Assert
+        result.Should().NotBeNull();
+        result.Learners.Should().HaveCount(1);
     }
 }

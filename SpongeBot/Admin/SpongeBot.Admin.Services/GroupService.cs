@@ -4,6 +4,7 @@ using NgSoftware.SpongeBot.Admin.Repositories.Contracts.ReadRepositories;
 using NgSoftware.SpongeBot.Admin.Repositories.Contracts.WriteRepositories;
 using NgSoftware.SpongeBot.Admin.Services.Contracts;
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Exceptions;
+using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.GradeSheet;
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.Group;
 using NgSoftware.SpongeBot.Common.Core;
 using NgSoftware.SpongeBot.Common.Core.Contracts.Models;
@@ -19,6 +20,8 @@ public class GroupService : IGroupService, IAdminServicesAnchor
     private readonly IGroupWriteRepository groupWriteRepository;
     private readonly IUnitOfWork unitOfWork;
     private readonly ILearnerWriteRepository learnerWriteRepository;
+    private readonly IAssignmentReadRepository assignmentReadRepository;
+    private readonly ILearnerReadRepository learnerReadRepository;
 
     /// <summary>
     /// Инициализирует новый экземпляр <see cref="GroupService"/>
@@ -27,13 +30,17 @@ public class GroupService : IGroupService, IAdminServicesAnchor
         IMapper mapper,
         IGroupWriteRepository groupWriteRepository,
         IUnitOfWork unitOfWork,
-        ILearnerWriteRepository learnerWriteRepository)
+        ILearnerWriteRepository learnerWriteRepository,
+        IAssignmentReadRepository assignmentReadRepository,
+        ILearnerReadRepository learnerReadRepository)
     {
         this.groupReadRepository = groupReadRepository;
         this.mapper = mapper;
         this.groupWriteRepository = groupWriteRepository;
         this.unitOfWork = unitOfWork;
         this.learnerWriteRepository = learnerWriteRepository;
+        this.assignmentReadRepository = assignmentReadRepository;
+        this.learnerReadRepository = learnerReadRepository;
     }
 
     async Task<IReadOnlyCollection<GroupModelWithLearnersCount>> IGroupService.GetAllActiveAsync(CancellationToken cancellationToken)
@@ -136,5 +143,31 @@ public class GroupService : IGroupService, IAdminServicesAnchor
 
         groupWriteRepository.Delete(group);
         await unitOfWork.SaveChangesAsync(cancellationToken);
+    }
+
+    async Task<GradeSheetModel> IGroupService.GetGradeSheetByGroupIdAsync(int groupId, CancellationToken cancellationToken)
+    {
+        var groupExists = await groupReadRepository.GetByIdAsync(groupId, cancellationToken) != null;
+        if (!groupExists)
+        {
+            throw new SpongeBotNotFoundException($"Не удалось найти группу с идентификатором {groupId}");
+        }
+
+        var groupAssignments = await assignmentReadRepository.GetGroupAssignmentsDataAsync(groupId, cancellationToken);
+        var learners = await learnerReadRepository.GetLearnersWithResultsAsync(groupId, cancellationToken);
+
+        return new GradeSheetModel
+        {
+            Assignments = mapper.Map<List<AssignmentGradeModel>>(groupAssignments),
+            Learners = mapper.Map<List<LearnerGradeModel>>(learners),
+        };
+    }
+
+    async Task<GradeSheetModel> IGroupService.GetGradeSheetByExternalIdAsync(Guid externalId, CancellationToken cancellationToken)
+    {
+        var group = await groupReadRepository.GetByExternalIdAsync(externalId, cancellationToken)
+            .OrThrowIfNull(() => new SpongeBotNotFoundException($"Не удалось найти группу с внешним идентификатором {externalId}"));
+
+        return await ((IGroupService)this).GetGradeSheetByGroupIdAsync(group.Id, cancellationToken);
     }
 }
