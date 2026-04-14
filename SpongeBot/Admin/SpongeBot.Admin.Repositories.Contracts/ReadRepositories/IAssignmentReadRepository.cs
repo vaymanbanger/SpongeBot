@@ -1,5 +1,6 @@
 ﻿using NgSoftware.SpongeBot.Admin.Entities;
 using NgSoftware.SpongeBot.Admin.Repositories.Contracts.Models.Assignment;
+using NgSoftware.SpongeBot.Admin.Repositories.Contracts.Models.GradeSheet;
 
 namespace NgSoftware.SpongeBot.Admin.Repositories.Contracts.ReadRepositories;
 
@@ -25,7 +26,7 @@ public interface IAssignmentReadRepository
     Task<bool> IsNameBusyAsync(string name, int id, CancellationToken cancellationToken);
 
     /// <summary>
-    /// Получить список назначений заданий группы, отсортированных по Order
+    /// Получить данные назначений заданий группы для ведомости, отсортированных по Order
     /// </summary>
-    Task<IReadOnlyCollection<GroupAssignment>> GetGroupAssignmentsAsync(int groupId, CancellationToken cancellationToken);
+    Task<IReadOnlyCollection<GroupAssignmentData>> GetGroupAssignmentsDataAsync(int groupId, CancellationToken cancellationToken);
 }

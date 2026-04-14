@@ -1,5 +1,7 @@
+using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using NgSoftware.SpongeBot.Admin.Entities;
+using NgSoftware.SpongeBot.Admin.Repositories.Contracts.Models.GradeSheet;
 using NgSoftware.SpongeBot.Admin.Repositories.Contracts.ReadRepositories;
 using NgSoftware.SpongeBot.Common.Repositories;
 using NgSoftware.SpongeBot.Context.Contracts;
@@ -29,11 +31,26 @@ public class LearnerReadRepository : ILearnerReadRepository, IAdminRepositoriesA
         => reader.Read<Learner>()
             .SingleOrDefaultAsync(x => x.Id == id, cancellationToken);
 
-    Task<IReadOnlyCollection<Learner>> ILearnerReadRepository.GetLearnersWithResultsAsync(int groupId, CancellationToken cancellationToken)
+    Task<IReadOnlyCollection<LearnerWithResultsData>> ILearnerReadRepository.GetLearnersWithResultsAsync(int groupId, CancellationToken cancellationToken)
         => reader.Read<Learner>()
             .Where(x => x.GroupId == groupId)
             .OrderBy(x => x.LastName)
             .ThenBy(x => x.FirstName)
             .ThenBy(x => x.Patronymic)
+            .Select(ToLearnerWithResultsProjection)
             .ToReadOnlyCollectionAsync(cancellationToken);
+
+    private static Expression<Func<Learner, LearnerWithResultsData>> ToLearnerWithResultsProjection
+        => l => new LearnerWithResultsData
+        {
+            Id = l.Id,
+            FirstName = l.FirstName,
+            LastName = l.LastName,
+            Patronymic = l.Patronymic,
+            Results = l.AssignmentResults.Select(r => new LearnerAssignmentResultData
+            {
+                GroupAssignmentId = r.GroupAssignmentId,
+                Rate = r.Rate,
+            }).ToList(),
+        };
 }

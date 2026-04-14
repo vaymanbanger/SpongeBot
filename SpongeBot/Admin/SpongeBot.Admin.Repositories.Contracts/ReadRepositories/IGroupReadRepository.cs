@@ -39,7 +39,7 @@ public interface IGroupReadRepository
     Task<GroupWithLearners?> GetByNameAsync(string name, CancellationToken cancellationToken);
 
     /// <summary>
-    /// Получает идентификатор группы по внешнему идентификатору
+    /// Получает группу по внешнему идентификатору
     /// </summary>
-    Task<int?> GetIdByExternalIdAsync(Guid externalId, CancellationToken cancellationToken);
+    Task<GroupWithLearners?> GetByExternalIdAsync(Guid externalId, CancellationToken cancellationToken);
 }

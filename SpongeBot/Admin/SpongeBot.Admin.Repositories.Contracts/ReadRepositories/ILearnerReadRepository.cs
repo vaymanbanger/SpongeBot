@@ -1,4 +1,5 @@
 using NgSoftware.SpongeBot.Admin.Entities;
+using NgSoftware.SpongeBot.Admin.Repositories.Contracts.Models.GradeSheet;
 
 namespace NgSoftware.SpongeBot.Admin.Repositories.Contracts.ReadRepositories;
 
@@ -20,5 +21,5 @@ public interface ILearnerReadRepository
     /// <summary>
     /// Получает список учеников группы с результатами заданий, отсортированных по ФИО
     /// </summary>
-    Task<IReadOnlyCollection<Learner>> GetLearnersWithResultsAsync(int groupId, CancellationToken cancellationToken);
+    Task<IReadOnlyCollection<LearnerWithResultsData>> GetLearnersWithResultsAsync(int groupId, CancellationToken cancellationToken);
 }
