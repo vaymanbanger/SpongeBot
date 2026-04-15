@@ -19,11 +19,9 @@ public class GroupAssignmentConfiguration : IEntityTypeConfiguration<GroupAssign
             .IsRequired()
             .HasMaxLength(7);
 
-        builder.Property(e => e.StartDate)
-            .IsRequired();
+        builder.Property(e => e.StartDate);
 
-        builder.Property(e => e.EndDate)
-            .IsRequired();
+        builder.Property(e => e.EndDate);
 
         builder.HasOne(e => e.Group)
             .WithMany(e => e.GroupAssignments)

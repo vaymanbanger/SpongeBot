@@ -30,17 +30,17 @@ public class GroupAssignment : BaseAuditEntity
     /// <summary>
     /// Тип оценки
     /// </summary>
-    public int GradeType { get; set; }
+    public RateType RateType { get; set; }
 
     /// <summary>
     /// Дата начала задания в группе
     /// </summary>
-    public DateTime StartDate { get; set; }
+    public DateTime? StartDate { get; set; }
 
     /// <summary>
     /// Дата окончания задания в группе
     /// </summary>
-    public DateTime EndDate { get; set; }
+    public DateTime? EndDate { get; set; }
 
     /// <summary>
     /// Навигационное свойство: группа

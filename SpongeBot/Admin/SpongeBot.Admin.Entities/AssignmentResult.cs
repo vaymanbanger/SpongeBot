@@ -20,7 +20,7 @@ public class AssignmentResult : BaseAuditEntity
     /// <summary>
     /// Оценка
     /// </summary>
-    public float Rate { get; set; }
+    public float? Rate { get; set; }
 
     /// <summary>
     /// Навигационное свойство: обучающийся
