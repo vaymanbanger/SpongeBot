@@ -1,4 +1,5 @@
-﻿using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.Group;
+﻿using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.GradeSheet;
+using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.Group;
 
 namespace NgSoftware.SpongeBot.Admin.Services.Contracts;
 
@@ -46,4 +47,14 @@ public interface IGroupService
     /// Удаляет существующий <see cref="GroupModel"/>
     /// </summary>
     Task DeleteAsync(int id, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Возвращает ведомость группы по идентификатору группы
+    /// </summary>
+    Task<GradeSheetModel> GetGradeSheetByGroupIdAsync(int groupId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Возвращает ведомость группы по внешнему идентификатору группы
+    /// </summary>
+    Task<GradeSheetModel> GetGradeSheetByExternalIdAsync(Guid externalId, CancellationToken cancellationToken);
 }

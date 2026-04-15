@@ -118,5 +118,102 @@ public class AssignmentReadRepositoryTests : SpongeBotContextInMemory
             .Excluding(x => x.WorkDays)
             .Excluding(x => x.TelegramPresenter)
             .Excluding(x => x.DeletedAt)
-            .Excluding(x => x.Icon);
+            .Excluding(x => x.Icon)
+            .Excluding(x => x.GroupAssignments);
+
+    /// <summary>
+    /// Получение данных назначений заданий группы должно возвращать значения
+    /// </summary>
+    [Fact]
+    public async Task GetGroupAssignmentsDataAsyncShouldReturnValues()
+    {
+        // Arrange
+        var group = entityProvider.Create<Group>();
+        var assignment = entityProvider.Create<Assignment>(x => x.Name = "test");
+        var groupAssignment = entityProvider.Create<GroupAssignment>(x =>
+        {
+            x.GroupId = group.Id;
+            x.AssignmentId = assignment.Id;
+            x.Assignment = assignment;
+            x.Color = "#FF0000";
+        });
+        group.GroupAssignments = [groupAssignment];
+
+        Context.AddRange(group, assignment, groupAssignment);
+        await UnitOfWork.SaveChangesAsync();
+
+        // Act
+        var result = await repository.GetGroupAssignmentsDataAsync(group.Id, CancellationToken.None);
+
+        // Assert
+        result.Should().HaveCount(1);
+        result.First().AssignmentName.Should().Be("test");
+        result.First().Color.Should().Be("#FF0000");
+        result.First().AssignmentId.Should().Be(assignment.Id);
+    }
+
+    /// <summary>
+    /// Получение данных назначений заданий группы должно возвращать пустую коллекцию
+    /// </summary>
+    [Fact]
+    public async Task GetGroupAssignmentsDataAsyncShouldReturnEmpty()
+    {
+        // Arrange
+        var group = entityProvider.Create<Group>();
+        Context.AddRange(group);
+        await UnitOfWork.SaveChangesAsync();
+
+        // Act
+        var result = await repository.GetGroupAssignmentsDataAsync(group.Id, CancellationToken.None);
+
+        // Assert
+        result.Should().BeEmpty();
+    }
+
+    /// <summary>
+    /// Получение данных назначений заданий группы должно возвращать отсортированные данные по Order
+    /// </summary>
+    [Fact]
+    public async Task GetGroupAssignmentsDataAsyncShouldReturnSortedByOrder()
+    {
+        // Arrange
+        var group = entityProvider.Create<Group>();
+        var assignment1 = entityProvider.Create<Assignment>(x => x.Name = "first");
+        var assignment2 = entityProvider.Create<Assignment>(x => x.Name = "second");
+        var assignment3 = entityProvider.Create<Assignment>(x => x.Name = "third");
+        var groupAssignment1 = entityProvider.Create<GroupAssignment>(x =>
+        {
+            x.GroupId = group.Id;
+            x.AssignmentId = assignment1.Id;
+            x.Assignment = assignment1;
+            x.Order = 3;
+        });
+        var groupAssignment2 = entityProvider.Create<GroupAssignment>(x =>
+        {
+            x.GroupId = group.Id;
+            x.AssignmentId = assignment2.Id;
+            x.Assignment = assignment2;
+            x.Order = 1;
+        });
+        var groupAssignment3 = entityProvider.Create<GroupAssignment>(x =>
+        {
+            x.GroupId = group.Id;
+            x.AssignmentId = assignment3.Id;
+            x.Assignment = assignment3;
+            x.Order = 2;
+        });
+        group.GroupAssignments = [groupAssignment1, groupAssignment2, groupAssignment3];
+
+        Context.AddRange(group, assignment1, assignment2, assignment3, groupAssignment1, groupAssignment2, groupAssignment3);
+        await UnitOfWork.SaveChangesAsync();
+
+        // Act
+        var result = await repository.GetGroupAssignmentsDataAsync(group.Id, CancellationToken.None);
+
+        // Assert
+        result.Should().HaveCount(3);
+        result.Select(x => x.Order).Should().BeInAscendingOrder();
+        result.First().AssignmentName.Should().Be("second");
+        result.Last().AssignmentName.Should().Be("first");
+    }
 }

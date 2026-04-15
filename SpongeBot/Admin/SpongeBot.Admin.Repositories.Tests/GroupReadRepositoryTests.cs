@@ -1,5 +1,6 @@
 using Ahatornn.TestGenerator;
 using FluentAssertions;
+using FluentAssertions.Equivalency;
 using NgSoftware.SpongeBot.Admin.Entities;
 using NgSoftware.SpongeBot.Admin.Repositories.Contracts.ReadRepositories;
 using NgSoftware.SpongeBot.Admin.Repositories.ReadRepositories;
@@ -48,7 +49,7 @@ public class GroupReadRepositoryTests : SpongeBotContextInMemory
         var result = await groupReadRepository.GetByNameAsync("aaa", CancellationToken.None);
 
         // Assert
-        result.Should().BeEquivalentTo(first);
+        result.Should().BeEquivalentTo(first, TableModelEquivalencyOpts);
     }
 
     /// <summary>
@@ -291,7 +292,7 @@ public class GroupReadRepositoryTests : SpongeBotContextInMemory
             await groupReadRepository.GetByIdAsync(group1.Id, CancellationToken.None);
 
         // Assert
-        result.Should().BeEquivalentTo(group1);
+        result.Should().BeEquivalentTo(group1, TableModelEquivalencyOpts);
     }
 
     /// <summary>
@@ -327,7 +328,7 @@ public class GroupReadRepositoryTests : SpongeBotContextInMemory
             await groupReadRepository.GetByIdWithDeletedAsync(group1.Id, CancellationToken.None);
 
         // Assert
-        result.Should().BeEquivalentTo(group1);
+        result.Should().BeEquivalentTo(group1, TableModelEquivalencyOpts);
     }
 
     /// <summary>
@@ -351,6 +352,11 @@ public class GroupReadRepositoryTests : SpongeBotContextInMemory
             await groupReadRepository.GetByIdWithDeletedAsync(group1.Id, CancellationToken.None);
 
         // Assert
-        result.Should().BeEquivalentTo(group1);
+        result.Should().BeEquivalentTo(group1, TableModelEquivalencyOpts);
     }
+
+    private static EquivalencyAssertionOptions<Group> TableModelEquivalencyOpts(EquivalencyAssertionOptions<Group> opts)
+        => opts
+            .WithStrictOrdering()
+            .Excluding(x => x.GroupAssignments);
 }

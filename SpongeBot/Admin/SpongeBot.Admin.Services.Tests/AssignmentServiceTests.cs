@@ -265,7 +265,8 @@ public class AssignmentServiceTests : SpongeBotContextInMemory
             .Excluding(x => x.Picture)
             .Excluding(x => x.Checklist)
             .Excluding(x => x.TelegramPresenter)
-            .Excluding(x => x.Icon);
+            .Excluding(x => x.Icon)
+            .Excluding(x => x.GroupAssignments);
 
     private static EquivalencyAssertionOptions<AssignmentCreateModel> CreateModelEquivalencyOpts(EquivalencyAssertionOptions<AssignmentCreateModel> opts)
         => opts.WithoutStrictOrdering()
