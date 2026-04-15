@@ -30,19 +30,3 @@ public class LearnerWithResultsData
     /// </summary>
     public IReadOnlyCollection<LearnerAssignmentResultData> Results { get; set; } = Array.Empty<LearnerAssignmentResultData>();
 }
-
-/// <summary>
-/// Результат выполнения задания обучающимся
-/// </summary>
-public class LearnerAssignmentResultData
-{
-    /// <summary>
-    /// Идентификатор назначения задания в группе
-    /// </summary>
-    public int GroupAssignmentId { get; set; }
-
-    /// <summary>
-    /// Оценка
-    /// </summary>
-    public float Rate { get; set; }
-}

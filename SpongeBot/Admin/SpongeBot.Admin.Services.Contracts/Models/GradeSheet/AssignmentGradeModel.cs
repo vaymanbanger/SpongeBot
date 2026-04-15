@@ -1,3 +1,5 @@
+using NgSoftware.SpongeBot.Admin.Entities;
+
 namespace NgSoftware.SpongeBot.Admin.Services.Contracts.Models.GradeSheet;
 
 /// <summary>
@@ -23,15 +25,15 @@ public class AssignmentGradeModel
     /// <summary>
     /// Дата начала задания в группе
     /// </summary>
-    public DateTime StartDate { get; set; }
+    public DateTime? StartDate { get; set; }
 
     /// <summary>
     /// Дата окончания задания в группе
     /// </summary>
-    public DateTime EndDate { get; set; }
+    public DateTime? EndDate { get; set; }
 
     /// <summary>
     /// Тип оценки
     /// </summary>
-    public int GradeType { get; set; }
+    public RateType RateType { get; set; }
 }

@@ -29,5 +29,5 @@ public class LearnerGradeModel
     /// Словарь результатов выполнения задания обучающимся
     /// Ключ — идентификатор назначения задания в группе, значение — оценка
     /// </summary>
-    public Dictionary<int, float> AssignmentResults { get; set; } = new();
+    public Dictionary<int, float?> AssignmentResults { get; set; } = new();
 }

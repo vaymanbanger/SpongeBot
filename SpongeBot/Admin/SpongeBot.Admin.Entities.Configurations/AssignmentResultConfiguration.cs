@@ -15,8 +15,7 @@ public class AssignmentResultConfiguration : IEntityTypeConfiguration<Assignment
         builder.ToTable("AssignmentResults");
         builder.HasIdAsKey();
 
-        builder.Property(e => e.Rate)
-            .IsRequired();
+        builder.Property(e => e.Rate);
 
         builder.HasOne(e => e.Learner)
             .WithMany(e => e.AssignmentResults)
