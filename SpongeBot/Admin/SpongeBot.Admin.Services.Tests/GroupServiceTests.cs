@@ -443,7 +443,7 @@ public class GroupServiceTests : SpongeBotContextInMemory
             x.Assignment = testAssignment;
             x.AssignmentId = testAssignment.Id;
             x.Color = "#FF0000";
-            x.GradeType = 1;
+            x.RateType = RateType.FivePointScale;
             x.StartDate = DateTime.UtcNow;
             x.EndDate = DateTime.UtcNow.AddDays(7);
         });

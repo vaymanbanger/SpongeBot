@@ -227,4 +227,49 @@ public class LearnerReadRepositoryTests : SpongeBotContextInMemory
         learners.First().Results.Should().HaveCount(1);
         learners.First().Results.First().Rate.Should().Be(5);
     }
+
+    /// <summary>
+    /// GetLearnersWithResultsAsync должен вернуть учеников, отсортированных по ФИО
+    /// </summary>
+    [Fact]
+    public async Task GetLearnersWithResultsAsyncShouldReturnSortedByName()
+    {
+        // Arrange
+        var group = testEntityProvider.Create<Group>();
+        var learner1 = testEntityProvider.Create<Learner>(x =>
+        {
+            x.GroupId = group.Id;
+            x.LastName = "Иванов";
+            x.FirstName = "Иван";
+            x.Patronymic = "Иванович";
+        });
+        var learner2 = testEntityProvider.Create<Learner>(x =>
+        {
+            x.GroupId = group.Id;
+            x.LastName = "Алексеев";
+            x.FirstName = "Алексей";
+            x.Patronymic = "Алексеевич";
+        });
+        var learner3 = testEntityProvider.Create<Learner>(x =>
+        {
+            x.GroupId = group.Id;
+            x.LastName = "Борисов";
+            x.FirstName = "Борис";
+            x.Patronymic = "Борисович";
+        });
+        group.Learners = [learner1, learner2, learner3];
+
+        Context.AddRange(group, learner1, learner2, learner3);
+        await Context.SaveChangesAsync();
+
+        // Act
+        var learners = await learnerReadRepository.GetLearnersWithResultsAsync(group.Id, CancellationToken.None);
+
+        // Assert
+        learners.Should().HaveCount(3);
+        learners.Select(x => x.LastName).Should().BeInAscendingOrder();
+        learners.First().LastName.Should().Be("Алексеев");
+        learners.ElementAt(1).LastName.Should().Be("Борисов");
+        learners.Last().LastName.Should().Be("Иванов");
+    }
 }
