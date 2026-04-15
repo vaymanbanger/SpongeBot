@@ -52,7 +52,7 @@ public class AssignmentReadRepository(IReader reader) : IAssignmentReadRepositor
             AssignmentId = ga.AssignmentId,
             AssignmentName = ga.Assignment!.Name,
             Color = ga.Color,
-            GradeType = ga.GradeType,
+            RateType = ga.RateType,
             StartDate = ga.StartDate,
             EndDate = ga.EndDate,
             Order = ga.Order,
