@@ -118,6 +118,35 @@ namespace NgSoftware.SpongeBot.Context.Migrations
                     b.ToTable("Assignments", (string)null);
                 });
 
+            modelBuilder.Entity("NgSoftware.SpongeBot.Admin.Entities.AssignmentResult", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("GroupAssignmentId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("LearnerId")
+                        .HasColumnType("integer");
+
+                    b.Property<float?>("Rate")
+                        .HasColumnType("real");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GroupAssignmentId");
+
+                    b.HasIndex("LearnerId");
+
+                    b.ToTable("AssignmentResults", (string)null);
+                });
+
             modelBuilder.Entity("NgSoftware.SpongeBot.Admin.Entities.Group", b =>
                 {
                     b.Property<int>("Id")
@@ -152,6 +181,51 @@ namespace NgSoftware.SpongeBot.Context.Migrations
                         .HasDatabaseName("IX_Group_ExternalId");
 
                     b.ToTable("Groups", (string)null);
+                });
+
+            modelBuilder.Entity("NgSoftware.SpongeBot.Admin.Entities.GroupAssignment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AssignmentId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Color")
+                        .IsRequired()
+                        .HasMaxLength(7)
+                        .HasColumnType("character varying(7)");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("EndDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<int>("GroupId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Order")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("RateType")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("StartDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssignmentId");
+
+                    b.HasIndex("GroupId", "AssignmentId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_GroupAssignment_GroupId_AssignmentId");
+
+                    b.ToTable("GroupAssignments", (string)null);
                 });
 
             modelBuilder.Entity("NgSoftware.SpongeBot.Admin.Entities.Learner", b =>
@@ -189,6 +263,44 @@ namespace NgSoftware.SpongeBot.Context.Migrations
                     b.ToTable("Learners", (string)null);
                 });
 
+            modelBuilder.Entity("NgSoftware.SpongeBot.Admin.Entities.AssignmentResult", b =>
+                {
+                    b.HasOne("NgSoftware.SpongeBot.Admin.Entities.GroupAssignment", "GroupAssignment")
+                        .WithMany("Results")
+                        .HasForeignKey("GroupAssignmentId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("NgSoftware.SpongeBot.Admin.Entities.Learner", "Learner")
+                        .WithMany("AssignmentResults")
+                        .HasForeignKey("LearnerId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("GroupAssignment");
+
+                    b.Navigation("Learner");
+                });
+
+            modelBuilder.Entity("NgSoftware.SpongeBot.Admin.Entities.GroupAssignment", b =>
+                {
+                    b.HasOne("NgSoftware.SpongeBot.Admin.Entities.Assignment", "Assignment")
+                        .WithMany("GroupAssignments")
+                        .HasForeignKey("AssignmentId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("NgSoftware.SpongeBot.Admin.Entities.Group", "Group")
+                        .WithMany("GroupAssignments")
+                        .HasForeignKey("GroupId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("Assignment");
+
+                    b.Navigation("Group");
+                });
+
             modelBuilder.Entity("NgSoftware.SpongeBot.Admin.Entities.Learner", b =>
                 {
                     b.HasOne("NgSoftware.SpongeBot.Admin.Entities.Group", "Group")
@@ -200,9 +312,26 @@ namespace NgSoftware.SpongeBot.Context.Migrations
                     b.Navigation("Group");
                 });
 
+            modelBuilder.Entity("NgSoftware.SpongeBot.Admin.Entities.Assignment", b =>
+                {
+                    b.Navigation("GroupAssignments");
+                });
+
             modelBuilder.Entity("NgSoftware.SpongeBot.Admin.Entities.Group", b =>
                 {
+                    b.Navigation("GroupAssignments");
+
                     b.Navigation("Learners");
+                });
+
+            modelBuilder.Entity("NgSoftware.SpongeBot.Admin.Entities.GroupAssignment", b =>
+                {
+                    b.Navigation("Results");
+                });
+
+            modelBuilder.Entity("NgSoftware.SpongeBot.Admin.Entities.Learner", b =>
+                {
+                    b.Navigation("AssignmentResults");
                 });
 #pragma warning restore 612, 618
         }
