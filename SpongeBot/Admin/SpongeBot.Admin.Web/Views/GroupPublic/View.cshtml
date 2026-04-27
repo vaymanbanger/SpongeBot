@@ -1,0 +1,74 @@
+@model NgSoftware.SpongeBot.Admin.Web.Models.Group.GradeSheetViewModel
+@using NgSoftware.SpongeBot.Admin.Entities
+
+@{
+    ViewData["Title"] = $"SpongeBot - Ведомость";;
+    Layout = "_UnauthorizedLayout";
+}
+
+<div class="d-flex justify-content-center">
+    <div class="d-flex flex-column w-100">
+        <div class="d-flex align-items-center justify-content-center mt-4">
+            <img src="~/favicon.ico" alt="Логотип" class="me-2 img-fluid" style="max-width: 28px;">
+            <h1 class="h4 font-weight-normal mb-0">SpongeBot</h1>
+        </div>
+
+        <h2 class="mt-4">Зачетная ведомость группы @Model.GroupName</h2>
+
+        @if (Model.Learners.Any())
+        {
+            <div class="table-responsive mt-4" style="max-width: 100%; overflow-x: auto;">
+                <table class="table table-bordered table-hover">
+                    <thead>
+                        <tr>
+                            <th class="align-middle">Участник</th>
+                            @foreach (var assignment in Model.Assignments)
+                            {
+                                <th class="text-center" style="background-color: @assignment.Color">@assignment.Name</th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var learner in Model.Learners)
+                        {
+                            <tr>
+                                <td class="align-middle">@learner.LastName @learner.FirstName @learner.Patronymic</td>
+                                @foreach (var assignment in Model.Assignments)
+                                {
+                                    <td class="text-center">
+                                        @{
+                                            var hasResult = learner.AssignmentResults.TryGetValue(assignment.Id, out var rate);
+                                            rate = hasResult ? learner.AssignmentResults[assignment.Id] : null;
+                                        }
+                                        @if (rate.HasValue)
+                                        {
+                                            @if (assignment.RateType == RateType.FivePointScale)
+                                            {
+                                                <span class="fw-bold">@rate.Value</span>
+                                            }
+                                            else
+                                            {
+                                                @if (rate.Value > 0)
+                                                {
+                                                    <i class="bi bi-check-square text-success"></i>
+                                                }
+                                                else
+                                                {
+                                                    <i class="bi bi-x-circle text-danger"></i>
+                                                }
+                                            }
+                                        }
+                                    </td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-info mt-4">Участники пока не добавлены</div>
+        }
+    </div>
+</div>
