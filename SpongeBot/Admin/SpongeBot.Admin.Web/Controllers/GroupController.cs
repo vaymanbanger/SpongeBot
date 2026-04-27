@@ -83,7 +83,16 @@ public class GroupController : Controller
         var group = await groupService.GetWithArchiveByIdAsync(groupId, cancellationToken);
         var groupViewModel = mapper.Map<GroupViewModel>(group);
 
-        return View(groupViewModel);
+        var gradeSheet = await groupService.GetGradeSheetByGroupIdAsync(groupId, cancellationToken);
+        var gradeSheetViewModel = mapper.Map<GradeSheetViewModel>(gradeSheet);
+
+        var viewModel = new GroupDetailsViewModel
+        {
+            Group = groupViewModel,
+            GradeSheet = gradeSheetViewModel
+        };
+
+        return View(viewModel);
     }
 
     /// <summary>

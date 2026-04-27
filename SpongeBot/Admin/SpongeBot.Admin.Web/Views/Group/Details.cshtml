@@ -1,7 +1,8 @@
-﻿@model NgSoftware.SpongeBot.Admin.Web.Models.Group.GroupViewModel
+﻿@using NgSoftware.SpongeBot.Admin.Entities
+@model NgSoftware.SpongeBot.Admin.Web.Models.Group.GroupDetailsViewModel
 
 @{
-    ViewData["Title"] = $"SpongeBot - {Model.Name}";
+    ViewData["Title"] = $"SpongeBot - {Model.Group.Name}";
 }
 
 <nav aria-label="breadcrumb">
@@ -9,7 +10,7 @@
         <li class="breadcrumb-item"><a asp-controller="Group" asp-action="Index">
             <i class="bi bi-house-door"></i>  Группы</a>
         </li>
-        <li class="breadcrumb-item active" aria-current="page">@Model.Name</li>
+        <li class="breadcrumb-item active" aria-current="page">@Model.Group.Name</li>
     </ol>
 </nav>
 
@@ -18,21 +19,21 @@
         <div class="d-flex align-items-center">
             <ul class="nav nav-pills" role="tablist">
                 <li class="nav-item" role="presentation">
-                    <a class="nav-link active" href="@Url.Action("Details","Group")">
+                    <a class="nav-link active" href="@Url.Action("Details","Group", new { groupId = Model.Group.Id})">
                         Ведомость
                     </a>
                 </li>
                 <li class="nav-item" role="presentation">
-                    <a class="nav-link" href="@Url.Action("Index", "Learner", new { groupId = Model.Id})">
+                    <a class="nav-link" href="@Url.Action("Index", "Learner", new { groupId = Model.Group.Id})">
                         Участники
                     </a>
                 </li>
                 <li class="nav-item" role="presentation">
-                    <a class="nav-link" href="@Url.Action("Settings", "Group", new { groupId = Model.Id})">Настройки</a>
+                    <a class="nav-link" href="@Url.Action("Settings", "Group", new { groupId = Model.Group.Id})">Настройки</a>
                 </li>
             </ul>
         </div>
-        <div class="d-flex align-items-center">
+        <div class="d-flex align-items-center  ms-auto">
             <div class="btn-group" role="group">
                 <button id="copyButton" class="btn btn-outline-secondary">
                     <i class="bi bi-clipboard2-check"></i> Копировать
@@ -44,6 +45,80 @@
 
 <script>
     document.getElementById('copyButton').onclick = () => {
-        navigator.clipboard.writeText("тест1234");
+        const externalId = '@Model.Group.ExternalId';
+        const scheme = window.location.protocol;
+        const host = window.location.host;
+        const url = scheme + '//' + host + '/group/' + externalId + '/view';
+        navigator.clipboard.writeText(url);
     };
 </script>
+
+<div class="mt-2 mb-2 px-3" style="margin-right: 12px;">
+    <div class="d-flex justify-content-end">
+        <div class="btn-group" role="group">
+            <button type="button" class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                Действие
+            </button>
+            <ul class="dropdown-menu">
+                <li><a class="dropdown-item" href="@Url.Action("Create", "Assignment", new { groupId = Model.Group.Id})">Добавить задание</a></li>
+                <li><a class="dropdown-item" href="#">Запустить задание</a></li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+@if (Model.GradeSheet.Learners.Any())
+{
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover">
+            <thead>
+                <tr>
+                    <th class="align-middle">Участник</th>
+                    @foreach (var assignment in Model.GradeSheet.Assignments)
+                    {
+                        <th class="text-center" style="background-color: @assignment.Color">@assignment.Name</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var learner in Model.GradeSheet.Learners)
+                {
+                    <tr>
+                        <td class="align-middle">@learner.LastName @learner.FirstName @learner.Patronymic</td>
+                        @foreach (var assignment in Model.GradeSheet.Assignments)
+                        {
+                            <td class="text-center">
+                                @{
+                                    var hasResult = learner.AssignmentResults.TryGetValue(assignment.Id, out var rate);
+                                    rate = hasResult ? learner.AssignmentResults[assignment.Id] : null;
+                                }
+                                @if (rate.HasValue)
+                                {
+                                    @if (assignment.RateType == RateType.FivePointScale)
+                                    {
+                                        <span class="fw-bold">@rate.Value</span>
+                                    }
+                                    else
+                                    {
+                                        @if (rate.Value > 0)
+                                        {
+                                            <i class="bi bi-check-square text-success"></i>
+                                        }
+                                        else
+                                        {
+                                            <i class="bi bi-x-circle text-danger"></i>
+                                        }
+                                    }
+                                }
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <div class="alert alert-info">Участники пока не добавлены</div>
+}
