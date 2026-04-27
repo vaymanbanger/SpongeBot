@@ -87,6 +87,7 @@ public class GroupService : IGroupService, IAdminServicesAnchor
         var result = new Group
         {
             Name = model.Name,
+            ExternalId = Guid.NewGuid(),
             Description = model.Description,
             TelegramChatId = model.TelegramChatId,
             Learners = model.Learners.Select(x => new Learner
@@ -145,6 +146,22 @@ public class GroupService : IGroupService, IAdminServicesAnchor
         await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 
+    async Task<GradeSheetModel> IGroupService.GetGradeSheetByGroupIdAsync(int groupId, string groupName, CancellationToken cancellationToken)
+    {
+        await groupReadRepository.GetByIdAsync(groupId, cancellationToken)
+            .OrThrowIfNull(() => new SpongeBotNotFoundException($"Не удалось найти группу с идентификатором {groupId}"));
+
+        var groupAssignments = await assignmentReadRepository.GetGroupAssignmentsDataAsync(groupId, cancellationToken);
+        var learners = await learnerReadRepository.GetLearnersWithResultsAsync(groupId, cancellationToken);
+
+        return new GradeSheetModel
+        {
+            GroupName = groupName,
+            Assignments = mapper.Map<List<AssignmentGradeModel>>(groupAssignments),
+            Learners = mapper.Map<List<LearnerGradeModel>>(learners),
+        };
+    }
+
     async Task<GradeSheetModel> IGroupService.GetGradeSheetByGroupIdAsync(int groupId, CancellationToken cancellationToken)
     {
         await groupReadRepository.GetByIdAsync(groupId, cancellationToken)
@@ -165,6 +182,6 @@ public class GroupService : IGroupService, IAdminServicesAnchor
         var group = await groupReadRepository.GetByExternalIdAsync(externalId, cancellationToken)
             .OrThrowIfNull(() => new SpongeBotNotFoundException($"Не удалось найти группу с внешним идентификатором {externalId}"));
 
-        return await ((IGroupService)this).GetGradeSheetByGroupIdAsync(group.Id, cancellationToken);
+        return await ((IGroupService)this).GetGradeSheetByGroupIdAsync(group.Id, group.Name, cancellationToken);
     }
 }
