@@ -10,12 +10,12 @@ erDiagram
         string Name "Название"
         string Description "Описание"
         string Checklist "Список требований"
-        byte[] Picture "Изображение"
+        binary Picture "Изображение"
         int WorkDays "Дней на выполнение"
         string TelegramPresenter "Текст для Telegram"
         string Icon "Иконка"
-        List<Guid> VerifierIds "ID верифаеров"
-        DateTimeOffset DeletedAt "Дата удаления (soft delete)"
+        string VerifierIds "ID верифаеров (JSON)"
+        datetime DeletedAt "Дата удаления (soft delete)"
     }
 
     AddGroupRequest["AddGroupRequest(Запросы на добавление группы)"] {
@@ -23,18 +23,18 @@ erDiagram
         string Name "Название (номер) группы"
         string Description "Описание"
         string Learners "Список студентов"
-        long TelegramChatId "ID Telegram-чата"
+        bigint TelegramChatId "ID Telegram-чата"
         int LearnersCount "Количество студентов"
-        DateTimeOffset DeletedAt "Дата удаления"
+        datetime DeletedAt "Дата удаления"
     }
 
     Group["Group(Группы)"] {
         int Id PK "Уникальный идентификатор"
         string Name "Название"
         string Description "Описание"
-        long TelegramChatId "ID Telegram-чата"
-        Guid ExternalId "Внешний уникальный ID"
-        DateTimeOffset DeletedAt "Дата удаления"
+        bigint TelegramChatId "ID Telegram-чата"
+        string ExternalId "Внешний уникальный ID"
+        datetime DeletedAt "Дата удаления"
     }
 
     Learner["Learner(Обучающиеся)"] {
@@ -43,7 +43,7 @@ erDiagram
         string LastName "Фамилия"
         string Patronymic "Отчество"
         int GroupId FK "ID группы"
-        DateTimeOffset DeletedAt "Дата удаления"
+        datetime DeletedAt "Дата удаления"
     }
 
     GroupAssignment["GroupAssignment(Задания в группе)"] {
@@ -52,10 +52,10 @@ erDiagram
         int AssignmentId FK "ID задания"
         int Order "Порядок в группе"
         string Color "Цвет для отображения"
-        RateType RateType "Тип оценки"
-        DateTime StartDate "Дата начала"
-        DateTime EndDate "Дата окончания (дедлайн)"
-        DateTimeOffset DeletedAt "Дата удаления"
+        int RateType "Тип оценки (enum)"
+        datetime StartDate "Дата начала"
+        datetime EndDate "Дата окончания (дедлайн)"
+        datetime DeletedAt "Дата удаления"
     }
 
     AssignmentResult["AssignmentResult(Результаты заданий)"] {
@@ -64,9 +64,9 @@ erDiagram
         int GroupAssignmentId FK "ID задания в группе"
         float Rate "Оценка"
         string VerificationState "Состояние верификации"
-        DateTimeOffset VerificationStartTime "Время начала проверки"
-        DateTimeOffset VerificationEndTime "Время окончания проверки"
-        DateTimeOffset DeletedAt "Дата удаления"
+        datetime VerificationStartTime "Время начала проверки"
+        datetime VerificationEndTime "Время окончания проверки"
+        datetime DeletedAt "Дата удаления"
     }
 
     Learner }o--|| Group : "принадлежит"
