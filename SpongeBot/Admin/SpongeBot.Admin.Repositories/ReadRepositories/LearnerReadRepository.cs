@@ -51,6 +51,9 @@ public class LearnerReadRepository : ILearnerReadRepository, IAdminRepositoriesA
             {
                 GroupAssignmentId = r.GroupAssignmentId,
                 Rate = r.Rate,
+                VerificationState = r.VerificationState,
+                VerificationStartTime = r.VerificationStartTime,
+                VerificationEndTime = r.VerificationEndTime,
             }).ToList(),
         };
 }

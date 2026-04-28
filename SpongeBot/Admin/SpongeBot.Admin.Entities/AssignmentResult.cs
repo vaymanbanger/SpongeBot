@@ -31,4 +31,19 @@ public class AssignmentResult : BaseAuditEntity
     /// Навигационное свойство: назначение задания в группе
     /// </summary>
     public GroupAssignment? GroupAssignment { get; set; }
+
+    /// <summary>
+    /// Состояние проверки репозитория ученика
+    /// </summary>
+    public string? VerificationState { get; set; }
+
+    /// <summary>
+    /// Время начала проверки
+    /// </summary>
+    public DateTimeOffset? VerificationStartTime { get; set; }
+
+    /// <summary>
+    /// Время окончания проверки
+    /// </summary>
+    public DateTimeOffset? VerificationEndTime { get; set; }
 }
