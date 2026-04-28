@@ -57,9 +57,4 @@ public interface IGroupService
     /// Возвращает ведомость группы по внешнему идентификатору группы
     /// </summary>
     Task<GradeSheetModel> GetGradeSheetByExternalIdAsync(Guid externalId, CancellationToken cancellationToken);
-
-    /// <summary>
-    /// Возвращает ведомость группы по идентификатору группы с названием
-    /// </summary>
-    Task<GradeSheetModel> GetGradeSheetByGroupIdAsync(int groupId, string groupName, CancellationToken cancellationToken);
 }
