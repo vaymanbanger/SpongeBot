@@ -46,9 +46,6 @@ erDiagram
         datetime DeletedAt "Дата удаления"
     }
 
-    RateType["RateType(Типы оценок)"] {
-        int Id PK "ID (0=Binary, 1=FivePointScale)"
-    }
 
     GroupAssignment["GroupAssignment(Задания в группе)"] {
         int Id PK "Уникальный идентификатор"
@@ -56,7 +53,7 @@ erDiagram
         int AssignmentId FK "ID задания"
         int Order "Порядок в группе"
         string Color "Цвет для отображения"
-        int RateTypeId FK "ID типа оценки"
+        int RateType "Тип оценки (enum)"
         datetime StartDate "Дата начала"
         datetime EndDate "Дата окончания (дедлайн)"
         datetime DeletedAt "Дата удаления"
@@ -76,7 +73,6 @@ erDiagram
     Learner }o--|| Group : "принадлежит"
     GroupAssignment }o--|| Assignment : "назначено"
     GroupAssignment }o--|| Group : "в группе"
-    GroupAssignment }o--|| RateType : "тип оценки"
     AssignmentResult }o--|| Learner : "выполнил"
     AssignmentResult }o--|| GroupAssignment : "по заданию"
 ```
