@@ -48,8 +48,6 @@ erDiagram
 
     RateType["RateType(Типы оценок)"] {
         int Id PK "ID (0=Binary, 1=FivePointScale)"
-        string Name "Название"
-        string Description "Описание"
     }
 
     GroupAssignment["GroupAssignment(Задания в группе)"] {
