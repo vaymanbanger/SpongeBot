@@ -6,38 +6,74 @@
 ```mermaid
 erDiagram
     Assignment["Assignment(Задания)"] {
-        int Id PK "Уникальный идентификатор задания"
-        string Name "Название задания"
-        string Description "Описание задания"
-        string Checklist "Список требований к заданию"
-        byte[] Picture "Изображение задания"
-        int WorkDays "Количество дней на выполнение задания"
-        string TelegramPresenter "Специфичный для Telegram текст, презентующий задание"
+        int Id PK "Уникальный идентификатор"
+        string Name "Название"
+        string Description "Описание"
+        string Checklist "Список требований"
+        byte[] Picture "Изображение"
+        int WorkDays "Дней на выполнение"
+        string TelegramPresenter "Текст для Telegram"
+        string Icon "Иконка"
+        List<Guid> VerifierIds "ID верифаеров"
+        DateTimeOffset DeletedAt "Дата удаления (soft delete)"
     }
 
-    AddGroupRequest["AddGroupRequest(Запрос на добавление группы)"] {
-        int Id PK "Уникальный идентификатор запроса"
-        string Name "Название новой группы"
-        string Description "Описание новой группы"
-        string Learners "Список обучающихся"
-        long TelegramChatId "Идентификатор Telegram-чата"
+    AddGroupRequest["AddGroupRequest(Запросы на добавление группы)"] {
+        int Id PK "Уникальный идентификатор"
+        string Name "Название (номер) группы"
+        string Description "Описание"
+        string Learners "Список студентов"
+        long TelegramChatId "ID Telegram-чата"
+        int LearnersCount "Количество студентов"
+        DateTimeOffset DeletedAt "Дата удаления"
     }
 
-    Groups["Groups(Группы)"] {
-        int Id PK "Уникальный идентификатор группы"
-        string Name "Название группы"
-        string Description "Описание группы"
-        long TelegramChatId "Идентификатор Telegram-чата группы"
+    Group["Group(Группы)"] {
+        int Id PK "Уникальный идентификатор"
+        string Name "Название"
+        string Description "Описание"
+        long TelegramChatId "ID Telegram-чата"
+        Guid ExternalId "Внешний уникальный ID"
+        DateTimeOffset DeletedAt "Дата удаления"
     }
 
-    Learners }o--|| Groups : "принадлежит"
-    Learners["Learners(Обучающиеся)"] {
-        int Id PK "Уникальный идентификатор обучающегося"
+    Learner["Learner(Обучающиеся)"] {
+        int Id PK "Уникальный идентификатор"
         string FirstName "Имя"
         string LastName "Фамилия"
         string Patronymic "Отчество"
-        int GroupId FK "Внешний ключ: идентификатор группы"
+        int GroupId FK "ID группы"
+        DateTimeOffset DeletedAt "Дата удаления"
     }
+
+    GroupAssignment["GroupAssignment(Задания в группе)"] {
+        int Id PK "Уникальный идентификатор"
+        int GroupId FK "ID группы"
+        int AssignmentId FK "ID задания"
+        int Order "Порядок в группе"
+        string Color "Цвет для отображения"
+        RateType RateType "Тип оценки"
+        DateTime StartDate "Дата начала"
+        DateTime EndDate "Дата окончания (дедлайн)"
+        DateTimeOffset DeletedAt "Дата удаления"
+    }
+
+    AssignmentResult["AssignmentResult(Результаты заданий)"] {
+        int Id PK "Уникальный идентификатор"
+        int LearnerId FK "ID обучающегося"
+        int GroupAssignmentId FK "ID задания в группе"
+        float Rate "Оценка"
+        string VerificationState "Состояние верификации"
+        DateTimeOffset VerificationStartTime "Время начала проверки"
+        DateTimeOffset VerificationEndTime "Время окончания проверки"
+        DateTimeOffset DeletedAt "Дата удаления"
+    }
+
+    Learner }o--|| Group : "принадлежит"
+    GroupAssignment }o--|| Assignment : "назначено"
+    GroupAssignment }o--|| Group : "в группе"
+    AssignmentResult }o--|| Learner : "выполнил"
+    AssignmentResult }o--|| GroupAssignment : "по заданию"
 ```
 
 ### Настройки Git у разработчиков
