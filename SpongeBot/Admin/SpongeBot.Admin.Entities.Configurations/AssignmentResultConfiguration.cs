@@ -15,11 +15,8 @@ public class AssignmentResultConfiguration : IEntityTypeConfiguration<Assignment
         builder.ToTable("AssignmentResults");
         builder.HasIdAsKey();
 
-        builder.Property(e => e.Rate);
-
-        builder.Property(e => e.VerificationState).HasMaxLength(50);
-        builder.Property(e => e.VerificationStartTime);
-        builder.Property(e => e.VerificationEndTime);
+        builder.Property(e => e.VerificationState)
+            .HasMaxLength(50);
 
         builder.HasOne(e => e.Learner)
             .WithMany(e => e.AssignmentResults)
