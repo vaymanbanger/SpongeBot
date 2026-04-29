@@ -25,8 +25,5 @@
       </PackageReference>
     </ItemGroup>
 
-    <ItemGroup>
-      <Compile Remove="Models\Group\AssignmentGradeItemViewModel.cs" />
-    </ItemGroup>
 
 </Project>
