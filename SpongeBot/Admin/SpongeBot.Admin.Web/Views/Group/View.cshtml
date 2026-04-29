@@ -1,0 +1,19 @@
+@model NgSoftware.SpongeBot.Admin.Web.Models.Group.GradeSheetViewModel
+
+@{
+    ViewData["Title"] = "SpongeBot - Ведомость";
+    Layout = "_UnauthorizedLayout";
+}
+
+<div class="d-flex justify-content-center">
+    <div class="d-flex flex-column w-100">
+        <div class="d-flex align-items-center justify-content-center mt-4">
+            <img src="~/favicon.ico" alt="Логотип" class="me-2 img-fluid" style="max-width: 28px;">
+            <h1 class="h4 font-weight-normal mb-0">SpongeBot</h1>
+        </div>
+
+        <h2 class="mt-4">Зачетная ведомость группы @Model.GroupName</h2>
+
+        @await Html.PartialAsync("_GradeSheetTable", Model)
+    </div>
+</div>

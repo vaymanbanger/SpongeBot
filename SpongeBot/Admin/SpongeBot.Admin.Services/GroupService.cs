@@ -87,6 +87,7 @@ public class GroupService : IGroupService, IAdminServicesAnchor
         var result = new Group
         {
             Name = model.Name,
+            ExternalId = Guid.NewGuid(),
             Description = model.Description,
             TelegramChatId = model.TelegramChatId,
             Learners = model.Learners.Select(x => new Learner
@@ -147,7 +148,7 @@ public class GroupService : IGroupService, IAdminServicesAnchor
 
     async Task<GradeSheetModel> IGroupService.GetGradeSheetByGroupIdAsync(int groupId, CancellationToken cancellationToken)
     {
-        await groupReadRepository.GetByIdAsync(groupId, cancellationToken)
+        var group = await groupReadRepository.GetByIdAsync(groupId, cancellationToken)
             .OrThrowIfNull(() => new SpongeBotNotFoundException($"Не удалось найти группу с идентификатором {groupId}"));
 
         var groupAssignments = await assignmentReadRepository.GetGroupAssignmentsDataAsync(groupId, cancellationToken);
@@ -155,6 +156,7 @@ public class GroupService : IGroupService, IAdminServicesAnchor
 
         return new GradeSheetModel
         {
+            GroupName = group.Name,
             Assignments = mapper.Map<List<AssignmentGradeModel>>(groupAssignments),
             Learners = mapper.Map<List<LearnerGradeModel>>(learners),
         };

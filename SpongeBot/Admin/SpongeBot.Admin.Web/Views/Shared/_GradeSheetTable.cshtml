@@ -1,0 +1,57 @@
+@using NgSoftware.SpongeBot.Admin.Entities
+@model NgSoftware.SpongeBot.Admin.Web.Models.Group.GradeSheetViewModel
+
+@if (Model.Learners.Any())
+{
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover">
+            <thead>
+                <tr>
+                    <th class="align-middle">Участник</th>
+                    @foreach (var assignment in Model.Assignments)
+                    {
+                        <th class="text-center" style="background-color: @assignment.Color">@assignment.Name</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var learner in Model.Learners)
+                {
+                    <tr>
+                        <td class="align-middle">@learner.LastName @learner.FirstName @learner.Patronymic</td>
+                        @foreach (var assignment in Model.Assignments)
+                        {
+                            <td class="text-center">
+                                @{
+                                    var hasResult = learner.AssignmentResults.TryGetValue(assignment.Id, out var rate);
+                                }
+                                @if (rate.HasValue)
+                                {
+                                    @if (assignment.RateType == RateType.FivePointScale)
+                                    {
+                                        <span class="fw-bold">@rate.Value</span>
+                                    }
+                                    else
+                                    {
+                                        @if (rate.Value > 0)
+                                        {
+                                            <i class="bi bi-check-square text-success"></i>
+                                        }
+                                        else
+                                        {
+                                            <i class="bi bi-x-circle text-danger"></i>
+                                        }
+                                    }
+                                }
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <div class="alert alert-info">Участники пока не добавлены</div>
+}

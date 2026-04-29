@@ -83,7 +83,16 @@ public class GroupController : Controller
         var group = await groupService.GetWithArchiveByIdAsync(groupId, cancellationToken);
         var groupViewModel = mapper.Map<GroupViewModel>(group);
 
-        return View(groupViewModel);
+        var gradeSheet = await groupService.GetGradeSheetByGroupIdAsync(groupId, cancellationToken);
+        var gradeSheetViewModel = mapper.Map<GradeSheetViewModel>(gradeSheet);
+
+        var viewModel = new GroupDetailsViewModel
+        {
+            Group = groupViewModel,
+            GradeSheet = gradeSheetViewModel
+        };
+
+        return View(viewModel);
     }
 
     /// <summary>
@@ -140,6 +149,19 @@ public class GroupController : Controller
         await groupService.DeleteAsync(id, cancellationToken);
 
         return RedirectToAction(nameof(Index));
+    }
+
+    /// <summary>
+    /// Просмотр ведомости группы по внешнему идентификатору (публичный доступ)
+    /// </summary>
+    [AllowAnonymous]
+    [HttpGet("{externalGroupId:guid}/view")]
+    public async Task<IActionResult> PublicView(Guid externalGroupId, CancellationToken cancellationToken)
+    {
+        var gradeSheet = await groupService.GetGradeSheetByExternalIdAsync(externalGroupId, cancellationToken);
+        var gradeSheetViewModel = mapper.Map<GradeSheetViewModel>(gradeSheet);
+
+        return View(nameof(View), gradeSheetViewModel);
     }
 }
 

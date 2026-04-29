@@ -3,6 +3,7 @@ using NgSoftware.SpongeBot.Admin.Repositories.Contracts.Models.Assignment;
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.AddGroupRequest;
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.Assignment;
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.Group;
+using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.GradeSheet;
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.Learner;
 using NgSoftware.SpongeBot.Admin.Web.Models.AddGroupRequest;
 using NgSoftware.SpongeBot.Admin.Web.Models.Assignment;
@@ -29,6 +30,12 @@ public class MvcProfile : Profile
                 opt => opt.MapFrom(src => src.Description ?? string.Empty))
             .ForMember(dest => dest.Learners, opt => opt.Ignore())
             .ReverseMap();
+
+        CreateMap<GroupIndexViewModel, GroupCreateModel>(MemberList.Destination)
+            .ForMember(dest => dest.Description, opt => opt.MapFrom(src => src.GroupCreateViewModel.Description ?? string.Empty))
+            .ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.GroupCreateViewModel.Name))
+            .ForMember(dest => dest.TelegramChatId, opt => opt.MapFrom(src => src.GroupCreateViewModel.TelegramChatId))
+            .ForMember(dest => dest.Learners, opt => opt.Ignore());
 
         CreateMap<GroupMember, GroupMemberViewModel>(MemberList.Destination);
         CreateMap<GroupMember, LearnerEditViewModel>(MemberList.Destination);
@@ -72,5 +79,10 @@ public class MvcProfile : Profile
             .ForMember(dest => dest.VerifierIds, opt =>
                 opt.MapFrom(src => src.SelectedVerifierIds));
         CreateMap<AssignmentServiceTableModel, AssignmentTableViewModel>(MemberList.Destination).ReverseMap();
+
+        CreateMap<AssignmentGradeModel, AssignmentGradeViewModel>(MemberList.Destination);
+        CreateMap<LearnerGradeModel, LearnerGradeViewModel>(MemberList.Destination)
+            .ForMember(dest => dest.AssignmentResults, opt => opt.MapFrom(src => src.AssignmentResults));
+        CreateMap<GradeSheetModel, GradeSheetViewModel>(MemberList.Destination);
     }
 }

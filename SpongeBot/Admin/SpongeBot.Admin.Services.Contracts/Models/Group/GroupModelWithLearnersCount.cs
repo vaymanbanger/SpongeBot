@@ -11,6 +11,11 @@ public class GroupModelWithLearnersCount : GroupBaseModel
     public int Id { get; set; }
 
     /// <summary>
+    /// Внешний идентификатор группы
+    /// </summary>
+    public Guid ExternalId { get; set; }
+
+    /// <summary>
     /// Количество учеников
     /// </summary>
     public int LearnerCount { get; set; }

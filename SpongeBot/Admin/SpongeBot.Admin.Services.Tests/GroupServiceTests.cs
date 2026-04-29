@@ -208,7 +208,7 @@ public class GroupServiceTests : SpongeBotContextInMemory
         var result = await groupService.UpdateAsync(editGroup, CancellationToken.None);
 
         // Assert
-        result.Should().BeEquivalentTo(editGroup);
+        result.Should().BeEquivalentTo(editGroup, opts => opts.Excluding(x => x.ExternalId));
     }
 
     /// <summary>
@@ -295,7 +295,7 @@ public class GroupServiceTests : SpongeBotContextInMemory
         // Assert
         result.Name.Should().Be(groupTest1.Name);
         result.Description.Should().Be("Обновленное описание");
-        result.Should().BeEquivalentTo(editGroup);
+        result.Should().BeEquivalentTo(editGroup, opts => opts.Excluding(x => x.ExternalId));
     }
 
     /// <summary>

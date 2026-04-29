@@ -26,4 +26,5 @@ public class GroupBaseViewModel
     /// Уникальный идентификатор Telegram чата группы
     /// </summary>
     public long? TelegramChatId { get; set; }
+
 }
