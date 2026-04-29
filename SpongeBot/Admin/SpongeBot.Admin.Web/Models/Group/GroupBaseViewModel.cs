@@ -27,8 +27,4 @@ public class GroupBaseViewModel
     /// </summary>
     public long? TelegramChatId { get; set; }
 
-    /// <summary>
-    /// Внешний идентификатор
-    /// </summary>
-    public Guid ExternalId { get; set; }
 }

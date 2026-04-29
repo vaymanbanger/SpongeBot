@@ -3,7 +3,7 @@ using NgSoftware.SpongeBot.Admin.Entities;
 namespace NgSoftware.SpongeBot.Admin.Web.Models.Assignment;
 
 /// <summary>
-/// Модель задания с оценкой для ведомости
+/// Модель задания для ведомости
 /// </summary>
 public class AssignmentGradeViewModel
 {
