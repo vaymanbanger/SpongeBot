@@ -150,5 +150,18 @@ public class GroupController : Controller
 
         return RedirectToAction(nameof(Index));
     }
+
+    /// <summary>
+    /// Просмотр ведомости группы по внешнему идентификатору (публичный доступ)
+    /// </summary>
+    [AllowAnonymous]
+    [HttpGet("{externalGroupId:guid}/view")]
+    public async Task<IActionResult> PublicView(Guid externalGroupId, CancellationToken cancellationToken)
+    {
+        var gradeSheet = await groupService.GetGradeSheetByExternalIdAsync(externalGroupId, cancellationToken);
+        var gradeSheetViewModel = mapper.Map<GradeSheetViewModel>(gradeSheet);
+
+        return View(nameof(View), gradeSheetViewModel);
+    }
 }
 

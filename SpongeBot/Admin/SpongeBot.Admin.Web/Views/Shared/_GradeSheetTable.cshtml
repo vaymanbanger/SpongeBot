@@ -24,7 +24,6 @@
                             <td class="text-center">
                                 @{
                                     var hasResult = learner.AssignmentResults.TryGetValue(assignment.Id, out var rate);
-                                    rate = hasResult ? learner.AssignmentResults[assignment.Id] : null;
                                 }
                                 @if (rate.HasValue)
                                 {
