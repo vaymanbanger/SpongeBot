@@ -21,5 +21,5 @@ public class GroupIndexViewModel
     /// Сервисная модель запроса на создание группы с полями, нужными для отображения списком
     /// </summary>
     public IReadOnlyCollection<AddGroupRequestTableViewModel> AddGroupRequestTableViewModel { get; set; } =
-        new List<AddGroupRequestTableViewModel>();
+        [];
 }

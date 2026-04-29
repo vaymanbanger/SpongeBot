@@ -1,7 +1,7 @@
-﻿@model NgSoftware.SpongeBot.Admin.Web.Models.Group.GroupViewModel
+﻿@model NgSoftware.SpongeBot.Admin.Web.Models.Group.GroupDetailsViewModel
 
 @{
-    ViewData["Title"] = $"SpongeBot - {Model.Name}";
+    ViewData["Title"] = $"SpongeBot - {Model.Group.Name}";
 }
 
 <nav aria-label="breadcrumb">
@@ -9,7 +9,7 @@
         <li class="breadcrumb-item"><a asp-controller="Group" asp-action="Index">
             <i class="bi bi-house-door"></i>  Группы</a>
         </li>
-        <li class="breadcrumb-item active" aria-current="page">@Model.Name</li>
+        <li class="breadcrumb-item active" aria-current="page">@Model.Group.Name</li>
     </ol>
 </nav>
 
@@ -18,21 +18,21 @@
         <div class="d-flex align-items-center">
             <ul class="nav nav-pills" role="tablist">
                 <li class="nav-item" role="presentation">
-                    <a class="nav-link active" href="@Url.Action("Details","Group")">
+                    <a class="nav-link active" href="@Url.Action("Details","Group", new { groupId = Model.Group.Id})">
                         Ведомость
                     </a>
                 </li>
                 <li class="nav-item" role="presentation">
-                    <a class="nav-link" href="@Url.Action("Index", "Learner", new { groupId = Model.Id})">
+                    <a class="nav-link" href="@Url.Action("Index", "Learner", new { groupId = Model.Group.Id})">
                         Участники
                     </a>
                 </li>
                 <li class="nav-item" role="presentation">
-                    <a class="nav-link" href="@Url.Action("Settings", "Group", new { groupId = Model.Id})">Настройки</a>
+                    <a class="nav-link" href="@Url.Action("Settings", "Group", new { groupId = Model.Group.Id})">Настройки</a>
                 </li>
             </ul>
         </div>
-        <div class="d-flex align-items-center">
+        <div class="d-flex align-items-center  ms-auto">
             <div class="btn-group" role="group">
                 <button id="copyButton" class="btn btn-outline-secondary">
                     <i class="bi bi-clipboard2-check"></i> Копировать
@@ -44,6 +44,26 @@
 
 <script>
     document.getElementById('copyButton').onclick = () => {
-        navigator.clipboard.writeText("тест1234");
+        const externalId = '@Model.Group.ExternalId';
+        const scheme = window.location.protocol;
+        const host = window.location.host;
+        const url = scheme + '//' + host + '/group/' + externalId + '/view';
+        navigator.clipboard.writeText(url);
     };
 </script>
+
+<div class="mt-2 mb-2 px-3" style="margin-right: 12px;">
+    <div class="d-flex justify-content-end">
+        <div class="btn-group" role="group">
+            <button type="button" class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                Действие
+            </button>
+            <ul class="dropdown-menu">
+                <li><a class="dropdown-item" href="#">Добавить задание</a></li>
+                <li><a class="dropdown-item" href="#">Запустить задание</a></li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+@await Html.PartialAsync("_GradeSheetTable", Model.GradeSheet)

@@ -12,6 +12,11 @@ public class GroupViewModel : GroupBaseViewModel
     public int Id { get; set; }
 
     /// <summary>
+    /// Внешний идентификатор
+    /// </summary>
+    public Guid ExternalId { get; set; }
+
+    /// <summary>
     /// Количество учеников
     /// </summary>
     public int LearnerCount { get; set; }
