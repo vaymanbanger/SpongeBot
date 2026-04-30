@@ -13,7 +13,7 @@ public class LearnerAssignmentResultData
     /// <summary>
     /// Оценка
     /// </summary>
-    public float? Rate { get; set; }
+    public int? Rate { get; set; }
 
     /// <summary>
     /// Состояние проверки репозитория
