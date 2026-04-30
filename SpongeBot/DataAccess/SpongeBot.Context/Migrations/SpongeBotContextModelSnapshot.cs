@@ -135,8 +135,8 @@ namespace NgSoftware.SpongeBot.Context.Migrations
                     b.Property<int>("LearnerId")
                         .HasColumnType("integer");
 
-                    b.Property<float?>("Rate")
-                        .HasColumnType("real");
+                    b.Property<int?>("Rate")
+                        .HasColumnType("integer");
 
                     b.Property<DateTimeOffset?>("VerificationEndTime")
                         .HasColumnType("timestamp with time zone");
