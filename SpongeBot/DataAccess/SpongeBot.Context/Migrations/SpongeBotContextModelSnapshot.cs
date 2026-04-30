@@ -138,6 +138,16 @@ namespace NgSoftware.SpongeBot.Context.Migrations
                     b.Property<float?>("Rate")
                         .HasColumnType("real");
 
+                    b.Property<DateTimeOffset?>("VerificationEndTime")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("VerificationStartTime")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("VerificationState")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("GroupAssignmentId");

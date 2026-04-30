@@ -14,4 +14,19 @@ public class LearnerAssignmentResultData
     /// Оценка
     /// </summary>
     public float? Rate { get; set; }
+
+    /// <summary>
+    /// Состояние проверки репозитория
+    /// </summary>
+    public string? VerificationState { get; set; }
+
+    /// <summary>
+    /// Время начала проверки
+    /// </summary>
+    public DateTimeOffset? VerificationStartTime { get; set; }
+
+    /// <summary>
+    /// Время окончания проверки
+    /// </summary>
+    public DateTimeOffset? VerificationEndTime { get; set; }
 }
