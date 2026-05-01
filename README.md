@@ -5,76 +5,70 @@
 ## Схема базы данных
 ```mermaid
 erDiagram
-    Assignment["Assignment(Задания)"] {
-        int Id PK "Уникальный идентификатор"
-        string Name "Название"
-        string Description "Описание"
-        string Checklist "Список требований"
-        binary Picture "Изображение"
-        int WorkDays "Дней на выполнение"
-        string TelegramPresenter "Текст для Telegram"
-        string Icon "Иконка"
-        string VerifierIds "ID верифаеров (JSON)"
-        datetime DeletedAt "Дата удаления (soft delete)"
+    Assignment["Assignment"] {
+        int Id PK
+        string Name UK
+        string Description
+        binary Picture
+        int WorkDays
+        string TelegramPresenter
+        string Checklist
+        string Icon
+        string VerifierIds
     }
 
-    AddGroupRequest["AddGroupRequest(Запросы на добавление группы)"] {
-        int Id PK "Уникальный идентификатор"
-        string Name "Название (номер) группы"
-        string Description "Описание"
-        string Learners "Список студентов"
-        bigint TelegramChatId "ID Telegram-чата"
-        int LearnersCount "Количество студентов"
-        datetime DeletedAt "Дата удаления"
+    AddGroupRequest["AddGroupRequest"] {
+        int Id PK
+        string Name UK
+        string Description
+        string Learners
+        bigint TelegramChatId
+        int LearnersCount
     }
 
-    Group["Group(Группы)"] {
-        int Id PK "Уникальный идентификатор"
-        string Name "Название"
-        string Description "Описание"
-        bigint TelegramChatId "ID Telegram-чата"
-        string ExternalId "Внешний уникальный ID"
-        datetime DeletedAt "Дата удаления"
+    Group["Group"] {
+        int Id PK
+        string Name
+        string Description
+        bigint TelegramChatId
+        guid ExternalId UK
     }
 
-    Learner["Learner(Обучающиеся)"] {
-        int Id PK "Уникальный идентификатор"
-        string FirstName "Имя"
-        string LastName "Фамилия"
-        string Patronymic "Отчество"
-        int GroupId FK "ID группы"
-        datetime DeletedAt "Дата удаления"
+    Learner["Learner"] {
+        int Id PK
+        string FirstName
+        string LastName
+        string Patronymic
+        int GroupId FK
     }
 
-
-    GroupAssignment["GroupAssignment(Задания в группе)"] {
-        int Id PK "Уникальный идентификатор"
-        int GroupId FK "ID группы"
-        int AssignmentId FK "ID задания"
-        int Order "Порядок в группе"
-        string Color "Цвет для отображения"
-        int RateType "Тип оценки (enum)"
-        datetime StartDate "Дата начала"
-        datetime EndDate "Дата окончания (дедлайн)"
-        datetime DeletedAt "Дата удаления"
+    GroupAssignment["GroupAssignment"] {
+        int Id PK
+        int GroupId FK
+        int AssignmentId FK
+        int Order
+        string Color
+        int RateType
+        datetime StartDate
+        datetime EndDate
+        string UniqueIndex "GroupId, AssignmentId"
     }
 
-    AssignmentResult["AssignmentResult(Результаты заданий)"] {
-        int Id PK "Уникальный идентификатор"
-        int LearnerId FK "ID обучающегося"
-        int GroupAssignmentId FK "ID задания в группе"
-        float Rate "Оценка"
-        string VerificationState "Состояние верификации"
-        datetime VerificationStartTime "Время начала проверки"
-        datetime VerificationEndTime "Время окончания проверки"
-        datetime DeletedAt "Дата удаления"
+    AssignmentResult["AssignmentResult"] {
+        int Id PK
+        int LearnerId FK
+        int GroupAssignmentId FK
+        float Rate
+        string VerificationState
+        datetime VerificationStartTime
+        datetime VerificationEndTime
     }
 
-    Learner }o--|| Group : "принадлежит"
-    GroupAssignment }o--|| Assignment : "назначено"
-    GroupAssignment }o--|| Group : "в группе"
-    AssignmentResult }o--|| Learner : "выполнил"
-    AssignmentResult }o--|| GroupAssignment : "по заданию"
+    Learner ||--o{ Group : "belongs_to"
+    GroupAssignment }o--|| Assignment : "assigned_to"
+    GroupAssignment }o--|| Group : "in_group"
+    AssignmentResult }o--|| Learner : "performed_by"
+    AssignmentResult }o--|| GroupAssignment : "for_assignment"
 ```
 
 ### Настройки Git у разработчиков
