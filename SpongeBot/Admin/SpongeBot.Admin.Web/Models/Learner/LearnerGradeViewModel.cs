@@ -28,5 +28,5 @@ public class LearnerGradeViewModel
     /// <summary>
     /// Результаты по заданиям (ключ - идентификатор задания, значение - оценка)
     /// </summary>
-    public Dictionary<int, float?> AssignmentResults { get; set; } = new();
+    public Dictionary<int, int?> AssignmentResults { get; set; } = new();
 }
