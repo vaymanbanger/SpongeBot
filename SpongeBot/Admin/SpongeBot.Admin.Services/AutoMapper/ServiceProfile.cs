@@ -4,11 +4,13 @@ using NgSoftware.SpongeBot.Admin.Repositories.Contracts.Models;
 using NgSoftware.SpongeBot.Admin.Repositories.Contracts.Models.AddGroupRequest;
 using NgSoftware.SpongeBot.Admin.Repositories.Contracts.Models.Assignment;
 using NgSoftware.SpongeBot.Admin.Repositories.Contracts.Models.GradeSheet;
+using NgSoftware.SpongeBot.Admin.Repositories.Contracts.Models.GroupAssignment;
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.AddGroupRequest;
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.Assignment;
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.GradeSheet;
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.Group;
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.Learner;
+using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.GroupAssignment;
 
 namespace NgSoftware.SpongeBot.Admin.Services.AutoMapper;
 
@@ -67,5 +69,25 @@ public class ServiceProfile : Profile
         CreateMap<LearnerWithResultsData, LearnerGradeModel>(MemberList.Destination)
             .ForMember(dest => dest.AssignmentResults,
                 opt => opt.MapFrom(src => src.Results.ToDictionary(r => r.GroupAssignmentId, r => r.Rate)));
+
+        // GroupAssignment mappings
+
+        // Entity -> Repository DTO
+        CreateMap<GroupAssignment, AvailableAssignmentData>(MemberList.Destination)
+            .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.AssignmentId))
+            .ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.Assignment!.Name))
+            .ForMember(dest => dest.Description, opt => opt.MapFrom(src => src.Assignment!.Description))
+            .ForMember(dest => dest.VerifierIds, opt => opt.MapFrom(src => src.Assignment!.VerifierIds));
+
+        // Repository DTO -> Service Model
+        CreateMap<AvailableAssignmentData, AvailableAssignmentModel>(MemberList.Destination).ReverseMap();
+        CreateMap<Services.Contracts.Models.GroupAssignment.GroupAssignmentCreateModel, NgSoftware.SpongeBot.Admin.Repositories.Contracts.Models.GroupAssignment.GroupAssignmentCreateModel>(MemberList.Destination).ReverseMap();
+        CreateMap<Services.Contracts.Models.GroupAssignment.GroupAssignmentEditModel, NgSoftware.SpongeBot.Admin.Repositories.Contracts.Models.GroupAssignment.GroupAssignmentEditModel>(MemberList.Destination).ReverseMap();
+        CreateMap<Services.Contracts.Models.GroupAssignment.GroupAssignmentMoveModel, NgSoftware.SpongeBot.Admin.Repositories.Contracts.Models.GroupAssignment.GroupAssignmentMoveModel>(MemberList.Destination).ReverseMap();
+
+        // Entity <-> Service Model
+        CreateMap<GroupAssignment, Services.Contracts.Models.GroupAssignment.GroupAssignmentCreateModel>(MemberList.Source);
+        CreateMap<Services.Contracts.Models.GroupAssignment.GroupAssignmentCreateModel, GroupAssignment>(MemberList.Source);
+        CreateMap<GroupAssignment, Services.Contracts.Models.GroupAssignment.GroupAssignmentEditModel>(MemberList.Destination).ReverseMap();
     }
 }
