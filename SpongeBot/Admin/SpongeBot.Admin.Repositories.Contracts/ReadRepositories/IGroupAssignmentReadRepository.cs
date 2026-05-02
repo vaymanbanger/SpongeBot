@@ -1,0 +1,25 @@
+using NgSoftware.SpongeBot.Admin.Entities;
+using NgSoftware.SpongeBot.Admin.Repositories.Contracts.Models.GradeSheet;
+
+namespace NgSoftware.SpongeBot.Admin.Repositories.Contracts.ReadRepositories;
+
+/// <summary>
+/// Репозиторий на чтение <see cref="GroupAssignment"/>
+/// </summary>
+public interface IGroupAssignmentReadRepository
+{
+    /// <summary>
+    /// Получить все задания группы, отсортированные по Order
+    /// </summary>
+    Task<IReadOnlyCollection<GroupAssignmentData>> GetByGroupIdAsync(int groupId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Получить доступные задания (не входящие в группу)
+    /// </summary>
+    Task<IReadOnlyCollection<Assignment>> GetAvailableAssignmentsAsync(int groupId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Получить данные конкретного задания группы
+    /// </summary>
+    Task<GroupAssignment?> GetByIdAsync(int id, CancellationToken cancellationToken);
+}

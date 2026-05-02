@@ -1,5 +1,4 @@
-﻿
-Microsoft Visual Studio Solution File, Format Version 12.00
+﻿Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.14.36623.8
 MinimumVisualStudioVersion = 10.0.40219.1
@@ -9,56 +8,56 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Common", "Common", "{9243B8
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "DataAccess", "DataAccess", "{25EA09D3-E0AB-4D9C-8CBD-E4AC826EF3A7}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpongeBot.Context", "DataAccess\SpongeBot.Context\SpongeBot.Context.csproj", "{09A64F75-2412-4F4F-B3CA-66316BF6F566}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpongeBot.Context", "SpongeBot\DataAccess\SpongeBot.Context\SpongeBot.Context.csproj", "{09A64F75-2412-4F4F-B3CA-66316BF6F566}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpongeBot.Context.Contracts", "DataAccess\SpongeBot.Context.Contracts\SpongeBot.Context.Contracts.csproj", "{CFA48DE1-B2D9-4890-9584-8DBF00F30F0C}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpongeBot.Context.Contracts", "SpongeBot\DataAccess\SpongeBot.Context.Contracts\SpongeBot.Context.Contracts.csproj", "{CFA48DE1-B2D9-4890-9584-8DBF00F30F0C}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpongeBot.Context.Entities.Contracts", "DataAccess\SpongeBot.Context.Entities.Contracts\SpongeBot.Context.Entities.Contracts.csproj", "{FC996375-1D30-4B57-BC45-C381890E22D7}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpongeBot.Context.Entities.Contracts", "SpongeBot\DataAccess\SpongeBot.Context.Entities.Contracts\SpongeBot.Context.Entities.Contracts.csproj", "{FC996375-1D30-4B57-BC45-C381890E22D7}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpongeBot.Context.EntityFrameworkCore", "DataAccess\SpongeBot.Context.EntityFrameworkCore\SpongeBot.Context.EntityFrameworkCore.csproj", "{9D043F3B-25DE-4B13-A1EA-B25B851422D3}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpongeBot.Context.EntityFrameworkCore", "SpongeBot\DataAccess\SpongeBot.Context.EntityFrameworkCore\SpongeBot.Context.EntityFrameworkCore.csproj", "{9D043F3B-25DE-4B13-A1EA-B25B851422D3}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpongeBot.Context.Tests", "DataAccess\SpongeBot.Context.Tests\SpongeBot.Context.Tests.csproj", "{F5E326A3-E8CA-450B-ACF9-5B12E290B2EC}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpongeBot.Context.Tests", "SpongeBot\DataAccess\SpongeBot.Context.Tests\SpongeBot.Context.Tests.csproj", "{F5E326A3-E8CA-450B-ACF9-5B12E290B2EC}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpongeBot.Common.Core", "Common\SpongeBot.Common.Core\SpongeBot.Common.Core.csproj", "{D31ABF6E-E513-49BD-9D69-C77A7C3B75FF}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpongeBot.Common.Core", "SpongeBot\Common\SpongeBot.Common.Core\SpongeBot.Common.Core.csproj", "{D31ABF6E-E513-49BD-9D69-C77A7C3B75FF}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpongeBot.Common.Core.Contracts", "Common\SpongeBot.Common.Core.Contracts\SpongeBot.Common.Core.Contracts.csproj", "{2D828434-34C5-4CB0-AE96-3350EC06E691}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpongeBot.Common.Core.Contracts", "SpongeBot\Common\SpongeBot.Common.Core.Contracts\SpongeBot.Common.Core.Contracts.csproj", "{2D828434-34C5-4CB0-AE96-3350EC06E691}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpongeBot.Common.Mvc", "Common\SpongeBot.Common.Mvc\SpongeBot.Common.Mvc.csproj", "{DC20B06D-23BA-4BA9-93F5-2897C1EF27F9}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpongeBot.Common.Mvc", "SpongeBot\Common\SpongeBot.Common.Mvc\SpongeBot.Common.Mvc.csproj", "{DC20B06D-23BA-4BA9-93F5-2897C1EF27F9}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpongeBot.Common.Repositories", "Common\SpongeBot.Common.Repositories\SpongeBot.Common.Repositories.csproj", "{7B0C46AD-53B4-490C-BCFB-C9DBE2F30D23}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpongeBot.Common.Repositories", "SpongeBot\Common\SpongeBot.Common.Repositories\SpongeBot.Common.Repositories.csproj", "{7B0C46AD-53B4-490C-BCFB-C9DBE2F30D23}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpongeBot.Common.Repositories.Contracts", "Common\SpongeBot.Common.Repositories.Contracts\SpongeBot.Common.Repositories.Contracts.csproj", "{6D664B18-2554-426E-AA71-BAFDFEF670DE}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpongeBot.Common.Repositories.Contracts", "SpongeBot\Common\SpongeBot.Common.Repositories.Contracts\SpongeBot.Common.Repositories.Contracts.csproj", "{6D664B18-2554-426E-AA71-BAFDFEF670DE}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpongeBot.Admin.Web", "Admin\SpongeBot.Admin.Web\SpongeBot.Admin.Web.csproj", "{92BAA3A1-044D-4AC8-9F42-AF20A03F3546}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpongeBot.Admin.Web", "SpongeBot\Admin\SpongeBot.Admin.Web\SpongeBot.Admin.Web.csproj", "{92BAA3A1-044D-4AC8-9F42-AF20A03F3546}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpongeBot.Admin.Services", "Admin\SpongeBot.Admin.Services\SpongeBot.Admin.Services.csproj", "{C84BD10F-5529-402A-A357-0F545B02F1CF}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpongeBot.Admin.Services", "SpongeBot\Admin\SpongeBot.Admin.Services\SpongeBot.Admin.Services.csproj", "{C84BD10F-5529-402A-A357-0F545B02F1CF}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpongeBot.Admin.Services.Contracts", "Admin\SpongeBot.Admin.Services.Contracts\SpongeBot.Admin.Services.Contracts.csproj", "{9D43754F-5FAF-462C-9DD5-E86A268BADB5}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpongeBot.Admin.Services.Contracts", "SpongeBot\Admin\SpongeBot.Admin.Services.Contracts\SpongeBot.Admin.Services.Contracts.csproj", "{9D43754F-5FAF-462C-9DD5-E86A268BADB5}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpongeBot.Admin.Services.Tests", "Admin\SpongeBot.Admin.Services.Tests\SpongeBot.Admin.Services.Tests.csproj", "{B0A66F41-13A9-48CF-A126-A04557DF5CCD}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpongeBot.Admin.Services.Tests", "SpongeBot\Admin\SpongeBot.Admin.Services.Tests\SpongeBot.Admin.Services.Tests.csproj", "{B0A66F41-13A9-48CF-A126-A04557DF5CCD}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpongeBot.Admin.Entities", "Admin\SpongeBot.Admin.Entities\SpongeBot.Admin.Entities.csproj", "{C13CC24A-53DD-4384-A979-DE6AD4E29256}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpongeBot.Admin.Entities", "SpongeBot\Admin\SpongeBot.Admin.Entities\SpongeBot.Admin.Entities.csproj", "{C13CC24A-53DD-4384-A979-DE6AD4E29256}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpongeBot.Admin.Entities.Configurations", "Admin\SpongeBot.Admin.Entities.Configurations\SpongeBot.Admin.Entities.Configurations.csproj", "{81DD2373-C300-4E03-BAB1-C27BAE8A5EAB}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpongeBot.Admin.Entities.Configurations", "SpongeBot\Admin\SpongeBot.Admin.Entities.Configurations\SpongeBot.Admin.Entities.Configurations.csproj", "{81DD2373-C300-4E03-BAB1-C27BAE8A5EAB}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpongeBot.Admin.Repositories.Contracts", "Admin\SpongeBot.Admin.Repositories.Contracts\SpongeBot.Admin.Repositories.Contracts.csproj", "{64493DED-A20A-43B1-A4AD-3788A89602D2}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpongeBot.Admin.Repositories.Contracts", "SpongeBot\Admin\SpongeBot.Admin.Repositories.Contracts\SpongeBot.Admin.Repositories.Contracts.csproj", "{64493DED-A20A-43B1-A4AD-3788A89602D2}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpongeBot.Admin.Repositories", "Admin\SpongeBot.Admin.Repositories\SpongeBot.Admin.Repositories.csproj", "{611E3240-71D5-47DE-A5A9-96EFD0DC9DB7}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpongeBot.Admin.Repositories", "SpongeBot\Admin\SpongeBot.Admin.Repositories\SpongeBot.Admin.Repositories.csproj", "{611E3240-71D5-47DE-A5A9-96EFD0DC9DB7}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpongeBot.Admin.Repositories.Tests", "Admin\SpongeBot.Admin.Repositories.Tests\SpongeBot.Admin.Repositories.Tests.csproj", "{A2F06544-5E46-4475-957C-BF623B8CF466}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpongeBot.Admin.Repositories.Tests", "SpongeBot\Admin\SpongeBot.Admin.Repositories.Tests\SpongeBot.Admin.Repositories.Tests.csproj", "{A2F06544-5E46-4475-957C-BF623B8CF466}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{8EC462FD-D22E-90A8-E5CE-7E832BA40C5D}"
 	ProjectSection(SolutionItems) = preProject
-		..\.drone.yml = ..\.drone.yml
+		.drone.yml = .drone.yml
 		.editorconfig = .editorconfig
 		Directory.Build.props = Directory.Build.props
 		Directory.Packages.props = Directory.Packages.props
-		..\README.md = ..\README.md
+		README.md = README.md
 	EndProjectSection
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpongeBot.Admin.Verifiers.Contracts", "Admin\SpongeBot.Admin.Verifiers.Contracts\SpongeBot.Admin.Verifiers.Contracts.csproj", "{85827B31-6FD6-4DE3-ABDE-B9710F2A9730}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpongeBot.Admin.Verifiers.Contracts", "SpongeBot\Admin\SpongeBot.Admin.Verifiers.Contracts\SpongeBot.Admin.Verifiers.Contracts.csproj", "{85827B31-6FD6-4DE3-ABDE-B9710F2A9730}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpongeBot.Admin.Verifiers", "Admin\SpongeBot.Admin.Verifiers\SpongeBot.Admin.Verifiers.csproj", "{9DADEA23-377D-47AE-B43B-B5FC0F3E148B}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpongeBot.Admin.Verifiers", "SpongeBot\Admin\SpongeBot.Admin.Verifiers\SpongeBot.Admin.Verifiers.csproj", "{9DADEA23-377D-47AE-B43B-B5FC0F3E148B}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

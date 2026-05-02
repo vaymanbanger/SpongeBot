@@ -7,8 +7,17 @@ trigger:
     - push
 
 steps:
+  # Шаг 1: Восстановление + сборка (в одном шаге, чтобы кэш не терялся)
+  - name: restore-and-build
+    image: mcr.microsoft.com/dotnet/sdk:10.0
+    commands:
+      - echo "🔧 Restoring and building..."
+      - dotnet restore SpongeBot.sln --verbosity minimal
+      - dotnet build SpongeBot.sln --configuration Release --no-restore --verbosity minimal
+
+  # Шаг 2: Тесты (без --no-build для надёжности, с подробным выводом)
   - name: test
     image: mcr.microsoft.com/dotnet/sdk:10.0
     commands:
-      - cd SpongeBot
-      - dotnet test
+      - echo "🧪 Running tests..."
+      - dotnet test SpongeBot.sln --configuration Release --verbosity normal --logger "console;verbosity=detailed"
