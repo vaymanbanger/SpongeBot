@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace NgSoftware.SpongeBot.Context.Migrations
 {
     [DbContext(typeof(SpongeBotContext))]
-    [Migration("20260430101320_SwitchRateFloatToInt")]
+    [Migration("20260502083736_SwitchRateFloatToInt")]
     partial class SwitchRateFloatToInt
     {
         /// <inheritdoc />

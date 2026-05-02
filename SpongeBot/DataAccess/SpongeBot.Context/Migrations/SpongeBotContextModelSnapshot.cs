@@ -148,16 +148,6 @@ namespace NgSoftware.SpongeBot.Context.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
 
-                    b.Property<DateTimeOffset?>("VerificationEndTime")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<DateTimeOffset?>("VerificationStartTime")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("VerificationState")
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)");
-
                     b.HasKey("Id");
 
                     b.HasIndex("GroupAssignmentId");
