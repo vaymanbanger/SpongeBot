@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using NgSoftware.SpongeBot.Admin.Entities;
 using NgSoftware.SpongeBot.Admin.Repositories.Contracts.Models.GradeSheet;
 using NgSoftware.SpongeBot.Admin.Repositories.Contracts.ReadRepositories;
+using NgSoftware.SpongeBot.Admin.Repositories.Contracts.Models.GroupAssignment;
 using NgSoftware.SpongeBot.Common.Repositories;
 using NgSoftware.SpongeBot.Context.Contracts;
 
@@ -19,7 +20,7 @@ public class GroupAssignmentReadRepository(IReader reader) : IGroupAssignmentRea
             .Select(ToGroupAssignmentDataProjection)
             .ToReadOnlyCollectionAsync(cancellationToken);
 
-    Task<IReadOnlyCollection<Assignment>> IGroupAssignmentReadRepository.GetAvailableAssignmentsAsync(int groupId, CancellationToken cancellationToken)
+    Task<IReadOnlyCollection<AvailableAssignmentData>> IGroupAssignmentReadRepository.GetAvailableAssignmentsAsync(int groupId, CancellationToken cancellationToken)
     {
         // Получаем IDs заданий, уже добавленных в группу
         var assignedIds = reader.Read<GroupAssignment>()
@@ -31,6 +32,13 @@ public class GroupAssignmentReadRepository(IReader reader) : IGroupAssignmentRea
         return reader.Read<Assignment>()
             .NotDeletedAt()
             .Where(x => !assignedIds.Contains(x.Id))
+            .Select(a => new AvailableAssignmentData
+            {
+                Id = a.Id,
+                Name = a.Name,
+                Description = a.Description,
+                VerifierIds = a.VerifierIds
+            })
             .ToReadOnlyCollectionAsync(cancellationToken);
     }
 

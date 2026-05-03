@@ -5,10 +5,12 @@ using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.Assignment;
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.Group;
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.GradeSheet;
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.Learner;
+using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.GroupAssignment;
 using NgSoftware.SpongeBot.Admin.Web.Models.AddGroupRequest;
 using NgSoftware.SpongeBot.Admin.Web.Models.Assignment;
 using NgSoftware.SpongeBot.Admin.Web.Models.Group;
 using NgSoftware.SpongeBot.Admin.Web.Models.Learner;
+using NgSoftware.SpongeBot.Admin.Web.Models.GroupAssignment;
 
 namespace NgSoftware.SpongeBot.Admin.Web.AutoMapper;
 
@@ -84,5 +86,11 @@ public class MvcProfile : Profile
         CreateMap<LearnerGradeModel, LearnerGradeViewModel>(MemberList.Destination)
             .ForMember(dest => dest.AssignmentResults, opt => opt.MapFrom(src => src.AssignmentResults));
         CreateMap<GradeSheetModel, GradeSheetViewModel>(MemberList.Destination);
+
+        // GroupAssignment mappings
+        CreateMap<AvailableAssignmentModel, AvailableAssignmentViewModel>(MemberList.Destination).ReverseMap();
+        CreateMap<GroupAssignmentCreateViewModel, GroupAssignmentCreateModel>(MemberList.Destination).ReverseMap();
+        CreateMap<GroupAssignmentEditViewModel, GroupAssignmentEditModel>(MemberList.Destination).ReverseMap();
+        CreateMap<GroupAssignmentMoveViewModel, GroupAssignmentMoveModel>(MemberList.Destination).ReverseMap();
     }
 }
