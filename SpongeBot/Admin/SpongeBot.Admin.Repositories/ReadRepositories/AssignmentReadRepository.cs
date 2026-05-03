@@ -29,11 +29,11 @@ public class AssignmentReadRepository(IReader reader) : IAssignmentReadRepositor
         => reader.Read<Assignment>()
             .AnyAsync(x => x.Name.ToUpper() == name.ToUpper() && x.Id != id, cancellationToken);
 
-    Task<IReadOnlyCollection<GroupAssignmentData>> IAssignmentReadRepository.GetGroupAssignmentsDataAsync(int groupId, CancellationToken cancellationToken)
+    Task<IReadOnlyCollection<GroupAssignment>> IAssignmentReadRepository.GetGroupAssignmentsAsync(int groupId, CancellationToken cancellationToken)
         => reader.Read<GroupAssignment>()
+            .Include(x => x.Assignment)
             .Where(x => x.GroupId == groupId)
             .OrderBy(x => x.Order)
-            .Select(ToGroupAssignmentDataProjection)
             .ToReadOnlyCollectionAsync(cancellationToken);
 
     private static Expression<Func<Assignment, AssignmentTableModel>> TableModel()
@@ -43,18 +43,5 @@ public class AssignmentReadRepository(IReader reader) : IAssignmentReadRepositor
             Name = x.Name,
             Description = x.Description,
             VerifierIds = x.VerifierIds
-        };
-
-    private static Expression<Func<GroupAssignment, GroupAssignmentData>> ToGroupAssignmentDataProjection
-        => ga => new GroupAssignmentData
-        {
-            Id = ga.Id,
-            AssignmentId = ga.AssignmentId,
-            AssignmentName = ga.Assignment!.Name,
-            Color = ga.Color,
-            RateType = ga.RateType,
-            StartDate = ga.StartDate,
-            EndDate = ga.EndDate,
-            Order = ga.Order,
         };
 }

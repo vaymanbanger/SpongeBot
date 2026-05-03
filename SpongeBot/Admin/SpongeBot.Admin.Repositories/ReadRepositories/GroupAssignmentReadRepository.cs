@@ -12,15 +12,16 @@ namespace NgSoftware.SpongeBot.Admin.Repositories.ReadRepositories;
 /// <inheritdoc cref="IGroupAssignmentReadRepository"/>
 public class GroupAssignmentReadRepository(IReader reader) : IGroupAssignmentReadRepository, IAdminRepositoriesAnchor
 {
-    Task<IReadOnlyCollection<GroupAssignmentData>> IGroupAssignmentReadRepository.GetByGroupIdAsync(int groupId, CancellationToken cancellationToken)
+    Task<IReadOnlyCollection<GroupAssignment>> IGroupAssignmentReadRepository.GetByGroupIdAsync(int groupId, CancellationToken cancellationToken)
         => reader.Read<GroupAssignment>()
             .NotDeletedAt()
+            .Include(x => x.Assignment)
             .Where(x => x.GroupId == groupId)
             .OrderBy(x => x.Order)
-            .Select(ToGroupAssignmentDataProjection)
             .ToReadOnlyCollectionAsync(cancellationToken);
 
-    Task<IReadOnlyCollection<AvailableAssignmentData>> IGroupAssignmentReadRepository.GetAvailableAssignmentsAsync(int groupId, CancellationToken cancellationToken)
+    Task<IReadOnlyCollection<AvailableAssignmentData>> IGroupAssignmentReadRepository.GetAvailableAssignmentsAsync(int groupId,
+        CancellationToken cancellationToken)
     {
         // Получаем IDs заданий, уже добавленных в группу
         var assignedIds = reader.Read<GroupAssignment>()
@@ -32,13 +33,7 @@ public class GroupAssignmentReadRepository(IReader reader) : IGroupAssignmentRea
         return reader.Read<Assignment>()
             .NotDeletedAt()
             .Where(x => !assignedIds.Contains(x.Id))
-            .Select(a => new AvailableAssignmentData
-            {
-                Id = a.Id,
-                Name = a.Name,
-                Description = a.Description,
-                VerifierIds = a.VerifierIds
-            })
+            .Select(a => new AvailableAssignmentData { Id = a.Id, Name = a.Name, Description = a.Description, VerifierIds = a.VerifierIds })
             .ToReadOnlyCollectionAsync(cancellationToken);
     }
 
@@ -47,17 +42,4 @@ public class GroupAssignmentReadRepository(IReader reader) : IGroupAssignmentRea
             .NotDeletedAt()
             .ById(id)
             .SingleOrDefaultAsync(cancellationToken);
-
-    private static Expression<Func<GroupAssignment, GroupAssignmentData>> ToGroupAssignmentDataProjection
-        => ga => new GroupAssignmentData
-        {
-            Id = ga.Id,
-            AssignmentId = ga.AssignmentId,
-            AssignmentName = ga.Assignment!.Name,
-            Color = ga.Color,
-            RateType = ga.RateType,
-            StartDate = ga.StartDate,
-            EndDate = ga.EndDate,
-            Order = ga.Order,
-        };
 }
