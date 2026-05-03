@@ -9,6 +9,7 @@ using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.Assignment;
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.GradeSheet;
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.Group;
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.Learner;
+using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.GroupAssignment;
 
 namespace NgSoftware.SpongeBot.Admin.Services.AutoMapper;
 
@@ -67,5 +68,13 @@ public class ServiceProfile : Profile
         CreateMap<LearnerWithResultsData, LearnerGradeModel>(MemberList.Destination)
             .ForMember(dest => dest.AssignmentResults,
                 opt => opt.MapFrom(src => src.Results.ToDictionary(r => r.GroupAssignmentId, r => r.Rate)));
+
+        CreateMap<GroupAssignment, GroupAssignmentData>(MemberList.Destination)
+            .ForMember(dest => dest.AssignmentName, opt => opt.MapFrom(src => src.Assignment!.Name))
+            .ReverseMap();
+        CreateMap<AddGroupAssignmentRequest, GroupAssignment>(MemberList.Destination)
+            .ForMember(dest => dest.Color, opt => opt.MapFrom(src => src.ColumnColorHex));
+        CreateMap<EditGroupAssignmentRequest, GroupAssignment>(MemberList.Destination)
+            .ForMember(dest => dest.Color, opt => opt.MapFrom(src => src.ColumnColorHex));
     }
 }
