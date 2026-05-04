@@ -14,4 +14,9 @@ public class GroupAssignmentModel
     /// Название задания
     /// </summary>
     public string Name { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Порядок задания в группе
+    /// </summary>
+    public int Order { get; set; }
 }

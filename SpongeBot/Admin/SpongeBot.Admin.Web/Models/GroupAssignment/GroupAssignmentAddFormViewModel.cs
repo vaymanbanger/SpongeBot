@@ -29,4 +29,10 @@ public class GroupAssignmentAddFormViewModel
     /// Модель формы создания
     /// </summary>
     public GroupAssignmentCreateViewModel CreateModel { get; set; } = new();
+
+    /// <summary>Выбранное существующее задание группы для позиционирования</summary>
+    public int? SelectedExistingAssignmentId { get; set; }
+
+    /// <summary>Направление вставки относительно выбранного задания</summary>
+    public InsertPosition InsertPosition { get; set; } = InsertPosition.After;
 }
