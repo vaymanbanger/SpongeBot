@@ -26,4 +26,19 @@ public interface IGroupAssignmentService
     /// Удалить задание из группы (мягкое удаление)
     /// </summary>
     Task DeleteGroupAssignment(int groupAssignmentId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Получить доступные задания для добавления в группу
+    /// </summary>
+    Task<IReadOnlyCollection<AvailableAssignmentModel>> GetAvailableAssignmentsAsync(int groupId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Получить все задания группы (для выпадающего списка позиционирования)
+    /// </summary>
+    Task<IReadOnlyCollection<GroupAssignmentModel>> GetGroupAssignmentsAsync(int groupId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Получить задание группы по идентификатору для редактирования
+    /// </summary>
+    Task<GroupAssignmentEditModel?> GetGroupAssignmentByIdAsync(int groupAssignmentId, CancellationToken cancellationToken);
 }

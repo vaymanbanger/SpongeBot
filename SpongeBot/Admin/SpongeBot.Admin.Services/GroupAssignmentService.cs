@@ -105,6 +105,31 @@ public class GroupAssignmentService : IGroupAssignmentService, IAdminServicesAnc
         await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 
+    async Task<IReadOnlyCollection<AvailableAssignmentModel>> IGroupAssignmentService.GetAvailableAssignmentsAsync(
+        int groupId, CancellationToken cancellationToken)
+    {
+        var available = await groupAssignmentReadRepository.GetAvailableAssignmentsAsync(groupId, cancellationToken);
+        return mapper.Map<IReadOnlyCollection<AvailableAssignmentModel>>(available);
+    }
+
+    async Task<IReadOnlyCollection<GroupAssignmentModel>> IGroupAssignmentService.GetGroupAssignmentsAsync(
+        int groupId, CancellationToken cancellationToken)
+    {
+        var assignments = await groupAssignmentReadRepository.GetByGroupIdAsync(groupId, cancellationToken);
+        return assignments.Select(x => new GroupAssignmentModel
+        {
+            Id = x.Id,
+            Name = x.Assignment?.Name ?? string.Empty
+        }).ToList();
+    }
+
+    async Task<GroupAssignmentEditModel?> IGroupAssignmentService.GetGroupAssignmentByIdAsync(
+        int groupAssignmentId, CancellationToken cancellationToken)
+    {
+        var entity = await groupAssignmentReadRepository.GetByIdAsync(groupAssignmentId, cancellationToken);
+        return entity is null ? null : mapper.Map<GroupAssignmentEditModel>(entity);
+    }
+
     private async Task<int> ResolveOrder(int groupId, int desiredOrder, CancellationToken cancellationToken)
     {
         var items = await groupAssignmentReadRepository.GetByGroupIdAsync(groupId, cancellationToken);
