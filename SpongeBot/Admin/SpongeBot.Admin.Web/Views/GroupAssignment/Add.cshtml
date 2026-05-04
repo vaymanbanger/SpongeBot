@@ -1,0 +1,134 @@
+@model NgSoftware.SpongeBot.Admin.Web.Models.GroupAssignment.GroupAssignmentAddFormViewModel
+@using NgSoftware.SpongeBot.Admin.Web.Models.GroupAssignment
+@using NgSoftware.SpongeBot.Admin.Entities
+@{
+    ViewData["Title"] = $"Добавление задания в группу {Model.GroupName}";
+}
+
+<div class="container">
+    <div class="row justify-content-center mt-4">
+        <div class="col-md-8">
+            <div class="card bg-light border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h4 class="card-title text-center mb-4">Добавление задания в группу</h4>
+                    <form asp-controller="GroupAssignment" asp-action="Add" asp-route-groupId="@Model.GroupId"
+                          method="post">
+                        <input type="hidden" name="groupId" value="@Model.GroupId" />
+                        <input type="hidden" asp-for="CreateModel.GroupId" />
+                        @if (!ViewData.ModelState.IsValid)
+                        {
+                            <div class="row mb-3">
+                                <div class="col-sm-9 offset-sm-3">
+                                    <div asp-validation-summary="All" class="alert alert-danger"></div>
+                                </div>
+                            </div>
+                        }
+                        <div class="row mb-3 align-items-center">
+                            <label asp-for="CreateModel.AssignmentId" class="col-sm-3 col-form-label">Задание</label>
+                            <div class="col-sm-9">
+                                <select asp-for="CreateModel.AssignmentId" class="form-control shadow-sm" id="assignmentSelect">
+                                    <option value="">   Выберите задание   </option>
+                                    @foreach (var assignment in Model.AvailableAssignments)
+                                    {
+                                        <option value="@assignment.Id">@assignment.Name</option>
+                                    }
+                                </select>
+                                <span class="text-danger" asp-validation-for="CreateModel.AssignmentId"></span>
+                            </div>
+                        </div>
+
+                        <div id="assignmentDescription" class="text-muted small mb-3 ms-4"></div>
+                        <div id="verifierIcons" class="d-flex gap-1 flex-wrap mb-3 ms-4"></div>
+
+                        <div class="row mb-3 align-items-center">
+                            <label asp-for="SelectedExistingAssignmentId" class="col-sm-3 col-form-label">Позиция</label>
+                            <div class="col-sm-9">
+                                <select asp-for="SelectedExistingAssignmentId" class="form-control shadow-sm">
+                                    <option value="">   Не выбрано   </option>
+                                    @foreach (var groupAssignment in Model.GroupAssignments)
+                                    {
+                                        <option value="@groupAssignment.Id">@groupAssignment.Name (Order: @groupAssignment.Order)</option>
+                                    }
+                                </select>
+                                <span class="text-danger" asp-validation-for="SelectedExistingAssignmentId"></span>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3 align-items-center">
+                            <label class="col-sm-3 col-form-label">Направление</label>
+                            <div class="col-sm-9">
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" asp-for="InsertPosition" type="radio" value="@InsertPosition.After" checked/>
+                                    <label class="form-check-label">После</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" asp-for="InsertPosition" type="radio" value="@InsertPosition.Before"/>
+                                    <label class="form-check-label">До</label>
+                                </div>
+                                <span class="text-danger" asp-validation-for="InsertPosition"></span>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3 align-items-center">
+                            <label asp-for="CreateModel.Color" class="col-sm-3 col-form-label">Цвет</label>
+                            <div class="col-sm-9">
+                                <input asp-for="CreateModel.Color" class="form-control shadow-sm" placeholder="HTML цвет (например, #FF5733)"/>
+                                <span class="text-danger" asp-validation-for="CreateModel.Color"></span>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3 align-items-center">
+                            <label asp-for="CreateModel.RateType" class="col-sm-3 col-form-label">Тип оценки</label>
+                            <div class="col-sm-9">
+                                <select asp-for="CreateModel.RateType" class="form-control shadow-sm" asp-items="Html.GetEnumSelectList<RateType>()">
+                                    <option value="">-- Выберите тип оценки --</option>
+                                </select>
+                                <span class="text-danger" asp-validation-for="CreateModel.RateType"></span>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-sm-9 offset-sm-3">
+                                <button type="submit" class="btn btn-primary px-4">Добавить</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        var availableAssignments = @Json.Serialize(Model.AvailableAssignments.Select(a => new { a.Id, a.Description, a.VerifierIds }));
+        var verifierData = @Json.Serialize(ViewBag.VerifierData);
+
+        document.getElementById('assignmentSelect').addEventListener('change', function() {
+            var assignmentId = this.value;
+            var assignment = availableAssignments.find(a => a.id === assignmentId);
+            var descDiv = document.getElementById('assignmentDescription');
+            var verifierDiv = document.getElementById('verifierIcons');
+
+            descDiv.textContent = assignment ? assignment.Description || '' : '';
+            verifierDiv.innerHTML = '';
+
+            if (assignment && assignment.verifierIds) {
+                assignment.verifierIds.forEach(function(verifierId) {
+                    const verifier = verifierData.find(v => v.id === verifierId);
+                    if (verifier)
+                    {
+                        const badge = document.createElement('span');
+                        badge.className = 'badge bg-light text-dark border';
+                        badge.textContent = `${verifier.icon} ${verifier.name}`;
+                        verifierDiv.appendChild(badge);
+                    }
+                });
+            }
+        });
+
+        window.addEventListener('load', function() {
+            document.getElementById('assignmentSelect').dispatchEvent(new Event('change'));
+        });
+    </script>
+}
