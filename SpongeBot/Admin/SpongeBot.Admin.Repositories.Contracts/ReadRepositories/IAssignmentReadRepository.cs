@@ -28,5 +28,5 @@ public interface IAssignmentReadRepository
     /// <summary>
     /// Получить данные назначений заданий группы для ведомости, отсортированных по Order
     /// </summary>
-    Task<IReadOnlyCollection<GroupAssignmentData>> GetGroupAssignmentsDataAsync(int groupId, CancellationToken cancellationToken);
+    Task<IReadOnlyCollection<GroupAssignment>> GetGroupAssignmentsAsync(int groupId, CancellationToken cancellationToken);
 }

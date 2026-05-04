@@ -24,7 +24,7 @@
 dotnet build
 
 # Run all tests
-dotnet test
+dotnet test SpongeBot.sln 2>&1
 
 # Run a single test project
 dotnet test SpongeBot/Admin/SpongeBot.Admin.Services.Tests

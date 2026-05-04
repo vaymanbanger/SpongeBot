@@ -62,9 +62,9 @@ public class ServiceProfile : Profile
             .ForMember(dest => dest.VerifierIds,
                 opt => opt.MapFrom(src => src.VerifierIds));
 
-        CreateMap<GroupAssignmentData, AssignmentGradeModel>(MemberList.Destination)
+        CreateMap<GroupAssignment, AssignmentGradeModel>(MemberList.Destination)
             .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.AssignmentId))
-            .ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.AssignmentName));
+            .ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.Assignment!.Name));
 
         CreateMap<LearnerWithResultsData, LearnerGradeModel>(MemberList.Destination)
             .ForMember(dest => dest.AssignmentResults,

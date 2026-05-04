@@ -12,7 +12,7 @@ public interface IGroupAssignmentReadRepository
     /// <summary>
     /// Получить все задания группы, отсортированные по Order
     /// </summary>
-    Task<IReadOnlyCollection<GroupAssignmentData>> GetByGroupIdAsync(int groupId, CancellationToken cancellationToken);
+    Task<IReadOnlyCollection<GroupAssignment>> GetByGroupIdAsync(int groupId, CancellationToken cancellationToken);
 
     /// <summary>
     /// Получить доступные задания (не входящие в группу)

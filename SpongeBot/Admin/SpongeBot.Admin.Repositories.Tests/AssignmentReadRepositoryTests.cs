@@ -143,13 +143,16 @@ public class AssignmentReadRepositoryTests : SpongeBotContextInMemory
         await UnitOfWork.SaveChangesAsync();
 
         // Act
-        var result = await repository.GetGroupAssignmentsDataAsync(group.Id, CancellationToken.None);
+        var result = await repository.GetGroupAssignmentsAsync(group.Id, CancellationToken.None);
 
         // Assert
         result.Should().HaveCount(1);
-        result.First().AssignmentName.Should().Be("test");
-        result.First().Color.Should().Be("#FF0000");
-        result.First().AssignmentId.Should().Be(assignment.Id);
+        result.First().Should().BeEquivalentTo(new
+        {
+            Assignment = new { Name = "test" },
+            Color = "#FF0000",
+            AssignmentId = assignment.Id,
+        }, opts => opts.ExcludingMissingMembers());
     }
 
     /// <summary>
@@ -164,7 +167,7 @@ public class AssignmentReadRepositoryTests : SpongeBotContextInMemory
         await UnitOfWork.SaveChangesAsync();
 
         // Act
-        var result = await repository.GetGroupAssignmentsDataAsync(group.Id, CancellationToken.None);
+        var result = await repository.GetGroupAssignmentsAsync(group.Id, CancellationToken.None);
 
         // Assert
         result.Should().BeEmpty();
@@ -208,12 +211,13 @@ public class AssignmentReadRepositoryTests : SpongeBotContextInMemory
         await UnitOfWork.SaveChangesAsync();
 
         // Act
-        var result = await repository.GetGroupAssignmentsDataAsync(group.Id, CancellationToken.None);
+        var result = await repository.GetGroupAssignmentsAsync(group.Id, CancellationToken.None);
 
         // Assert
         result.Should().HaveCount(3);
         result.Select(x => x.Order).Should().BeInAscendingOrder();
-        result.First().AssignmentName.Should().Be("second");
-        result.Last().AssignmentName.Should().Be("first");
+        result.Should()
+            .ContainSingle(x => x.Assignment != null && x.Assignment.Name == "second")
+            .And.ContainSingle(x => x.Assignment != null && x.Assignment.Name == "first");
     }
 }

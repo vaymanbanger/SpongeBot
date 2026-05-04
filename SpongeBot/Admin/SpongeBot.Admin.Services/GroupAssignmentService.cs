@@ -2,7 +2,6 @@ using AutoMapper;
 using NgSoftware.SpongeBot.Admin.Entities;
 using NgSoftware.SpongeBot.Admin.Repositories.Contracts.ReadRepositories;
 using NgSoftware.SpongeBot.Admin.Repositories.Contracts.WriteRepositories;
-using NgSoftware.SpongeBot.Admin.Repositories.Contracts.Models.GradeSheet;
 using NgSoftware.SpongeBot.Admin.Services.Contracts;
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Exceptions;
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.GroupAssignment;
@@ -10,139 +9,196 @@ using NgSoftware.SpongeBot.Common.Core;
 using NgSoftware.SpongeBot.Common.Core.Contracts.Models;
 using NgSoftware.SpongeBot.Context.Contracts;
 
-namespace NgSoftware.SpongeBot.Admin.Services
+namespace NgSoftware.SpongeBot.Admin.Services;
+
+/// <inheritdoc cref="IGroupAssignmentService"/>
+public class GroupAssignmentService : IGroupAssignmentService, IAdminServicesAnchor
 {
+    private const int DefaultStep = 1_000_000;
+    private const int MinGap = 10;
+
+    private readonly IGroupAssignmentReadRepository groupAssignmentReadRepository;
+    private readonly IGroupAssignmentWriteRepository groupAssignmentWriteRepository;
+    private readonly IGroupReadRepository groupReadRepository;
+    private readonly IAssignmentReadRepository assignmentReadRepository;
+    private readonly IMapper mapper;
+    private readonly IUnitOfWork unitOfWork;
+
     /// <summary>
-    /// Сервис для работы с заданиями групп
+    /// Инициализирует новый экземпляр <see cref="GroupAssignmentService"/>
     /// </summary>
-    public class GroupAssignmentService : IGroupAssignmentService, IAdminServicesAnchor
+    public GroupAssignmentService(
+        IGroupAssignmentReadRepository groupAssignmentReadRepository,
+        IGroupAssignmentWriteRepository groupAssignmentWriteRepository,
+        IGroupReadRepository groupReadRepository,
+        IAssignmentReadRepository assignmentReadRepository,
+        IMapper mapper,
+        IUnitOfWork unitOfWork)
     {
-        private readonly IGroupAssignmentReadRepository groupAssignmentReadRepository;
-        private readonly IGroupAssignmentWriteRepository groupAssignmentWriteRepository;
-        private readonly IGroupReadRepository groupReadRepository;
-        private readonly IAssignmentReadRepository assignmentReadRepository;
-        private readonly IMapper mapper;
-        private readonly IUnitOfWork unitOfWork;
+        this.groupAssignmentReadRepository = groupAssignmentReadRepository;
+        this.groupAssignmentWriteRepository = groupAssignmentWriteRepository;
+        this.groupReadRepository = groupReadRepository;
+        this.assignmentReadRepository = assignmentReadRepository;
+        this.mapper = mapper;
+        this.unitOfWork = unitOfWork;
+    }
 
-        /// <summary>
-        /// Инициализирует новый экземпляр <see cref="GroupAssignmentService"/>
-        /// </summary>
-        public GroupAssignmentService(
-            IGroupAssignmentReadRepository groupAssignmentReadRepository,
-            IGroupAssignmentWriteRepository groupAssignmentWriteRepository,
-            IGroupReadRepository groupReadRepository,
-            IAssignmentReadRepository assignmentReadRepository,
-            IMapper mapper,
-            IUnitOfWork unitOfWork)
+    async Task IGroupAssignmentService.AddGroupAssignment(GroupAssignmentCreateModel model, CancellationToken cancellationToken)
+    {
+        _ = await groupReadRepository.GetByIdAsync(model.GroupId, cancellationToken)
+            .OrThrowIfNull(() => new SpongeBotNotFoundByIdException<Group>(model.GroupId));
+
+        _ = await assignmentReadRepository.GetById(model.AssignmentId, cancellationToken)
+            .OrThrowIfNull(() => new SpongeBotNotFoundByIdException<Assignment>(model.AssignmentId));
+
+        var existingAssignments = await groupAssignmentReadRepository.GetByGroupIdAsync(model.GroupId, cancellationToken);
+        if (existingAssignments.Any(x => x.AssignmentId == model.AssignmentId))
         {
-            this.groupAssignmentReadRepository = groupAssignmentReadRepository;
-            this.groupAssignmentWriteRepository = groupAssignmentWriteRepository;
-            this.groupReadRepository = groupReadRepository;
-            this.assignmentReadRepository = assignmentReadRepository;
-            this.mapper = mapper;
-            this.unitOfWork = unitOfWork;
+            throw new SpongeBotValidationException([
+                new InvalidateItemModel(nameof(model.AssignmentId), "Задание уже добавлено в группу")
+            ]);
         }
 
-        private async Task<int> CalculateNewOrderAsync(int groupId, int? relativeGroupAssignmentId, InsertDirection? direction, CancellationToken cancellationToken)
-        {
-            var assignments = (await groupAssignmentReadRepository.GetByGroupIdAsync(groupId, cancellationToken))
-                .OrderBy(a => a.Order)
-                .ToList();
+        var finalOrder = model.Order > 0
+            ? await ResolveOrder(model.GroupId, model.Order, cancellationToken)
+            : await GetDefaultOrder(model.GroupId, cancellationToken);
 
-            if (!assignments.Any())
+        var entity = mapper.Map<GroupAssignment>(model);
+        entity.Order = finalOrder;
+
+        groupAssignmentWriteRepository.Add(entity);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+    }
+
+    async Task IGroupAssignmentService.EditGroupAssignment(GroupAssignmentEditModel model, CancellationToken cancellationToken)
+    {
+        var entity = await groupAssignmentReadRepository.GetByIdAsync(model.Id, cancellationToken)
+            .OrThrowIfNull(() => new SpongeBotNotFoundByIdException<GroupAssignment>(model.Id));
+
+        entity.Color = model.Color;
+        entity.RateType = model.RateType;
+        entity.StartDate = model.StartDate;
+        entity.EndDate = model.EndDate;
+
+        groupAssignmentWriteRepository.Update(entity);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+    }
+
+    async Task IGroupAssignmentService.MoveAssignment(GroupAssignmentMoveModel model, CancellationToken cancellationToken)
+    {
+        var entity = await groupAssignmentReadRepository.GetByIdAsync(model.Id, cancellationToken)
+            .OrThrowIfNull(() => new SpongeBotNotFoundByIdException<GroupAssignment>(model.Id));
+
+        var finalOrder = await ResolveOrder(entity.GroupId, model.NewOrder, cancellationToken);
+        entity.Order = finalOrder;
+
+        groupAssignmentWriteRepository.Update(entity);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+    }
+
+    async Task IGroupAssignmentService.DeleteGroupAssignment(int groupAssignmentId, CancellationToken cancellationToken)
+    {
+        var entity = await groupAssignmentReadRepository.GetByIdAsync(groupAssignmentId, cancellationToken)
+            .OrThrowIfNull(() => new SpongeBotNotFoundByIdException<GroupAssignment>(groupAssignmentId));
+
+        groupAssignmentWriteRepository.Delete(entity);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+    }
+
+    async Task<IReadOnlyCollection<AvailableAssignmentModel>> IGroupAssignmentService.GetAvailableAssignmentsAsync(
+        int groupId, CancellationToken cancellationToken)
+    {
+        var available = await groupAssignmentReadRepository.GetAvailableAssignmentsAsync(groupId, cancellationToken);
+        return mapper.Map<IReadOnlyCollection<AvailableAssignmentModel>>(available);
+    }
+
+    async Task<IReadOnlyCollection<GroupAssignmentModel>> IGroupAssignmentService.GetGroupAssignmentsAsync(
+        int groupId, CancellationToken cancellationToken)
+    {
+        var assignments = await groupAssignmentReadRepository.GetByGroupIdAsync(groupId, cancellationToken);
+        return assignments.Select(x => new GroupAssignmentModel
+        {
+            Id = x.Id,
+            Name = x.Assignment?.Name ?? string.Empty
+        }).ToList();
+    }
+
+    async Task<GroupAssignmentEditModel?> IGroupAssignmentService.GetGroupAssignmentByIdAsync(
+        int groupAssignmentId, CancellationToken cancellationToken)
+    {
+        var entity = await groupAssignmentReadRepository.GetByIdAsync(groupAssignmentId, cancellationToken);
+        return entity is null ? null : mapper.Map<GroupAssignmentEditModel>(entity);
+    }
+
+    private async Task<int> ResolveOrder(int groupId, int desiredOrder, CancellationToken cancellationToken)
+    {
+        var items = await groupAssignmentReadRepository.GetByGroupIdAsync(groupId, cancellationToken);
+
+        if (items.All(x => x.Order != desiredOrder))
+        {
+            return desiredOrder;
+        }
+
+        var prevOrder = items
+            .Where(x => x.Order < desiredOrder)
+            .Select(x => (int?)x.Order)
+            .LastOrDefault() ?? 0;
+
+        var nextOrder = items
+            .Where(x => x.Order > desiredOrder)
+            .Select(x => (int?)x.Order)
+            .FirstOrDefault();
+
+        if (nextOrder == null)
+        {
+            nextOrder = prevOrder + DefaultStep * (items.Count + 1);
+        }
+
+        var rangeItems = items.Where(x => x.Order >= prevOrder && x.Order <= nextOrder.Value).ToList();
+        var totalWithNew = rangeItems.Count + 1;
+        var step = (nextOrder.Value - prevOrder) / totalWithNew;
+
+        if (step < MinGap)
+        {
+            var expandedPrev = items
+                .Where(x => x.Order < prevOrder)
+                .Select(x => (int?)x.Order)
+                .LastOrDefault() ?? 0;
+
+            var expandedNext = items
+                .Where(x => x.Order > nextOrder.Value)
+                .Select(x => (int?)x.Order)
+                .FirstOrDefault();
+
+            if (expandedNext == null)
             {
-                return 1_000_000;
+                expandedNext = expandedPrev + DefaultStep * (items.Count + 2);
             }
 
-            if (!relativeGroupAssignmentId.HasValue || !direction.HasValue)
-            {
-                return assignments.Last().Order + 1_000_000;
-            }
-
-            var relativeEntity = await groupAssignmentReadRepository.GetByIdAsync(relativeGroupAssignmentId.Value, cancellationToken)
-                .OrThrowIfNull(() => new SpongeBotNotFoundException($"Не удалось найти задание группы {relativeGroupAssignmentId.Value}"));
-            if (relativeEntity.GroupId != groupId)
-            {
-                throw new SpongeBotValidationException([new InvalidateItemModel("RelativeGroupAssignmentId",
-                    $"Задание группы {relativeGroupAssignmentId.Value} не принадлежит группе {groupId}")
-                ]);
-            }
-
-            var relativeOrder = relativeEntity.Order;
-
-            if (direction == InsertDirection.Before)
-            {
-                var prev = assignments.LastOrDefault(a => a.Order < relativeOrder);
-                return prev == null ? relativeOrder / 2 : (prev.Order + relativeOrder) / 2;
-            }
-
-            var next = assignments.FirstOrDefault(a => a.Order > relativeOrder);
-            return next == null ? relativeOrder + 1_000_000 : (relativeOrder + next.Order) / 2;
+            rangeItems = items.Where(x => x.Order >= expandedPrev && x.Order <= expandedNext.Value).ToList();
+            totalWithNew = rangeItems.Count + 1;
+            step = (expandedNext.Value - expandedPrev) / totalWithNew;
+            prevOrder = expandedPrev;
+            nextOrder = expandedNext;
         }
 
-        async Task<GroupAssignmentData> IGroupAssignmentService.AddAsync(AddGroupAssignmentRequest request, CancellationToken cancellationToken)
+        var newOrder = prevOrder;
+        for (var i = 0; i < rangeItems.Count; i++)
         {
-            await groupReadRepository.GetByIdAsync(request.GroupId, cancellationToken)
-                .OrThrowIfNull(() => new SpongeBotNotFoundException($"Group with id {request.GroupId} not found"));
-            await assignmentReadRepository.GetById(request.AssignmentId, cancellationToken)
-                .OrThrowIfNull(() => new SpongeBotNotFoundException($"Assignment with id {request.AssignmentId} not found"));
-
-            var order = await CalculateNewOrderAsync(request.GroupId, request.RelativeGroupAssignmentId, request.Direction, cancellationToken);
-
-            var groupAssignment = mapper.Map<GroupAssignment>(request);
-            groupAssignment.Order = order;
-
-            groupAssignmentWriteRepository.Add(groupAssignment);
-            await unitOfWork.SaveChangesAsync(cancellationToken);
-
-            return mapper.Map<GroupAssignmentData>(groupAssignment);
+            newOrder += step;
+            rangeItems[i].Order = newOrder;
         }
 
-        async Task<GroupAssignmentData> IGroupAssignmentService.EditAsync(EditGroupAssignmentRequest request, CancellationToken cancellationToken)
-        {
-            var groupAssignment = await groupAssignmentReadRepository.GetByIdAsync(request.GroupAssignmentId, cancellationToken)
-                .OrThrowIfNull(() => new SpongeBotNotFoundException($"Задание группы с идентификатором {request.GroupAssignmentId} не найден"));
+        newOrder += step;
+        return newOrder;
+    }
 
-            mapper.Map(request, groupAssignment);
+    private async Task<int> GetDefaultOrder(int groupId, CancellationToken cancellationToken)
+    {
+        var items = await groupAssignmentReadRepository.GetByGroupIdAsync(groupId, cancellationToken);
 
-            if (request is { RelativeGroupAssignmentId: not null, Direction: not null })
-            {
-                var newOrder = await CalculateNewOrderAsync(groupAssignment.GroupId, request.RelativeGroupAssignmentId,
-                    request.Direction, cancellationToken);
-                groupAssignment.Order = newOrder;
-            }
-
-            groupAssignmentWriteRepository.Update(groupAssignment);
-            await unitOfWork.SaveChangesAsync(cancellationToken);
-
-            return mapper.Map<GroupAssignmentData>(groupAssignment);
-        }
-
-        async Task IGroupAssignmentService.MoveAsync(MoveGroupAssignmentRequest request, CancellationToken cancellationToken)
-        {
-            var groupAssignment = await groupAssignmentReadRepository.GetByIdAsync(request.GroupAssignmentId, cancellationToken)
-                .OrThrowIfNull(() => new SpongeBotNotFoundException($"Group assignment with id {request.GroupAssignmentId} not found"));
-
-            var newOrder = await CalculateNewOrderAsync(groupAssignment.GroupId, request.RelativeGroupAssignmentId, request.Direction, cancellationToken);
-            groupAssignment.Order = newOrder;
-
-            groupAssignmentWriteRepository.Update(groupAssignment);
-            await unitOfWork.SaveChangesAsync(cancellationToken);
-        }
-
-        async Task IGroupAssignmentService.DeleteAsync(int groupAssignmentId, CancellationToken cancellationToken)
-        {
-            var groupAssignment = await groupAssignmentReadRepository.GetByIdAsync(groupAssignmentId, cancellationToken)
-                .OrThrowIfNull(() => new SpongeBotNotFoundException($"Group assignment with id {groupAssignmentId} not found"));
-
-            groupAssignmentWriteRepository.Delete(groupAssignment);
-            await unitOfWork.SaveChangesAsync(cancellationToken);
-        }
-
-        async Task<IReadOnlyCollection<GroupAssignmentData>> IGroupAssignmentService.GetByGroupIdAsync(int groupId, CancellationToken cancellationToken)
-        {
-            var assignments = await groupAssignmentReadRepository.GetByGroupIdAsync(groupId, cancellationToken);
-            return mapper.Map<IReadOnlyCollection<GroupAssignmentData>>(assignments);
-        }
+        return items.Count == 0
+            ? DefaultStep
+            : items.Max(x => x.Order) + DefaultStep;
     }
 }

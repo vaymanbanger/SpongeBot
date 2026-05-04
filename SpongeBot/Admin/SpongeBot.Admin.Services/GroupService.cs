@@ -151,7 +151,7 @@ public class GroupService : IGroupService, IAdminServicesAnchor
         var group = await groupReadRepository.GetByIdAsync(groupId, cancellationToken)
             .OrThrowIfNull(() => new SpongeBotNotFoundException($"Не удалось найти группу с идентификатором {groupId}"));
 
-        var groupAssignments = await assignmentReadRepository.GetGroupAssignmentsDataAsync(groupId, cancellationToken);
+        var groupAssignments = await assignmentReadRepository.GetGroupAssignmentsAsync(groupId, cancellationToken);
         var learners = await learnerReadRepository.GetLearnersWithResultsAsync(groupId, cancellationToken);
 
         return new GradeSheetModel

@@ -1,35 +1,44 @@
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.GroupAssignment;
-using NgSoftware.SpongeBot.Admin.Repositories.Contracts.Models.GradeSheet;
 
 namespace NgSoftware.SpongeBot.Admin.Services.Contracts;
 
 /// <summary>
-/// Интерфейс сервиса для работы с заданиями в группе
+/// Сервис управления назначениями заданий в группы
 /// </summary>
 public interface IGroupAssignmentService
 {
     /// <summary>
-    /// Добавляет <see cref="AddGroupAssignmentRequest"/> в группу с автоматическим расчетом Order
+    /// Добавить задание в группу
     /// </summary>
-    Task<GroupAssignmentData> AddAsync(AddGroupAssignmentRequest request, CancellationToken cancellationToken);
+    Task AddGroupAssignment(GroupAssignmentCreateModel model, CancellationToken cancellationToken);
 
     /// <summary>
-    /// Редактирует <see cref="EditGroupAssignmentRequest"/> группы, опционально перемещает
+    /// Редактировать задание группы
     /// </summary>
-    Task<GroupAssignmentData> EditAsync(EditGroupAssignmentRequest request, CancellationToken cancellationToken);
+    Task EditGroupAssignment(GroupAssignmentEditModel model, CancellationToken cancellationToken);
 
     /// <summary>
-    /// Перемещает <see cref="MoveGroupAssignmentRequest"/> в ведомости
+    /// Переместить задание по ведомости
     /// </summary>
-    Task MoveAsync(MoveGroupAssignmentRequest request, CancellationToken cancellationToken);
+    Task MoveAssignment(GroupAssignmentMoveModel model, CancellationToken cancellationToken);
 
     /// <summary>
-    /// Мягко удаляет задание группы
+    /// Удалить задание из группы (мягкое удаление)
     /// </summary>
-    Task DeleteAsync(int groupAssignmentId, CancellationToken cancellationToken);
+    Task DeleteGroupAssignment(int groupAssignmentId, CancellationToken cancellationToken);
 
     /// <summary>
-    /// Возвращает список <see cref="GroupAssignmentData"/> группы, отсортированных по Order
+    /// Получить доступные задания для добавления в группу
     /// </summary>
-    Task<IReadOnlyCollection<GroupAssignmentData>> GetByGroupIdAsync(int groupId, CancellationToken cancellationToken);
+    Task<IReadOnlyCollection<AvailableAssignmentModel>> GetAvailableAssignmentsAsync(int groupId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Получить все задания группы (для выпадающего списка позиционирования)
+    /// </summary>
+    Task<IReadOnlyCollection<GroupAssignmentModel>> GetGroupAssignmentsAsync(int groupId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Получить задание группы по идентификатору для редактирования
+    /// </summary>
+    Task<GroupAssignmentEditModel?> GetGroupAssignmentByIdAsync(int groupAssignmentId, CancellationToken cancellationToken);
 }
