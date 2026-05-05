@@ -18,6 +18,11 @@ public class GroupAssignmentEditViewModel
     public int AssignmentId { get; set; }
 
     /// <summary>
+    /// Название задания
+    /// </summary>
+    public string AssignmentName { get; set; } = string.Empty;
+
+    /// <summary>
     /// Цвет для отображения
     /// </summary>
     public string Color { get; set; } = string.Empty;
