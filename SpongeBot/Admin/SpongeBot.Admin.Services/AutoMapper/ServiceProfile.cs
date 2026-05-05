@@ -64,7 +64,9 @@ public class ServiceProfile : Profile
 
         CreateMap<GroupAssignment, AssignmentGradeModel>(MemberList.Destination)
             .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.AssignmentId))
-            .ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.Assignment!.Name));
+            .ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.Assignment!.Name))
+            .ForMember(dest => dest.GroupAssignmentId, opt => opt.MapFrom(src => src.Id))
+            .ReverseMap();
 
         CreateMap<LearnerWithResultsData, LearnerGradeModel>(MemberList.Destination)
             .ForMember(dest => dest.AssignmentResults,
@@ -88,6 +90,8 @@ public class ServiceProfile : Profile
         // Entity <-> Service Model
         CreateMap<GroupAssignment, Services.Contracts.Models.GroupAssignment.GroupAssignmentCreateModel>(MemberList.Source);
         CreateMap<Services.Contracts.Models.GroupAssignment.GroupAssignmentCreateModel, GroupAssignment>(MemberList.Source);
-        CreateMap<GroupAssignment, Services.Contracts.Models.GroupAssignment.GroupAssignmentEditModel>(MemberList.Destination).ReverseMap();
+        CreateMap<GroupAssignment, Services.Contracts.Models.GroupAssignment.GroupAssignmentEditModel>(MemberList.Destination)
+            .ForMember(dest => dest.AssignmentName, opt => opt.MapFrom(src => src.Assignment!.Name))
+            .ReverseMap();
     }
 }
