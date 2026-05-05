@@ -60,7 +60,7 @@
             </button>
             <ul class="dropdown-menu">
                 <li>
-                    <a class="dropdown-item" href="/group/@(Model.Group.Id)/assignment/add">
+                    <a class="dropdown-item" asp-controller="GroupAssignment" asp-action="Add" asp-route-groupId="@Model.Group.Id">
                         <i class="bi bi-plus-circle"></i> Добавить задание
                     </a>
                 </li>

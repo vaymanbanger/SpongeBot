@@ -102,7 +102,7 @@
 @section Scripts {
     <script>
         var availableAssignments = @Json.Serialize(Model.AvailableAssignments.Select(a => new { a.Id, a.Description, a.VerifierIds }));
-        var verifierData = @Json.Serialize(ViewBag.VerifierData);
+        var verifierData = @Json.Serialize(Model.AvailableVerifiers);
 
         document.getElementById('assignmentSelect').addEventListener('change', function() {
             var assignmentId = this.value;

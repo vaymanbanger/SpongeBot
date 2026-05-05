@@ -5,6 +5,7 @@ using NgSoftware.SpongeBot.Admin.Services.Contracts;
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.GroupAssignment;
 using NgSoftware.SpongeBot.Admin.Web.Filters;
 using NgSoftware.SpongeBot.Admin.Web.Models.GroupAssignment;
+using NgSoftware.SpongeBot.Admin.Web.Models.Verifier;
 using NgSoftware.SpongeBot.Admin.Verifiers.Contracts;
 using NgSoftware.SpongeBot.Common.Core.Contracts;
 using NgSoftware.SpongeBot.Common.Mvc.Extensions;
@@ -48,6 +49,10 @@ public class GroupAssignmentController : Controller
     public async Task<IActionResult> Add(int groupId, CancellationToken cancellationToken)
     {
         var group = await groupService.GetWithArchiveByIdAsync(groupId, cancellationToken);
+        if (group is null)
+        {
+            return NotFound();
+        }
 
         var availableAssignments = await groupAssignmentService.GetAvailableAssignmentsAsync(groupId, cancellationToken);
         var groupAssignments = await groupAssignmentService.GetGroupAssignmentsAsync(groupId, cancellationToken);
@@ -58,10 +63,9 @@ public class GroupAssignmentController : Controller
             GroupName = group.Name,
             AvailableAssignments = mapper.Map<IReadOnlyCollection<AvailableAssignmentViewModel>>(availableAssignments),
             GroupAssignments = groupAssignments.Select(x => new GroupAssignmentViewModel { Id = x.Id, Name = x.Name, Order = x.Order }).ToList(),
-            CreateModel = new GroupAssignmentCreateViewModel { GroupId = groupId }
+            CreateModel = new GroupAssignmentCreateViewModel { GroupId = groupId },
+            AvailableVerifiers = verifiers.Select(v => new VerifierViewModel { Id = v.Id, Icon = v.Icon, Name = v.Name }).ToList()
         };
-
-        ViewBag.VerifierData = verifiers.Select(v => new { v.Id, v.Icon, v.Name }).ToList();
 
         return View(model);
     }
@@ -74,11 +78,16 @@ public class GroupAssignmentController : Controller
         [FromRoute(Name = "groupId")] int groupId,
         CancellationToken cancellationToken)
     {
-        var model = mapper.Map<GroupAssignmentCreateModel>(formModel.CreateModel);
-        var validationResult = await validateService.ValidateAsync(model, cancellationToken);
+        var validationModel = mapper.Map<GroupAssignmentCreateModel>(formModel.CreateModel);
+        var validationResult = await validateService.ValidateAsync(validationModel, cancellationToken);
         if (!validationResult.IsValid)
         {
             var group = await groupService.GetWithArchiveByIdAsync(groupId, cancellationToken);
+            if (group is null)
+            {
+                return NotFound();
+            }
+
             var availableAssignments = await groupAssignmentService.GetAvailableAssignmentsAsync(groupId, cancellationToken);
             var groupAssignments = await groupAssignmentService.GetGroupAssignmentsAsync(groupId, cancellationToken);
 
@@ -90,31 +99,29 @@ public class GroupAssignmentController : Controller
                 GroupAssignments = groupAssignments.Select(x => new GroupAssignmentViewModel { Id = x.Id, Name = x.Name, Order = x.Order }).ToList(),
                 CreateModel = formModel.CreateModel,
                 SelectedExistingAssignmentId = formModel.SelectedExistingAssignmentId,
-                InsertPosition = formModel.InsertPosition
+                InsertPosition = formModel.InsertPosition,
+                AvailableVerifiers = verifiers.Select(v => new VerifierViewModel { Id = v.Id, Icon = v.Icon, Name = v.Name }).ToList()
             };
 
-            ViewBag.VerifierData = verifiers.Select(v => new { v.Id, v.Icon, v.Name }).ToList();
             ModelState.AddServerErrors(validationResult.Errors);
             return View("Add", viewModel);
         }
 
         var currentAssignments = await groupAssignmentService.GetGroupAssignmentsAsync(groupId, cancellationToken);
 
-        var desiredOrder = 0;
+        var leftOrder = 0;
         if (formModel.SelectedExistingAssignmentId.HasValue)
         {
-            var existingAssignment = currentAssignments
+            var leftAssignment = currentAssignments
                 .FirstOrDefault(x => x.Id == formModel.SelectedExistingAssignmentId.Value);
-            if (existingAssignment != null)
+            if (leftAssignment != null)
             {
-                desiredOrder = formModel.InsertPosition == InsertPosition.After
-                    ? existingAssignment.Order + 1
-                    : existingAssignment.Order - 1;
+                leftOrder = leftAssignment.Order;
             }
         }
-        formModel.CreateModel.Order = desiredOrder;
-        var serviceModel = mapper.Map<GroupAssignmentCreateModel>(formModel.CreateModel);
-        await groupAssignmentService.AddGroupAssignment(serviceModel, cancellationToken);
+        formModel.CreateModel.Order = leftOrder;
+        var model = mapper.Map<GroupAssignmentCreateModel>(formModel.CreateModel);
+        await groupAssignmentService.AddGroupAssignment(model, cancellationToken);
 
         return RedirectToAction("Details", "Group", new { groupId });
     }

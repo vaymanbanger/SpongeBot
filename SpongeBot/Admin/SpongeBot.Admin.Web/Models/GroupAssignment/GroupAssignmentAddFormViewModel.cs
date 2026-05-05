@@ -1,3 +1,5 @@
+using NgSoftware.SpongeBot.Admin.Web.Models.Verifier;
+
 namespace NgSoftware.SpongeBot.Admin.Web.Models.GroupAssignment;
 
 /// <summary>
@@ -35,4 +37,7 @@ public class GroupAssignmentAddFormViewModel
 
     /// <summary>Направление вставки относительно выбранного задания</summary>
     public InsertPosition InsertPosition { get; set; } = InsertPosition.After;
+
+    /// <summary>Доступные верификаторы</summary>
+    public List<VerifierViewModel> AvailableVerifiers { get; set; } = [];
 }
