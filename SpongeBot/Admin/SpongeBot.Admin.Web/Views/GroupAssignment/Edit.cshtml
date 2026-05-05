@@ -1,0 +1,108 @@
+@model NgSoftware.SpongeBot.Admin.Web.Models.GroupAssignment.GroupAssignmentEditFormViewModel
+@using NgSoftware.SpongeBot.Admin.Web.Models.GroupAssignment
+@using NgSoftware.SpongeBot.Admin.Entities
+@{
+    ViewData["Title"] = $"Редактирование задания {Model.AssignmentName} в группе {Model.GroupName}";
+}
+
+<div class="container">
+    <div class="row justify-content-center mt-4">
+        <div class="col-md-8">
+            <div class="card bg-light border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h4 class="card-title text-center mb-4">Редактирование задания в группе</h4>
+                    <form asp-controller="GroupAssignment" asp-action="Edit" asp-route-groupId="@Model.GroupId" asp-route-groupAssignmentId="@Model.GroupAssignmentId" method="post">
+                        <input type="hidden" name="groupId" value="@Model.GroupId" />
+                        <input type="hidden" asp-for="GroupAssignmentId" />
+                        @if (!ViewData.ModelState.IsValid)
+                        {
+                            <div class="row mb-3">
+                                <div class="col-sm-9 offset-sm-3">
+                                    <div asp-validation-summary="All" class="alert alert-danger"></div>
+                                </div>
+                            </div>
+                        }
+                        <div class="row mb-3 align-items-center">
+                            <label class="col-sm-3 col-form-label">Задание: @Model.AssignmentName</label>
+                            <div class="col-sm-9">
+                                <p class="form-control-plaintext">&nbsp;</p>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3 align-items-center">
+                            <label asp-for="EditModel.Color" class="col-sm-3 col-form-label">Цвет</label>
+                            <div class="col-sm-9">
+                                <input asp-for="EditModel.Color" class="form-control shadow-sm" placeholder="HTML цвет (например, #FF5733)"/>
+                                <span class="text-danger" asp-validation-for="EditModel.Color"></span>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3 align-items-center">
+                            <label asp-for="EditModel.RateType" class="col-sm-3 col-form-label">Тип оценки</label>
+                            <div class="col-sm-9">
+                                <select asp-for="EditModel.RateType" class="form-control shadow-sm" asp-items="Html.GetEnumSelectList<RateType>()">
+                                    <option value="">-- Выберите тип оценки --</option>
+                                </select>
+                                <span class="text-danger" asp-validation-for="EditModel.RateType"></span>
+                            </div>
+                        </div>
+
+                        @if (Model.EditModel.StartDate.HasValue)
+                        {
+                            <div class="row mb-3 align-items-center">
+                                <label asp-for="EditModel.StartDate" class="col-sm-3 col-form-label">Дата начала</label>
+                                <div class="col-sm-9">
+                                    <input asp-for="EditModel.StartDate" type="datetime-local" class="form-control shadow-sm" />
+                                    <span class="text-danger" asp-validation-for="EditModel.StartDate"></span>
+                                </div>
+                            </div>
+
+                            <div class="row mb-3 align-items-center">
+                                <label asp-for="EditModel.EndDate" class="col-sm-3 col-form-label">Дата окончания</label>
+                                <div class="col-sm-9">
+                                    <input asp-for="EditModel.EndDate" type="datetime-local" class="form-control shadow-sm" />
+                                    <span class="text-danger" asp-validation-for="EditModel.EndDate"></span>
+                                </div>
+                            </div>
+                        }
+
+                        <div class="row mb-3 align-items-center">
+                            <label asp-for="SelectedExistingAssignmentId" class="col-sm-3 col-form-label">Позиция</label>
+                            <div class="col-sm-9">
+                                <select asp-for="SelectedExistingAssignmentId" class="form-control shadow-sm">
+                                    <option value="">   Не выбрано   </option>
+                                    @foreach (var groupAssignment in Model.GroupAssignments)
+                                    {
+                                        <option value="@groupAssignment.Id">@groupAssignment.Name (Order: @groupAssignment.Order)</option>
+                                    }
+                                </select>
+                                <span class="text-danger" asp-validation-for="SelectedExistingAssignmentId"></span>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3 align-items-center">
+                            <label class="col-sm-3 col-form-label">Направление</label>
+                            <div class="col-sm-9">
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" asp-for="InsertPosition" type="radio" value="@InsertPosition.After" checked/>
+                                    <label class="form-check-label">После</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" asp-for="InsertPosition" type="radio" value="@InsertPosition.Before"/>
+                                    <label class="form-check-label">До</label>
+                                </div>
+                                <span class="text-danger" asp-validation-for="InsertPosition"></span>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-sm-9 offset-sm-3">
+                                <button type="submit" class="btn btn-primary px-4">Сохранить</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
