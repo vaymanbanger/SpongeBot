@@ -15,7 +15,6 @@ namespace NgSoftware.SpongeBot.Admin.Services;
 public class GroupAssignmentService : IGroupAssignmentService, IAdminServicesAnchor
 {
     private const int DefaultStep = 1_000_000;
-    private const int MinGap = 10;
 
     private readonly IGroupAssignmentReadRepository groupAssignmentReadRepository;
     private readonly IGroupAssignmentWriteRepository groupAssignmentWriteRepository;
@@ -59,12 +58,8 @@ public class GroupAssignmentService : IGroupAssignmentService, IAdminServicesAnc
             ]);
         }
 
-        var finalOrder = model.Order > 0
-            ? await ResolveOrder(model.GroupId, model.Order, cancellationToken)
-            : await GetDefaultOrder(model.GroupId, cancellationToken);
-
         var entity = mapper.Map<GroupAssignment>(model);
-        entity.Order = finalOrder;
+        ResolveInsertOrder(existingAssignments, model.Order, entity, groupAssignmentWriteRepository.Update);
 
         groupAssignmentWriteRepository.Add(entity);
         await unitOfWork.SaveChangesAsync(cancellationToken);
@@ -89,8 +84,10 @@ public class GroupAssignmentService : IGroupAssignmentService, IAdminServicesAnc
         var entity = await groupAssignmentReadRepository.GetByIdAsync(model.Id, cancellationToken)
             .OrThrowIfNull(() => new SpongeBotNotFoundByIdException<GroupAssignment>(model.Id));
 
-        var finalOrder = await ResolveOrder(entity.GroupId, model.NewOrder, cancellationToken);
-        entity.Order = finalOrder;
+        var existingAssignments = await groupAssignmentReadRepository.GetByGroupIdAsync(entity.GroupId, cancellationToken);
+
+        var withoutMoved = existingAssignments.Where(x => x.Id != entity.Id).ToList();
+        ResolveInsertOrder(withoutMoved, model.NewOrder, entity, groupAssignmentWriteRepository.Update);
 
         groupAssignmentWriteRepository.Update(entity);
         await unitOfWork.SaveChangesAsync(cancellationToken);
@@ -130,75 +127,51 @@ public class GroupAssignmentService : IGroupAssignmentService, IAdminServicesAnc
         return entity is null ? null : mapper.Map<GroupAssignmentEditModel>(entity);
     }
 
-    private async Task<int> ResolveOrder(int groupId, int desiredOrder, CancellationToken cancellationToken)
+    private void ResolveInsertOrder(
+        IReadOnlyCollection<GroupAssignment> existing,
+        int leftOrder,
+        GroupAssignment newEntity,
+        Action<GroupAssignment> markModified)
     {
-        var items = await groupAssignmentReadRepository.GetByGroupIdAsync(groupId, cancellationToken);
+        var rightNeighbor = existing.FirstOrDefault(x => x.Order > leftOrder);
 
-        if (items.All(x => x.Order != desiredOrder))
+        var newOrder = rightNeighbor == null ?
+            leftOrder + DefaultStep :
+            (leftOrder + rightNeighbor.Order) / 2;
+
+        if (newOrder == leftOrder)
         {
-            return desiredOrder;
+            Rebalance(existing, leftOrder, newEntity, markModified);
+            return;
         }
 
-        var prevOrder = items
-            .Where(x => x.Order < desiredOrder)
-            .Select(x => (int?)x.Order)
-            .LastOrDefault() ?? 0;
-
-        var nextOrder = items
-            .Where(x => x.Order > desiredOrder)
-            .Select(x => (int?)x.Order)
-            .FirstOrDefault();
-
-        if (nextOrder == null)
-        {
-            nextOrder = prevOrder + DefaultStep * (items.Count + 1);
-        }
-
-        var rangeItems = items.Where(x => x.Order >= prevOrder && x.Order <= nextOrder.Value).ToList();
-        var totalWithNew = rangeItems.Count + 1;
-        var step = (nextOrder.Value - prevOrder) / totalWithNew;
-
-        if (step < MinGap)
-        {
-            var expandedPrev = items
-                .Where(x => x.Order < prevOrder)
-                .Select(x => (int?)x.Order)
-                .LastOrDefault() ?? 0;
-
-            var expandedNext = items
-                .Where(x => x.Order > nextOrder.Value)
-                .Select(x => (int?)x.Order)
-                .FirstOrDefault();
-
-            if (expandedNext == null)
-            {
-                expandedNext = expandedPrev + DefaultStep * (items.Count + 2);
-            }
-
-            rangeItems = items.Where(x => x.Order >= expandedPrev && x.Order <= expandedNext.Value).ToList();
-            totalWithNew = rangeItems.Count + 1;
-            step = (expandedNext.Value - expandedPrev) / totalWithNew;
-            prevOrder = expandedPrev;
-            nextOrder = expandedNext;
-        }
-
-        var newOrder = prevOrder;
-        for (var i = 0; i < rangeItems.Count; i++)
-        {
-            newOrder += step;
-            rangeItems[i].Order = newOrder;
-        }
-
-        newOrder += step;
-        return newOrder;
+        newEntity.Order = newOrder;
     }
 
-    private async Task<int> GetDefaultOrder(int groupId, CancellationToken cancellationToken)
+    private void Rebalance(
+        IReadOnlyCollection<GroupAssignment> existing,
+        int leftOrder,
+        GroupAssignment newEntity,
+        Action<GroupAssignment> markModified)
     {
-        var items = await groupAssignmentReadRepository.GetByGroupIdAsync(groupId, cancellationToken);
+        var sorted = existing.OrderBy(x => x.Order).ToList();
 
-        return items.Count == 0
-            ? DefaultStep
-            : items.Max(x => x.Order) + DefaultStep;
+        var insertIndex = sorted.FindIndex(x => x.Order > leftOrder);
+        if (insertIndex < 0)
+        {
+            insertIndex = sorted.Count;
+        }
+
+        var combined = sorted.ToList();
+        combined.Insert(insertIndex, newEntity);
+
+        for (var i = 0; i < combined.Count; i++)
+        {
+            combined[i].Order = DefaultStep * (i + 1);
+            if (combined[i] != newEntity)
+            {
+                markModified(combined[i]);
+            }
+        }
     }
 }
