@@ -8,6 +8,7 @@ using NgSoftware.SpongeBot.Admin.Web.Models.Verifier;
 using NgSoftware.SpongeBot.Admin.Verifiers.Contracts;
 using NgSoftware.SpongeBot.Common.Core.Contracts;
 using NgSoftware.SpongeBot.Common.Mvc.Extensions;
+using NgSoftware.SpongeBot.Admin.Web.Filters;
 
 namespace NgSoftware.SpongeBot.Admin.Web.Controllers;
 
@@ -126,6 +127,7 @@ public class GroupAssignmentController : Controller
     /// Редактирование задания группы
     /// </summary>
     [HttpPost("{groupAssignmentId:int}/edit")]
+    [ValidateModel<GroupAssignmentEditModel>(nameof(Edit))]
     public async Task<IActionResult> Edit(int groupId,
         int groupAssignmentId,
         GroupAssignmentEditFormViewModel formModel,
@@ -149,20 +151,15 @@ public class GroupAssignmentController : Controller
 
         if (formModel.SelectedExistingAssignmentId.HasValue)
         {
-            var currentAssignments = await groupAssignmentService.GetGroupAssignmentsAsync(groupId, cancellationToken);
-            var selectedAssignment = currentAssignments
-                .FirstOrDefault(x => x.Id == formModel.SelectedExistingAssignmentId.Value);
+            var selectedAssignment = await groupAssignmentService.GetGroupAssignmentByIdAsync(
+                formModel.SelectedExistingAssignmentId.Value, cancellationToken);
 
             if (selectedAssignment != null)
             {
-                var newOrder = formModel.InsertPosition == InsertPosition.After
-                    ? selectedAssignment.Order
-                    : selectedAssignment.Order - 1;
-
                 var moveModel = new GroupAssignmentMoveModel
                 {
                     Id = groupAssignmentId,
-                    NewOrder = newOrder
+                    NewOrder = selectedAssignment.Order
                 };
                 await groupAssignmentService.MoveAssignment(moveModel, cancellationToken);
             }
@@ -203,9 +200,15 @@ public class GroupAssignmentController : Controller
         InsertPosition insertPosition = InsertPosition.After,
         CancellationToken cancellationToken = default)
     {
-        var group = await groupService.GetWithArchiveByIdAsync(groupId, cancellationToken);
-        var availableAssignments = await groupAssignmentService.GetAvailableAssignmentsAsync(groupId, cancellationToken);
-        var groupAssignments = await groupAssignmentService.GetGroupAssignmentsAsync(groupId, cancellationToken);
+        var groupTask = groupService.GetWithArchiveByIdAsync(groupId, cancellationToken);
+        var availableAssignmentsTask = groupAssignmentService.GetAvailableAssignmentsAsync(groupId, cancellationToken);
+        var groupAssignmentsTask = groupAssignmentService.GetGroupAssignmentsAsync(groupId, cancellationToken);
+
+        await Task.WhenAll(groupTask, availableAssignmentsTask, groupAssignmentsTask);
+
+        var group = await groupTask;
+        var availableAssignments = await availableAssignmentsTask;
+        var groupAssignments = await groupAssignmentsTask;
 
         return new GroupAssignmentAddFormViewModel
         {
@@ -228,9 +231,15 @@ public class GroupAssignmentController : Controller
         GroupAssignmentEditViewModel? editModel = null,
         CancellationToken cancellationToken = default)
     {
-        var group = await groupService.GetWithArchiveByIdAsync(groupId, cancellationToken);
-        var groupAssignment = await groupAssignmentService.GetGroupAssignmentByIdAsync(groupAssignmentId, cancellationToken);
-        var groupAssignments = await groupAssignmentService.GetGroupAssignmentsAsync(groupId, cancellationToken);
+        var groupTask = groupService.GetWithArchiveByIdAsync(groupId, cancellationToken);
+        var groupAssignmentTask = groupAssignmentService.GetGroupAssignmentByIdAsync(groupAssignmentId, cancellationToken);
+        var groupAssignmentsTask = groupAssignmentService.GetGroupAssignmentsAsync(groupId, cancellationToken);
+
+        await Task.WhenAll(groupTask, groupAssignmentTask, groupAssignmentsTask);
+
+        var group = await groupTask;
+        var groupAssignment = await groupAssignmentTask;
+        var groupAssignments = await groupAssignmentsTask;
 
         return new GroupAssignmentEditFormViewModel
         {

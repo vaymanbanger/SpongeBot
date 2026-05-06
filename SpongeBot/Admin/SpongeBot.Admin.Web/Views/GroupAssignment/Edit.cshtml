@@ -47,24 +47,21 @@
                             </div>
                         </div>
 
-                        @if (Model.EditModel.StartDate.HasValue)
-                        {
-                            <div class="row mb-3 align-items-center">
-                                <label asp-for="EditModel.StartDate" class="col-sm-3 col-form-label">Дата начала</label>
-                                <div class="col-sm-9">
-                                    <input asp-for="EditModel.StartDate" type="datetime-local" class="form-control shadow-sm" />
-                                    <span class="text-danger" asp-validation-for="EditModel.StartDate"></span>
-                                </div>
+                        <div class="row mb-3 align-items-center">
+                            <label asp-for="EditModel.StartDate" class="col-sm-3 col-form-label">Дата начала</label>
+                            <div class="col-sm-9">
+                                <input asp-for="EditModel.StartDate" type="datetime-local" class="form-control shadow-sm" />
+                                <span class="text-danger" asp-validation-for="EditModel.StartDate"></span>
                             </div>
+                        </div>
 
-                            <div class="row mb-3 align-items-center">
-                                <label asp-for="EditModel.EndDate" class="col-sm-3 col-form-label">Дата окончания</label>
-                                <div class="col-sm-9">
-                                    <input asp-for="EditModel.EndDate" type="datetime-local" class="form-control shadow-sm" />
-                                    <span class="text-danger" asp-validation-for="EditModel.EndDate"></span>
-                                </div>
+                        <div class="row mb-3 align-items-center">
+                            <label asp-for="EditModel.EndDate" class="col-sm-3 col-form-label">Дата окончания</label>
+                            <div class="col-sm-9">
+                                <input asp-for="EditModel.EndDate" type="datetime-local" class="form-control shadow-sm" />
+                                <span class="text-danger" asp-validation-for="EditModel.EndDate"></span>
                             </div>
-                        }
+                        </div>
 
                         <div class="row mb-3 align-items-center">
                             <label asp-for="SelectedExistingAssignmentId" class="col-sm-3 col-form-label">Позиция</label>
@@ -77,21 +74,6 @@
                                     }
                                 </select>
                                 <span class="text-danger" asp-validation-for="SelectedExistingAssignmentId"></span>
-                            </div>
-                        </div>
-
-                        <div class="row mb-3 align-items-center">
-                            <label class="col-sm-3 col-form-label">Направление</label>
-                            <div class="col-sm-9">
-                                <div class="form-check form-check-inline">
-                                    <input class="form-check-input" asp-for="InsertPosition" type="radio" value="@InsertPosition.After" checked/>
-                                    <label class="form-check-label">После</label>
-                                </div>
-                                <div class="form-check form-check-inline">
-                                    <input class="form-check-input" asp-for="InsertPosition" type="radio" value="@InsertPosition.Before"/>
-                                    <label class="form-check-label">До</label>
-                                </div>
-                                <span class="text-danger" asp-validation-for="InsertPosition"></span>
                             </div>
                         </div>
 

@@ -37,7 +37,4 @@ public class GroupAssignmentEditFormViewModel
 
     /// <summary>Выбранное существующее задание группы для позиционирования</summary>
     public int? SelectedExistingAssignmentId { get; set; }
-
-    /// <summary>Направление вставки относительно выбранного задания</summary>
-    public InsertPosition InsertPosition { get; set; } = InsertPosition.After;
 }
