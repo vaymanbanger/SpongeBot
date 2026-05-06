@@ -102,6 +102,20 @@ public class GroupAssignmentService : IGroupAssignmentService, IAdminServicesAnc
         await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 
+    async Task IGroupAssignmentService.SwapAssignmentsAsync(int firstId, int secondId, CancellationToken cancellationToken)
+    {
+        var first = await groupAssignmentReadRepository.GetByIdAsync(firstId, cancellationToken)
+            .OrThrowIfNull(() => new SpongeBotNotFoundByIdException<GroupAssignment>(firstId));
+        var second = await groupAssignmentReadRepository.GetByIdAsync(secondId, cancellationToken)
+            .OrThrowIfNull(() => new SpongeBotNotFoundByIdException<GroupAssignment>(secondId));
+
+        (first.Order, second.Order) = (second.Order, first.Order);
+
+        groupAssignmentWriteRepository.Update(first);
+        groupAssignmentWriteRepository.Update(second);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+    }
+
     async Task<IReadOnlyCollection<AvailableAssignmentModel>> IGroupAssignmentService.GetAvailableAssignmentsAsync(
         int groupId, CancellationToken cancellationToken)
     {

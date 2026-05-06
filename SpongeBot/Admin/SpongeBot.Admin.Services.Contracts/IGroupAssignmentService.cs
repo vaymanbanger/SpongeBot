@@ -28,6 +28,11 @@ public interface IGroupAssignmentService
     Task DeleteGroupAssignment(int groupAssignmentId, CancellationToken cancellationToken);
 
     /// <summary>
+    /// Поменять местами два задания (swap)
+    /// </summary>
+    Task SwapAssignmentsAsync(int firstId, int secondId, CancellationToken cancellationToken);
+
+    /// <summary>
     /// Получить доступные задания для добавления в группу
     /// </summary>
     Task<IReadOnlyCollection<AvailableAssignmentModel>> GetAvailableAssignmentsAsync(int groupId, CancellationToken cancellationToken);
