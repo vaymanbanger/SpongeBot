@@ -36,13 +36,14 @@
                                             <li><hr class="dropdown-divider"></li>
                                             @if (!isFirst)
                                             {
-                                                var leftNeighbor = assignmentsList[i - 1];
+                                                var leftNeighborIndex = i - 1;
+                                                var newOrder = (leftNeighborIndex > 0) ? assignmentsList[leftNeighborIndex - 1].Order : 0;
                                                 <li>
                                                     <form asp-controller="GroupAssignment" asp-action="Move"
                                                           asp-route-groupId="@Model.GroupId"
                                                           asp-route-groupAssignmentId="@assignment.GroupAssignmentId"
                                                           method="post" style="display:inline;">
-                                                        <input type="hidden" name="NewOrder" value="@leftNeighbor.Order" />
+                                                        <input type="hidden" name="NewOrder" value="@newOrder" />
                                                         <button type="submit" class="dropdown-item">Переместить влево</button>
                                                     </form>
                                                 </li>
