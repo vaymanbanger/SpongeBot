@@ -82,7 +82,7 @@ public class MvcProfile : Profile
                 opt.MapFrom(src => src.SelectedVerifierIds));
         CreateMap<AssignmentServiceTableModel, AssignmentTableViewModel>(MemberList.Destination).ReverseMap();
 
-        CreateMap<AssignmentGradeModel, AssignmentGradeViewModel>();
+        CreateMap<AssignmentGradeModel, AssignmentGradeViewModel>(MemberList.Destination);
         CreateMap<LearnerGradeModel, LearnerGradeViewModel>(MemberList.Destination)
             .ForMember(dest => dest.AssignmentResults, opt => opt.MapFrom(src => src.AssignmentResults));
         CreateMap<GradeSheetModel, GradeSheetViewModel>(MemberList.Destination);
