@@ -192,6 +192,52 @@ public class GroupAssignmentController : Controller
         return RedirectToAction("Details", "Group", new { groupId });
     }
 
+    /// <summary>
+    /// Переместить задание влево (swap с левым соседом)
+    /// </summary>
+    [HttpPost("{groupAssignmentId:int}/move-left")]
+    public async Task<IActionResult> MoveLeft(int groupId, int groupAssignmentId, CancellationToken cancellationToken)
+    {
+        var assignments = await groupAssignmentService.GetGroupAssignmentsAsync(groupId, cancellationToken);
+        var current = assignments.FirstOrDefault(x => x.Id == groupAssignmentId);
+        if (current != null)
+        {
+            var leftNeighbor = assignments
+                .Where(x => x.Order < current.Order)
+                .OrderByDescending(x => x.Order)
+                .FirstOrDefault();
+            if (leftNeighbor != null)
+            {
+                await groupAssignmentService.SwapAssignmentsAsync(groupAssignmentId, leftNeighbor.Id, cancellationToken);
+            }
+        }
+
+        return RedirectToAction("Details", "Group", new { groupId });
+    }
+
+    /// <summary>
+    /// Переместить задание вправо (swap с правым соседом)
+    /// </summary>
+    [HttpPost("{groupAssignmentId:int}/move-right")]
+    public async Task<IActionResult> MoveRight(int groupId, int groupAssignmentId, CancellationToken cancellationToken)
+    {
+        var assignments = await groupAssignmentService.GetGroupAssignmentsAsync(groupId, cancellationToken);
+        var current = assignments.FirstOrDefault(x => x.Id == groupAssignmentId);
+        if (current != null)
+        {
+            var rightNeighbor = assignments
+                .Where(x => x.Order > current.Order)
+                .OrderBy(x => x.Order)
+                .FirstOrDefault();
+            if (rightNeighbor != null)
+            {
+                await groupAssignmentService.SwapAssignmentsAsync(groupAssignmentId, rightNeighbor.Id, cancellationToken);
+            }
+        }
+
+        return RedirectToAction("Details", "Group", new { groupId });
+    }
+
 
     private async Task<GroupAssignmentAddFormViewModel> BuildAddFormViewModel(
         int groupId,
