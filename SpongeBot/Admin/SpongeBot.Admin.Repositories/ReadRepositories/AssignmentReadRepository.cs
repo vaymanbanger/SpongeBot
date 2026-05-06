@@ -33,6 +33,7 @@ public class AssignmentReadRepository(IReader reader) : IAssignmentReadRepositor
         => reader.Read<GroupAssignment>()
             .Include(x => x.Assignment)
             .Where(x => x.GroupId == groupId)
+            .Where(x => x.DeletedAt == null)
             .OrderBy(x => x.Order)
             .ToReadOnlyCollectionAsync(cancellationToken);
 
