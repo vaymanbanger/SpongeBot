@@ -116,7 +116,8 @@ public class GroupAssignmentService : IGroupAssignmentService, IAdminServicesAnc
         return assignments.Select(x => new GroupAssignmentModel
         {
             Id = x.Id,
-            Name = x.Assignment?.Name ?? string.Empty
+            Name = x.Assignment?.Name ?? string.Empty,
+            Order = x.Order
         }).ToList();
     }
 

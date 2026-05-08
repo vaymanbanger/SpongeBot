@@ -5,6 +5,10 @@ using NgSoftware.SpongeBot.Admin.Services.Contracts;
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.GroupAssignment;
 using NgSoftware.SpongeBot.Admin.Web.Filters;
 using NgSoftware.SpongeBot.Admin.Web.Models.GroupAssignment;
+using NgSoftware.SpongeBot.Admin.Web.Models.Verifier;
+using NgSoftware.SpongeBot.Admin.Verifiers.Contracts;
+using NgSoftware.SpongeBot.Common.Core.Contracts;
+using NgSoftware.SpongeBot.Common.Mvc.Extensions;
 
 namespace NgSoftware.SpongeBot.Admin.Web.Controllers;
 
@@ -18,6 +22,8 @@ public class GroupAssignmentController : Controller
     private readonly IGroupAssignmentService groupAssignmentService;
     private readonly IMapper mapper;
     private readonly IGroupService groupService;
+    private readonly IEnumerable<IVerifier> verifiers;
+    private readonly IValidateService validateService;
 
     /// <summary>
     /// Инициализирует новый экземпляр <see cref="GroupAssignmentController"/>
@@ -25,11 +31,15 @@ public class GroupAssignmentController : Controller
     public GroupAssignmentController(
         IGroupAssignmentService groupAssignmentService,
         IMapper mapper,
-        IGroupService groupService)
+        IGroupService groupService,
+        IEnumerable<IVerifier> verifiers,
+        IValidateService validateService)
     {
         this.groupAssignmentService = groupAssignmentService;
         this.mapper = mapper;
         this.groupService = groupService;
+        this.verifiers = verifiers;
+        this.validateService = validateService;
     }
 
     /// <summary>
@@ -39,6 +49,10 @@ public class GroupAssignmentController : Controller
     public async Task<IActionResult> Add(int groupId, CancellationToken cancellationToken)
     {
         var group = await groupService.GetWithArchiveByIdAsync(groupId, cancellationToken);
+        if (group is null)
+        {
+            return NotFound();
+        }
 
         var availableAssignments = await groupAssignmentService.GetAvailableAssignmentsAsync(groupId, cancellationToken);
         var groupAssignments = await groupAssignmentService.GetGroupAssignmentsAsync(groupId, cancellationToken);
@@ -48,8 +62,9 @@ public class GroupAssignmentController : Controller
             GroupId = groupId,
             GroupName = group.Name,
             AvailableAssignments = mapper.Map<IReadOnlyCollection<AvailableAssignmentViewModel>>(availableAssignments),
-            GroupAssignments = groupAssignments.Select(x => new GroupAssignmentViewModel { Id = x.Id, Name = x.Name }).ToList(),
-            CreateModel = new GroupAssignmentCreateViewModel { GroupId = groupId }
+            GroupAssignments = groupAssignments.Select(x => new GroupAssignmentViewModel { Id = x.Id, Name = x.Name, Order = x.Order }).ToList(),
+            CreateModel = new GroupAssignmentCreateViewModel { GroupId = groupId },
+            AvailableVerifiers = verifiers.Select(v => new VerifierViewModel { Id = v.Id, Icon = v.Icon, Name = v.Name }).ToList()
         };
 
         return View(model);
@@ -59,12 +74,54 @@ public class GroupAssignmentController : Controller
     /// Добавление задания в группу
     /// </summary>
     [HttpPost("add")]
-    [ValidateModel<GroupAssignmentCreateModel>(nameof(Add))]
-    public async Task<IActionResult> Add(int groupId, GroupAssignmentAddFormViewModel formModel, CancellationToken cancellationToken)
+    public async Task<IActionResult> Add(GroupAssignmentAddFormViewModel formModel,
+        [FromRoute(Name = "groupId")] int groupId,
+        CancellationToken cancellationToken)
     {
-        formModel.CreateModel.GroupId = groupId;
-        var serviceModel = mapper.Map<GroupAssignmentCreateModel>(formModel.CreateModel);
-        await groupAssignmentService.AddGroupAssignment(serviceModel, cancellationToken);
+        var validationModel = mapper.Map<GroupAssignmentCreateModel>(formModel.CreateModel);
+        var validationResult = await validateService.ValidateAsync(validationModel, cancellationToken);
+        if (!validationResult.IsValid)
+        {
+            var group = await groupService.GetWithArchiveByIdAsync(groupId, cancellationToken);
+            if (group is null)
+            {
+                return NotFound();
+            }
+
+            var availableAssignments = await groupAssignmentService.GetAvailableAssignmentsAsync(groupId, cancellationToken);
+            var groupAssignments = await groupAssignmentService.GetGroupAssignmentsAsync(groupId, cancellationToken);
+
+            var viewModel = new GroupAssignmentAddFormViewModel
+            {
+                GroupId = groupId,
+                GroupName = group.Name,
+                AvailableAssignments = mapper.Map<IReadOnlyCollection<AvailableAssignmentViewModel>>(availableAssignments),
+                GroupAssignments = groupAssignments.Select(x => new GroupAssignmentViewModel { Id = x.Id, Name = x.Name, Order = x.Order }).ToList(),
+                CreateModel = formModel.CreateModel,
+                SelectedExistingAssignmentId = formModel.SelectedExistingAssignmentId,
+                InsertPosition = formModel.InsertPosition,
+                AvailableVerifiers = verifiers.Select(v => new VerifierViewModel { Id = v.Id, Icon = v.Icon, Name = v.Name }).ToList()
+            };
+
+            ModelState.AddServerErrors(validationResult.Errors);
+            return View("Add", viewModel);
+        }
+
+        var currentAssignments = await groupAssignmentService.GetGroupAssignmentsAsync(groupId, cancellationToken);
+
+        var leftOrder = 0;
+        if (formModel.SelectedExistingAssignmentId.HasValue)
+        {
+            var leftAssignment = currentAssignments
+                .FirstOrDefault(x => x.Id == formModel.SelectedExistingAssignmentId.Value);
+            if (leftAssignment != null)
+            {
+                leftOrder = leftAssignment.Order;
+            }
+        }
+        formModel.CreateModel.Order = leftOrder;
+        var model = mapper.Map<GroupAssignmentCreateModel>(formModel.CreateModel);
+        await groupAssignmentService.AddGroupAssignment(model, cancellationToken);
 
         return RedirectToAction("Details", "Group", new { groupId });
     }

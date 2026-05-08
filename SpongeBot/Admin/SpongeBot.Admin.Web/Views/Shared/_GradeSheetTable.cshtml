@@ -23,7 +23,7 @@
                         {
                             <td class="text-center">
                                 @{
-                                    var hasResult = learner.AssignmentResults.TryGetValue(assignment.Id, out var rate);
+                                    learner.AssignmentResults.TryGetValue(assignment.Id, out var rate);
                                 }
                                 @if (rate.HasValue)
                                 {

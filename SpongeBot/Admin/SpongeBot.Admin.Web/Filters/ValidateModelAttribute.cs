@@ -34,8 +34,8 @@ public class ValidateModelAttribute<TModel> : ActionFilterAttribute
         var validateService = context.HttpContext.RequestServices
             .GetRequiredService<IValidateService>();
 
-        var viewModel = context.ActionArguments.Values.FirstOrDefault(a =>
-            a is not null);
+        var viewModel = context.ActionArguments.Values
+            .FirstOrDefault(a => a is TModel);
         if (viewModel is null)
         {
             await next();
