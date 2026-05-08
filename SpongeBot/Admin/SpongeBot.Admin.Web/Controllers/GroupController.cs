@@ -86,6 +86,7 @@ public class GroupController : Controller
         var gradeSheet = await groupService.GetGradeSheetByGroupIdAsync(groupId, cancellationToken);
         var gradeSheetViewModel = mapper.Map<GradeSheetViewModel>(gradeSheet);
 
+        gradeSheetViewModel.ShowEditControls = true;
         var viewModel = new GroupDetailsViewModel
         {
             Group = groupViewModel,

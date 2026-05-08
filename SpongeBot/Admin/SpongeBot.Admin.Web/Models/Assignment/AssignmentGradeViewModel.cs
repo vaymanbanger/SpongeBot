@@ -13,6 +13,11 @@ public class AssignmentGradeViewModel
     public int Id { get; set; }
 
     /// <summary>
+    /// Идентификатор назначения задания в группе
+    /// </summary>
+    public int GroupAssignmentId { get; set; }
+
+    /// <summary>
     /// Название задания
     /// </summary>
     public string Name { get; set; } = string.Empty;
@@ -36,4 +41,9 @@ public class AssignmentGradeViewModel
     /// Тип оценивания
     /// </summary>
     public RateType RateType { get; set; }
+
+    /// <summary>
+    /// Порядок задания в группе
+    /// </summary>
+    public int Order { get; set; }
 }

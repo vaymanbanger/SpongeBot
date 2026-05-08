@@ -9,9 +9,19 @@ namespace NgSoftware.SpongeBot.Admin.Web.Models.Group;
 public class GradeSheetViewModel
 {
     /// <summary>
+    /// Идентификатор группы
+    /// </summary>
+    public int GroupId { get; set; }
+
+    /// <summary>
     /// Название группы
     /// </summary>
     public string GroupName { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Показывать элементы управления для редактирования
+    /// </summary>
+    public bool ShowEditControls { get; set; }
 
     /// <summary>
     /// Список заданий с оценками

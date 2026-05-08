@@ -6,6 +6,11 @@ namespace NgSoftware.SpongeBot.Admin.Services.Contracts.Models.GradeSheet;
 public class GradeSheetModel
 {
     /// <summary>
+    /// Идентификатор группы
+    /// </summary>
+    public int GroupId { get; set; }
+
+    /// <summary>
     /// Название группы
     /// </summary>
     public string GroupName { get; set; } = string.Empty;

@@ -47,7 +47,7 @@ public class GroupAssignmentServiceTests : SpongeBotContextInMemory
     }
 
     /// <summary>
-    /// Добавление задания в пустую группу → Order = 1_000_000
+    /// Пустой список, Order = 0 → new_order = 0 + STEP = 1_000_000
     /// </summary>
     [Fact]
     public async Task AddGroupAssignment_ShouldWork_WhenListEmpty()
@@ -75,10 +75,10 @@ public class GroupAssignmentServiceTests : SpongeBotContextInMemory
     }
 
     /// <summary>
-    /// Добавление задания с уникальным Order → без redistribution
+    /// В начало при наличии [3_000_000], Order = 0 → (0 + 3_000_000) / 2 = 1_500_000
     /// </summary>
     [Fact]
-    public async Task AddGroupAssignment_ShouldWork_WhenOrderIsUnique()
+    public async Task AddGroupAssignment_ShouldInsertAtBeginning_WhenOrderZero()
     {
         // Arrange
         var group = entityProvider.Create<Group>();
@@ -91,148 +91,7 @@ public class GroupAssignmentServiceTests : SpongeBotContextInMemory
         {
             x.GroupId = group.Id;
             x.AssignmentId = assignment1.Id;
-            x.Order = defaultStep;
-        });
-        Context.Add(existing);
-        await UnitOfWork.SaveChangesAsync();
-
-        var model = entityProvider.Create<GroupAssignmentCreateModel>(x =>
-        {
-            x.GroupId = group.Id;
-            x.AssignmentId = assignment2.Id;
-            x.Order = defaultStep * 2;
-        });
-
-        // Act
-        await service.AddGroupAssignment(model, CancellationToken.None);
-
-        // Assert
-        var results = await Context.Set<GroupAssignment>()
-            .Where(x => x.GroupId == group.Id)
-            .OrderBy(x => x.Order)
-            .ToListAsync(CancellationToken.None);
-        results.Should().HaveCount(2);
-        results[1].Order.Should().Be(defaultStep * 2);
-    }
-
-    /// <summary>
-    /// Коллизия Order → redistribution в диапазоне
-    /// </summary>
-    [Fact]
-    public async Task AddGroupAssignment_ShouldRedistribute_WhenOrderCollision()
-    {
-        // Arrange
-        var group = entityProvider.Create<Group>();
-        var assignment1 = entityProvider.Create<Assignment>();
-        var assignment2 = entityProvider.Create<Assignment>();
-        var assignment3 = entityProvider.Create<Assignment>();
-        Context.AddRange(group, assignment1, assignment2, assignment3);
-        await UnitOfWork.SaveChangesAsync();
-
-        var ga1 = entityProvider.Create<GroupAssignment>(x =>
-        {
-            x.GroupId = group.Id;
-            x.AssignmentId = assignment1.Id;
-            x.Order = 1000;
-        });
-        var ga2 = entityProvider.Create<GroupAssignment>(x =>
-        {
-            x.GroupId = group.Id;
-            x.AssignmentId = assignment2.Id;
-            x.Order = 2000;
-        });
-        Context.AddRange(ga1, ga2);
-        await UnitOfWork.SaveChangesAsync();
-
-        var model = entityProvider.Create<GroupAssignmentCreateModel>(x =>
-        {
-            x.GroupId = group.Id;
-            x.AssignmentId = assignment3.Id;
-            x.Order = 1500;
-        });
-
-        // Act
-        await service.AddGroupAssignment(model, CancellationToken.None);
-
-        // Assert
-        var results = await Context.Set<GroupAssignment>()
-            .Where(x => x.GroupId == group.Id)
-            .OrderBy(x => x.Order)
-            .ToListAsync(CancellationToken.None);
-        results.Should().HaveCount(3);
-        var orders = results.Select(x => x.Order).ToList();
-        orders.Should().BeInAscendingOrder();
-        orders.Distinct().Should().HaveCount(3);
-    }
-
-    /// <summary>
-    /// Диапазон слишком мал → расширение и redistribution
-    /// </summary>
-    [Fact]
-    public async Task AddGroupAssignment_ShouldExpandRange_WhenGapTooSmall()
-    {
-        // Arrange
-        var group = entityProvider.Create<Group>();
-        var assignment1 = entityProvider.Create<Assignment>();
-        var assignment2 = entityProvider.Create<Assignment>();
-        var assignment3 = entityProvider.Create<Assignment>();
-        Context.AddRange(group, assignment1, assignment2, assignment3);
-        await UnitOfWork.SaveChangesAsync();
-
-        var ga1 = entityProvider.Create<GroupAssignment>(x =>
-        {
-            x.GroupId = group.Id;
-            x.AssignmentId = assignment1.Id;
-            x.Order = 1;
-        });
-        var ga2 = entityProvider.Create<GroupAssignment>(x =>
-        {
-            x.GroupId = group.Id;
-            x.AssignmentId = assignment2.Id;
-            x.Order = 2;
-        });
-        Context.AddRange(ga1, ga2);
-        await UnitOfWork.SaveChangesAsync();
-
-        var model = entityProvider.Create<GroupAssignmentCreateModel>(x =>
-        {
-            x.GroupId = group.Id;
-            x.AssignmentId = assignment3.Id;
-            x.Order = 2;
-        });
-
-        // Act
-        await service.AddGroupAssignment(model, CancellationToken.None);
-
-        // Assert
-        var results = await Context.Set<GroupAssignment>()
-            .Where(x => x.GroupId == group.Id)
-            .OrderBy(x => x.Order)
-            .ToListAsync(CancellationToken.None);
-        results.Should().HaveCount(3);
-        var orders = results.Select(x => x.Order).ToList();
-        orders.Should().BeInAscendingOrder();
-        orders.Distinct().Should().HaveCount(3);
-    }
-
-    /// <summary>
-    /// Order = 0 → автоматически в конец
-    /// </summary>
-    [Fact]
-    public async Task AddGroupAssignment_ShouldAssignDefault_WhenOrderZero()
-    {
-        // Arrange
-        var group = entityProvider.Create<Group>();
-        var assignment1 = entityProvider.Create<Assignment>();
-        var assignment2 = entityProvider.Create<Assignment>();
-        Context.AddRange(group, assignment1, assignment2);
-        await UnitOfWork.SaveChangesAsync();
-
-        var existing = entityProvider.Create<GroupAssignment>(x =>
-        {
-            x.GroupId = group.Id;
-            x.AssignmentId = assignment1.Id;
-            x.Order = defaultStep;
+            x.Order = defaultStep * 3;
         });
         Context.Add(existing);
         await UnitOfWork.SaveChangesAsync();
@@ -253,7 +112,152 @@ public class GroupAssignmentServiceTests : SpongeBotContextInMemory
             .OrderBy(x => x.Order)
             .ToListAsync(CancellationToken.None);
         results.Should().HaveCount(2);
-        results[1].Order.Should().Be(defaultStep * 2);
+        results[0].Order.Should().Be(1_500_000);
+        results[1].Order.Should().Be(defaultStep * 3);
+    }
+
+    /// <summary>
+    /// В конец, последний [5_000_000], Order = 5_000_000 → 5_000_000 + STEP = 6_000_000
+    /// </summary>
+    [Fact]
+    public async Task AddGroupAssignment_ShouldInsertAtEnd_WhenNoRightNeighbor()
+    {
+        // Arrange
+        var group = entityProvider.Create<Group>();
+        var assignment1 = entityProvider.Create<Assignment>();
+        var assignment2 = entityProvider.Create<Assignment>();
+        Context.AddRange(group, assignment1, assignment2);
+        await UnitOfWork.SaveChangesAsync();
+
+        var existing = entityProvider.Create<GroupAssignment>(x =>
+        {
+            x.GroupId = group.Id;
+            x.AssignmentId = assignment1.Id;
+            x.Order = defaultStep * 5;
+        });
+        Context.Add(existing);
+        await UnitOfWork.SaveChangesAsync();
+
+        var model = entityProvider.Create<GroupAssignmentCreateModel>(x =>
+        {
+            x.GroupId = group.Id;
+            x.AssignmentId = assignment2.Id;
+            x.Order = defaultStep * 5;
+        });
+
+        // Act
+        await service.AddGroupAssignment(model, CancellationToken.None);
+
+        // Assert
+        var results = await Context.Set<GroupAssignment>()
+            .Where(x => x.GroupId == group.Id)
+            .OrderBy(x => x.Order)
+            .ToListAsync(CancellationToken.None);
+        results.Should().HaveCount(2);
+        results[1].Order.Should().Be(defaultStep * 6);
+    }
+
+    /// <summary>
+    /// В середину, между 2_000_000 и 4_000_000 → (2_000_000 + 4_000_000) / 2 = 3_000_000
+    /// </summary>
+    [Fact]
+    public async Task AddGroupAssignment_ShouldInsertInMiddle()
+    {
+        // Arrange
+        var group = entityProvider.Create<Group>();
+        var assignment1 = entityProvider.Create<Assignment>();
+        var assignment2 = entityProvider.Create<Assignment>();
+        var assignment3 = entityProvider.Create<Assignment>();
+        Context.AddRange(group, assignment1, assignment2, assignment3);
+        await UnitOfWork.SaveChangesAsync();
+
+        var ga1 = entityProvider.Create<GroupAssignment>(x =>
+        {
+            x.GroupId = group.Id;
+            x.AssignmentId = assignment1.Id;
+            x.Order = defaultStep * 2;
+        });
+        var ga2 = entityProvider.Create<GroupAssignment>(x =>
+        {
+            x.GroupId = group.Id;
+            x.AssignmentId = assignment2.Id;
+            x.Order = defaultStep * 4;
+        });
+        Context.AddRange(ga1, ga2);
+        await UnitOfWork.SaveChangesAsync();
+
+        var model = entityProvider.Create<GroupAssignmentCreateModel>(x =>
+        {
+            x.GroupId = group.Id;
+            x.AssignmentId = assignment3.Id;
+            x.Order = defaultStep * 2;
+        });
+
+        // Act
+        await service.AddGroupAssignment(model, CancellationToken.None);
+
+        // Assert
+        var results = await Context.Set<GroupAssignment>()
+            .Where(x => x.GroupId == group.Id)
+            .OrderBy(x => x.Order)
+            .ToListAsync(CancellationToken.None);
+        results.Should().HaveCount(3);
+        results[0].Order.Should().Be(defaultStep * 2);
+        results[1].Order.Should().Be(defaultStep * 3);
+        results[2].Order.Should().Be(defaultStep * 4);
+    }
+
+    /// <summary>
+    /// Gap исчерпан (2_000_000 и 2_000_001), Order = 2_000_000 → ребалансировка
+    /// </summary>
+    [Fact]
+    public async Task AddGroupAssignment_ShouldRebalance_WhenGapExhausted()
+    {
+        // Arrange
+        var group = entityProvider.Create<Group>();
+        var assignment1 = entityProvider.Create<Assignment>();
+        var assignment2 = entityProvider.Create<Assignment>();
+        var assignment3 = entityProvider.Create<Assignment>();
+        Context.AddRange(group, assignment1, assignment2, assignment3);
+        await UnitOfWork.SaveChangesAsync();
+
+        var ga1 = entityProvider.Create<GroupAssignment>(x =>
+        {
+            x.GroupId = group.Id;
+            x.AssignmentId = assignment1.Id;
+            x.Order = 2_000_000;
+        });
+        var ga2 = entityProvider.Create<GroupAssignment>(x =>
+        {
+            x.GroupId = group.Id;
+            x.AssignmentId = assignment2.Id;
+            x.Order = 2_000_001;
+        });
+        Context.AddRange(ga1, ga2);
+        await UnitOfWork.SaveChangesAsync();
+
+        var model = entityProvider.Create<GroupAssignmentCreateModel>(x =>
+        {
+            x.GroupId = group.Id;
+            x.AssignmentId = assignment3.Id;
+            x.Order = 2_000_000;
+        });
+
+        // Act
+        await service.AddGroupAssignment(model, CancellationToken.None);
+
+        // Assert
+        var results = await Context.Set<GroupAssignment>()
+            .Where(x => x.GroupId == group.Id)
+            .OrderBy(x => x.Order)
+            .ToListAsync(CancellationToken.None);
+        results.Should().HaveCount(3);
+        var orders = results.Select(x => x.Order).ToList();
+        orders.Should().BeInAscendingOrder();
+        orders.Distinct().Should().HaveCount(3);
+        orders[0].Should().Be(defaultStep * 1);
+        orders[1].Should().Be(defaultStep * 2);
+        orders[2].Should().Be(defaultStep * 3);
     }
 
     /// <summary>
@@ -329,7 +333,7 @@ public class GroupAssignmentServiceTests : SpongeBotContextInMemory
         {
             x.GroupId = group.Id;
             x.AssignmentId = assignment.Id;
-            x.Order = defaultStep * 2;
+            x.Order = 0;
         });
 
         // Act
@@ -387,6 +391,54 @@ public class GroupAssignmentServiceTests : SpongeBotContextInMemory
     }
 
     /// <summary>
+    /// Редактирование без перемещения не меняет Order
+    /// </summary>
+    [Fact]
+    public async Task EditGroupAssignmentShouldNotChangeOrderWhenEditingWithoutMovement()
+    {
+        // Arrange
+        var group = entityProvider.Create<Group>();
+        var assignment = entityProvider.Create<Assignment>();
+        Context.AddRange(group, assignment);
+        await UnitOfWork.SaveChangesAsync();
+
+        var ga = entityProvider.Create<GroupAssignment>(x =>
+        {
+            x.GroupId = group.Id;
+            x.AssignmentId = assignment.Id;
+            x.Order = defaultStep;
+            x.Color = "red";
+            x.RateType = RateType.Binary;
+        });
+        Context.Add(ga);
+        await UnitOfWork.SaveChangesAsync();
+
+        var newStartDate = DateTime.UtcNow;
+        var newEndDate = DateTime.UtcNow.AddDays(7);
+
+        var model = entityProvider.Create<GroupAssignmentEditModel>(x =>
+        {
+            x.Id = ga.Id;
+            x.AssignmentId = assignment.Id;
+            x.Color = "blue";
+            x.RateType = RateType.FivePointScale;
+            x.StartDate = newStartDate;
+            x.EndDate = newEndDate;
+        });
+
+        // Act
+        await service.EditGroupAssignment(model, CancellationToken.None);
+
+        // Assert
+        var result = await Context.Set<GroupAssignment>().FirstAsync(x => x.Id == ga.Id, CancellationToken.None);
+        result.Order.Should().Be(defaultStep);
+        result.Color.Should().Be("blue");
+        result.RateType.Should().Be(RateType.FivePointScale);
+        result.StartDate.Should().Be(newStartDate);
+        result.EndDate.Should().Be(newEndDate);
+    }
+
+    /// <summary>
     /// Несуществующий GroupAssignment → исключение
     /// </summary>
     [Fact]
@@ -403,45 +455,10 @@ public class GroupAssignmentServiceTests : SpongeBotContextInMemory
     }
 
     /// <summary>
-    /// Уникальный NewOrder → прямая установка
+    /// Перемещение: Order = 0, в группе [1_000_000] → вставка в начало: (0 + 1_000_000) / 2 = 500_000
     /// </summary>
     [Fact]
-    public async Task MoveAssignment_ShouldWork_WhenNoCollision()
-    {
-        // Arrange
-        var group = entityProvider.Create<Group>();
-        var assignment = entityProvider.Create<Assignment>();
-        Context.AddRange(group, assignment);
-        await UnitOfWork.SaveChangesAsync();
-
-        var ga = entityProvider.Create<GroupAssignment>(x =>
-        {
-            x.GroupId = group.Id;
-            x.AssignmentId = assignment.Id;
-            x.Order = defaultStep;
-        });
-        Context.Add(ga);
-        await UnitOfWork.SaveChangesAsync();
-
-        var model = entityProvider.Create<GroupAssignmentMoveModel>(x =>
-        {
-            x.Id = ga.Id;
-            x.NewOrder = defaultStep * 3;
-        });
-
-        // Act
-        await service.MoveAssignment(model, CancellationToken.None);
-
-        // Assert
-        var result = await Context.Set<GroupAssignment>().FirstAsync(x => x.Id == ga.Id, CancellationToken.None);
-        result.Order.Should().Be(defaultStep * 3);
-    }
-
-    /// <summary>
-    /// Коллизия → redistribution
-    /// </summary>
-    [Fact]
-    public async Task MoveAssignment_ShouldRedistribute_WhenCollision()
+    public async Task MoveAssignment_ShouldInsertAtBeginning_WhenOrderZero()
     {
         // Arrange
         var group = entityProvider.Create<Group>();
@@ -454,13 +471,13 @@ public class GroupAssignmentServiceTests : SpongeBotContextInMemory
         {
             x.GroupId = group.Id;
             x.AssignmentId = assignment1.Id;
-            x.Order = 1000;
+            x.Order = defaultStep * 2;
         });
         var ga2 = entityProvider.Create<GroupAssignment>(x =>
         {
             x.GroupId = group.Id;
             x.AssignmentId = assignment2.Id;
-            x.Order = 2000;
+            x.Order = defaultStep;
         });
         Context.AddRange(ga1, ga2);
         await UnitOfWork.SaveChangesAsync();
@@ -468,7 +485,7 @@ public class GroupAssignmentServiceTests : SpongeBotContextInMemory
         var model = entityProvider.Create<GroupAssignmentMoveModel>(x =>
         {
             x.Id = ga1.Id;
-            x.NewOrder = 2000;
+            x.NewOrder = 0;
         });
 
         // Act
@@ -480,9 +497,168 @@ public class GroupAssignmentServiceTests : SpongeBotContextInMemory
             .OrderBy(x => x.Order)
             .ToListAsync(CancellationToken.None);
         results.Should().HaveCount(2);
+        results[0].Order.Should().Be(500_000);
+        results[1].Order.Should().Be(defaultStep);
+    }
+
+    /// <summary>
+    /// Перемещение: вставка между двумя элементами → среднее арифметическое
+    /// </summary>
+    [Fact]
+    public async Task MoveAssignment_ShouldInsertInMiddle()
+    {
+        // Arrange
+        var group = entityProvider.Create<Group>();
+        var assignment1 = entityProvider.Create<Assignment>();
+        var assignment2 = entityProvider.Create<Assignment>();
+        var assignment3 = entityProvider.Create<Assignment>();
+        Context.AddRange(group, assignment1, assignment2, assignment3);
+        await UnitOfWork.SaveChangesAsync();
+
+        var ga1 = entityProvider.Create<GroupAssignment>(x =>
+        {
+            x.GroupId = group.Id;
+            x.AssignmentId = assignment1.Id;
+            x.Order = defaultStep;
+        });
+        var ga2 = entityProvider.Create<GroupAssignment>(x =>
+        {
+            x.GroupId = group.Id;
+            x.AssignmentId = assignment2.Id;
+            x.Order = defaultStep * 3;
+        });
+        var ga3 = entityProvider.Create<GroupAssignment>(x =>
+        {
+            x.GroupId = group.Id;
+            x.AssignmentId = assignment3.Id;
+            x.Order = defaultStep * 5;
+        });
+        Context.AddRange(ga1, ga2, ga3);
+        await UnitOfWork.SaveChangesAsync();
+
+        var model = entityProvider.Create<GroupAssignmentMoveModel>(x =>
+        {
+            x.Id = ga1.Id;
+            x.NewOrder = defaultStep * 3;
+        });
+
+        // Act
+        await service.MoveAssignment(model, CancellationToken.None);
+
+        // Assert
+        var results = await Context.Set<GroupAssignment>()
+            .Where(x => x.GroupId == group.Id)
+            .OrderBy(x => x.Order)
+            .ToListAsync(CancellationToken.None);
+        results.Should().HaveCount(3);
+        results[0].Order.Should().Be(defaultStep * 3);
+        results[1].Order.Should().Be((defaultStep * 3 + defaultStep * 5) / 2);
+        results[2].Order.Should().Be(defaultStep * 5);
+    }
+
+    /// <summary>
+    /// Перемещение: правого соседа нет → Order + STEP
+    /// </summary>
+    [Fact]
+    public async Task MoveAssignment_ShouldInsertAtEnd_WhenNoRightNeighbor()
+    {
+        // Arrange
+        var group = entityProvider.Create<Group>();
+        var assignment1 = entityProvider.Create<Assignment>();
+        var assignment2 = entityProvider.Create<Assignment>();
+        Context.AddRange(group, assignment1, assignment2);
+        await UnitOfWork.SaveChangesAsync();
+
+        var ga1 = entityProvider.Create<GroupAssignment>(x =>
+        {
+            x.GroupId = group.Id;
+            x.AssignmentId = assignment1.Id;
+            x.Order = defaultStep;
+        });
+        var ga2 = entityProvider.Create<GroupAssignment>(x =>
+        {
+            x.GroupId = group.Id;
+            x.AssignmentId = assignment2.Id;
+            x.Order = defaultStep * 3;
+        });
+        Context.AddRange(ga1, ga2);
+        await UnitOfWork.SaveChangesAsync();
+
+        var model = entityProvider.Create<GroupAssignmentMoveModel>(x =>
+        {
+            x.Id = ga1.Id;
+            x.NewOrder = defaultStep * 3;
+        });
+
+        // Act
+        await service.MoveAssignment(model, CancellationToken.None);
+
+        // Assert
+        var results = await Context.Set<GroupAssignment>()
+            .Where(x => x.GroupId == group.Id)
+            .OrderBy(x => x.Order)
+            .ToListAsync(CancellationToken.None);
+        results.Should().HaveCount(2);
+        results[0].Order.Should().Be(defaultStep * 3);
+        results[1].Order.Should().Be(defaultStep * 4);
+    }
+
+    /// <summary>
+    /// Перемещение: Gap исчерпан → ребалансировка
+    /// </summary>
+    [Fact]
+    public async Task MoveAssignment_ShouldRebalance_WhenGapExhausted()
+    {
+        // Arrange
+        var group = entityProvider.Create<Group>();
+        var assignment1 = entityProvider.Create<Assignment>();
+        var assignment2 = entityProvider.Create<Assignment>();
+        var assignment3 = entityProvider.Create<Assignment>();
+        Context.AddRange(group, assignment1, assignment2, assignment3);
+        await UnitOfWork.SaveChangesAsync();
+
+        var ga1 = entityProvider.Create<GroupAssignment>(x =>
+        {
+            x.GroupId = group.Id;
+            x.AssignmentId = assignment1.Id;
+            x.Order = 2_000_000;
+        });
+        var ga2 = entityProvider.Create<GroupAssignment>(x =>
+        {
+            x.GroupId = group.Id;
+            x.AssignmentId = assignment2.Id;
+            x.Order = 2_000_001;
+        });
+        var ga3 = entityProvider.Create<GroupAssignment>(x =>
+        {
+            x.GroupId = group.Id;
+            x.AssignmentId = assignment3.Id;
+            x.Order = 3_000_000;
+        });
+        Context.AddRange(ga1, ga2, ga3);
+        await UnitOfWork.SaveChangesAsync();
+
+        var model = entityProvider.Create<GroupAssignmentMoveModel>(x =>
+        {
+            x.Id = ga3.Id;
+            x.NewOrder = 2_000_000;
+        });
+
+        // Act
+        await service.MoveAssignment(model, CancellationToken.None);
+
+        // Assert
+        var results = await Context.Set<GroupAssignment>()
+            .Where(x => x.GroupId == group.Id)
+            .OrderBy(x => x.Order)
+            .ToListAsync(CancellationToken.None);
+        results.Should().HaveCount(3);
         var orders = results.Select(x => x.Order).ToList();
         orders.Should().BeInAscendingOrder();
-        orders.Distinct().Should().HaveCount(2);
+        orders.Distinct().Should().HaveCount(3);
+        orders[0].Should().Be(defaultStep * 1);
+        orders[1].Should().Be(defaultStep * 2);
+        orders[2].Should().Be(defaultStep * 3);
     }
 
     /// <summary>
@@ -503,6 +679,214 @@ public class GroupAssignmentServiceTests : SpongeBotContextInMemory
 
         // Assert
         await act.Should().ThrowAsync<SpongeBotNotFoundByIdException<GroupAssignment>>();
+    }
+
+    /// <summary>
+    /// Перемещение влево: средний элемент перемещается между первым и вторым
+    /// </summary>
+    [Fact]
+    public async Task MoveAssignmentShouldChangePositionWhenMovingLeft()
+    {
+        // Arrange
+        var group = entityProvider.Create<Group>();
+        var assignments = Enumerable.Range(0, 3)
+            .Select(_ => entityProvider.Create<Assignment>())
+            .ToList();
+        Context.Add(group);
+        Context.AddRange(assignments);
+        await UnitOfWork.SaveChangesAsync();
+
+        var ga1 = entityProvider.Create<GroupAssignment>(x =>
+        {
+            x.GroupId = group.Id;
+            x.AssignmentId = assignments[0].Id;
+            x.Order = defaultStep * 1;
+        });
+        var ga2 = entityProvider.Create<GroupAssignment>(x =>
+        {
+            x.GroupId = group.Id;
+            x.AssignmentId = assignments[1].Id;
+            x.Order = defaultStep * 3;
+        });
+        var ga3 = entityProvider.Create<GroupAssignment>(x =>
+        {
+            x.GroupId = group.Id;
+            x.AssignmentId = assignments[2].Id;
+            x.Order = defaultStep * 5;
+        });
+        Context.AddRange(ga1, ga2, ga3);
+        await UnitOfWork.SaveChangesAsync();
+
+        var model = entityProvider.Create<GroupAssignmentMoveModel>(x =>
+        {
+            x.Id = ga2.Id;  // Move middle to left
+            x.NewOrder = defaultStep * 1;
+        });
+
+        // Act
+        await service.MoveAssignment(model, CancellationToken.None);
+
+        // Assert
+        var results = await Context.Set<GroupAssignment>()
+            .Where(x => x.GroupId == group.Id)
+            .OrderBy(x => x.Order)
+            .ToListAsync(CancellationToken.None);
+        results.Should().HaveCount(3);
+        results[0].Id.Should().Be(ga1.Id);  // First unchanged
+        results[1].Id.Should().Be(ga2.Id);  // Moved to second position
+        results[2].Id.Should().Be(ga3.Id);  // Last unchanged
+    }
+
+    /// <summary>
+    /// Перемещение вправо: первый элемент перемещается между первым и вторым
+    /// </summary>
+    [Fact]
+    public async Task MoveAssignmentShouldChangePositionWhenMovingRight()
+    {
+        // Arrange
+        var group = entityProvider.Create<Group>();
+        var assignments = Enumerable.Range(0, 3)
+            .Select(_ => entityProvider.Create<Assignment>())
+            .ToList();
+        Context.Add(group);
+        Context.AddRange(assignments);
+        await UnitOfWork.SaveChangesAsync();
+
+        var ga1 = entityProvider.Create<GroupAssignment>(x =>
+        {
+            x.GroupId = group.Id;
+            x.AssignmentId = assignments[0].Id;
+            x.Order = defaultStep * 1;
+        });
+        var ga2 = entityProvider.Create<GroupAssignment>(x =>
+        {
+            x.GroupId = group.Id;
+            x.AssignmentId = assignments[1].Id;
+            x.Order = defaultStep * 3;
+        });
+        var ga3 = entityProvider.Create<GroupAssignment>(x =>
+        {
+            x.GroupId = group.Id;
+            x.AssignmentId = assignments[2].Id;
+            x.Order = defaultStep * 5;
+        });
+        Context.AddRange(ga1, ga2, ga3);
+        await UnitOfWork.SaveChangesAsync();
+
+        var model = entityProvider.Create<GroupAssignmentMoveModel>(x =>
+        {
+            x.Id = ga1.Id;  // Move first to right
+            x.NewOrder = defaultStep * 3;
+        });
+
+        // Act
+        await service.MoveAssignment(model, CancellationToken.None);
+
+        // Assert
+        var results = await Context.Set<GroupAssignment>()
+            .Where(x => x.GroupId == group.Id)
+            .OrderBy(x => x.Order)
+            .ToListAsync(CancellationToken.None);
+        results.Should().HaveCount(3);
+        results[0].Id.Should().Be(ga2.Id);  // Now first
+        results[1].Id.Should().Be(ga1.Id);  // Moved to second position
+        results[2].Id.Should().Be(ga3.Id);  // Last unchanged
+    }
+
+    /// <summary>
+    /// Перемещение первого элемента влево: он остаётся первым
+    /// </summary>
+    [Fact]
+    public async Task MoveAssignmentShouldStayFirstWhenMovingFromFirst()
+    {
+        // Arrange
+        var group = entityProvider.Create<Group>();
+        var assignment1 = entityProvider.Create<Assignment>();
+        var assignment2 = entityProvider.Create<Assignment>();
+        Context.AddRange(group, assignment1, assignment2);
+        await UnitOfWork.SaveChangesAsync();
+
+        var ga1 = entityProvider.Create<GroupAssignment>(x =>
+        {
+            x.GroupId = group.Id;
+            x.AssignmentId = assignment1.Id;
+            x.Order = defaultStep * 1;
+        });
+        var ga2 = entityProvider.Create<GroupAssignment>(x =>
+        {
+            x.GroupId = group.Id;
+            x.AssignmentId = assignment2.Id;
+            x.Order = defaultStep * 3;
+        });
+        Context.AddRange(ga1, ga2);
+        await UnitOfWork.SaveChangesAsync();
+
+        var model = entityProvider.Create<GroupAssignmentMoveModel>(x =>
+        {
+            x.Id = ga1.Id;  // Move first element
+            x.NewOrder = 0;  // Try to move further left
+        });
+
+        // Act
+        await service.MoveAssignment(model, CancellationToken.None);
+
+        // Assert
+        var results = await Context.Set<GroupAssignment>()
+            .Where(x => x.GroupId == group.Id)
+            .OrderBy(x => x.Order)
+            .ToListAsync(CancellationToken.None);
+        results.Should().HaveCount(2);
+        results[0].Id.Should().Be(ga1.Id);  // Still first
+        results[1].Id.Should().Be(ga2.Id);  // Still second
+        results[0].Order.Should().BeLessThan(results[1].Order);
+    }
+
+    /// <summary>
+    /// Перемещение последнего элемента вправо: он остаётся последним
+    /// </summary>
+    [Fact]
+    public async Task MoveAssignmentShouldStayLastWhenMovingFromLast()
+    {
+        // Arrange
+        var group = entityProvider.Create<Group>();
+        var assignment1 = entityProvider.Create<Assignment>();
+        var assignment2 = entityProvider.Create<Assignment>();
+        Context.AddRange(group, assignment1, assignment2);
+        await UnitOfWork.SaveChangesAsync();
+
+        var ga1 = entityProvider.Create<GroupAssignment>(x =>
+        {
+            x.GroupId = group.Id;
+            x.AssignmentId = assignment1.Id;
+            x.Order = defaultStep * 1;
+        });
+        var ga2 = entityProvider.Create<GroupAssignment>(x =>
+        {
+            x.GroupId = group.Id;
+            x.AssignmentId = assignment2.Id;
+            x.Order = defaultStep * 3;
+        });
+        Context.AddRange(ga1, ga2);
+        await UnitOfWork.SaveChangesAsync();
+
+        var model = entityProvider.Create<GroupAssignmentMoveModel>(x =>
+        {
+            x.Id = ga2.Id;  // Move last element
+            x.NewOrder = defaultStep * 3;  // Try to move further right (or stay at same position)
+        });
+
+        // Act
+        await service.MoveAssignment(model, CancellationToken.None);
+
+        // Assert
+        var results = await Context.Set<GroupAssignment>()
+            .Where(x => x.GroupId == group.Id)
+            .OrderBy(x => x.Order)
+            .ToListAsync(CancellationToken.None);
+        results.Should().HaveCount(2);
+        results[0].Id.Should().Be(ga1.Id);  // Still first
+        results[1].Id.Should().Be(ga2.Id);  // Still last
+        results[1].Order.Should().BeGreaterThan(results[0].Order);
     }
 
     /// <summary>
