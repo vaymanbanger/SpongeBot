@@ -156,6 +156,7 @@ public class GroupService : IGroupService, IAdminServicesAnchor
 
         return new GradeSheetModel
         {
+            GroupId = groupId,
             GroupName = group.Name,
             Assignments = mapper.Map<List<AssignmentGradeModel>>(groupAssignments),
             Learners = mapper.Map<List<LearnerGradeModel>>(learners),

@@ -16,6 +16,16 @@ public class GroupAssignmentEditFormViewModel
     public int GroupAssignmentId { get; set; }
 
     /// <summary>
+    /// Название группы
+    /// </summary>
+    public string GroupName { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Название задания
+    /// </summary>
+    public string AssignmentName { get; set; } = string.Empty;
+
+    /// <summary>
     /// Задания группы (для позиционирования)
     /// </summary>
     public IReadOnlyCollection<GroupAssignmentViewModel> GroupAssignments { get; set; } = [];
@@ -24,4 +34,7 @@ public class GroupAssignmentEditFormViewModel
     /// Модель формы редактирования
     /// </summary>
     public GroupAssignmentEditViewModel EditModel { get; set; } = new();
+
+    /// <summary>Выбранное существующее задание группы для позиционирования</summary>
+    public int? SelectedExistingAssignmentId { get; set; }
 }
