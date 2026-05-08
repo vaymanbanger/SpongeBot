@@ -30,6 +30,7 @@ public class Program
         builder.Services.AddControllersWithViews(opts =>
         {
             opts.Conventions.Add(new RouteTokenTransformerConvention(new KebabCaseRouteTransformer()));
+            opts.Filters.Add(new Microsoft.AspNetCore.Mvc.AutoValidateAntiforgeryTokenAttribute());
         });
         builder.Services.AddSpongeBotContext(builder.Environment.IsDevelopment());
         builder.Services.RegisterModule<ApiModule>();
