@@ -36,4 +36,9 @@ public interface ILearnerService
     /// Восстанавливает <see cref="GroupMember"/> по идентификатору
     /// </summary>
     Task RecoverAsync(int id, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Устанавливает оценку с нормализацией под RateType
+    /// </summary>
+    Task SetRateAsync(int groupAssignmentId, int learnerId, int rate, CancellationToken cancellationToken);
 }

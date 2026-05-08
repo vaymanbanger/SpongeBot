@@ -37,7 +37,10 @@ public class LearnerServiceTests : SpongeBotContextInMemory
             mapper,
             new LearnerWriteRepository(WriterContext),
             new GroupReadRepository(Context),
-            UnitOfWork);
+            UnitOfWork,
+            new GroupAssignmentReadRepository(Context),
+            new AssignmentResultReadRepository(Context),
+            new AssignmentResultWriteRepository(WriterContext));
     }
 
     /// <summary>
@@ -256,5 +259,216 @@ public class LearnerServiceTests : SpongeBotContextInMemory
 
         // Assert
         await result.Should().ThrowAsync<SpongeBotNotFoundByIdException<Learner>>($"*{targetId}*");
+    }
+
+    /// <summary>
+    /// SetRateAsync должен нормализовать оценку для бинарной шкалы (rate > 2 → 5)
+    /// </summary>
+    [Fact]
+    public async Task SetRateAsyncShouldNormalizeBinaryScaleTo5()
+    {
+        // Arrange
+        var groupAssignment = entityProvider.Create<GroupAssignment>(x => x.RateType = RateType.Binary);
+        var learner = entityProvider.Create<Learner>();
+        Context.AddRange(groupAssignment, learner);
+        await UnitOfWork.SaveChangesAsync();
+
+        // Act
+        await learnerService.SetRateAsync(groupAssignment.Id, learner.Id, 4, CancellationToken.None);
+
+        // Assert
+        var result = await Context.Set<AssignmentResult>().FirstOrDefaultAsync(x =>
+            x.GroupAssignmentId == groupAssignment.Id && x.LearnerId == learner.Id);
+        result.Should().NotBeNull();
+        result!.Rate.Should().Be(5);
+    }
+
+    /// <summary>
+    /// SetRateAsync должен нормализовать оценку для бинарной шкалы (rate &lt;= 2 → 2)
+    /// </summary>
+    [Fact]
+    public async Task SetRateAsyncShouldNormalizeBinaryScaleTo2()
+    {
+        // Arrange
+        var groupAssignment = entityProvider.Create<GroupAssignment>(x => x.RateType = RateType.Binary);
+        var learner = entityProvider.Create<Learner>();
+        Context.AddRange(groupAssignment, learner);
+        await UnitOfWork.SaveChangesAsync();
+
+        // Act
+        await learnerService.SetRateAsync(groupAssignment.Id, learner.Id, 1, CancellationToken.None);
+
+        // Assert
+        var result = await Context.Set<AssignmentResult>().FirstOrDefaultAsync(x =>
+            x.GroupAssignmentId == groupAssignment.Id && x.LearnerId == learner.Id);
+        result.Should().NotBeNull();
+        result!.Rate.Should().Be(2);
+    }
+
+    /// <summary>
+    /// SetRateAsync должен сохранять оценку 1 для пятибалльной шкалы
+    /// </summary>
+    [Fact]
+    public async Task SetRateAsyncShouldAcceptFivePointScaleRate1()
+    {
+        // Arrange
+        var groupAssignment = entityProvider.Create<GroupAssignment>(x => x.RateType = RateType.FivePointScale);
+        var learner = entityProvider.Create<Learner>();
+        Context.AddRange(groupAssignment, learner);
+        await UnitOfWork.SaveChangesAsync();
+
+        // Act
+        await learnerService.SetRateAsync(groupAssignment.Id, learner.Id, 1, CancellationToken.None);
+
+        // Assert
+        var result = await Context.Set<AssignmentResult>().FirstOrDefaultAsync(x =>
+            x.GroupAssignmentId == groupAssignment.Id && x.LearnerId == learner.Id);
+        result.Should().NotBeNull();
+        result!.Rate.Should().Be(1);
+    }
+
+    /// <summary>
+    /// SetRateAsync должен сохранять оценку 3 для пятибалльной шкалы
+    /// </summary>
+    [Fact]
+    public async Task SetRateAsyncShouldAcceptFivePointScaleRate3()
+    {
+        // Arrange
+        var groupAssignment = entityProvider.Create<GroupAssignment>(x => x.RateType = RateType.FivePointScale);
+        var learner = entityProvider.Create<Learner>();
+        Context.AddRange(groupAssignment, learner);
+        await UnitOfWork.SaveChangesAsync();
+
+        // Act
+        await learnerService.SetRateAsync(groupAssignment.Id, learner.Id, 3, CancellationToken.None);
+
+        // Assert
+        var result = await Context.Set<AssignmentResult>().FirstOrDefaultAsync(x =>
+            x.GroupAssignmentId == groupAssignment.Id && x.LearnerId == learner.Id);
+        result.Should().NotBeNull();
+        result!.Rate.Should().Be(3);
+    }
+
+    /// <summary>
+    /// SetRateAsync должен сохранять оценку 5 для пятибалльной шкалы
+    /// </summary>
+    [Fact]
+    public async Task SetRateAsyncShouldAcceptFivePointScaleRate5()
+    {
+        // Arrange
+        var groupAssignment = entityProvider.Create<GroupAssignment>(x => x.RateType = RateType.FivePointScale);
+        var learner = entityProvider.Create<Learner>();
+        Context.AddRange(groupAssignment, learner);
+        await UnitOfWork.SaveChangesAsync();
+
+        // Act
+        await learnerService.SetRateAsync(groupAssignment.Id, learner.Id, 5, CancellationToken.None);
+
+        // Assert
+        var result = await Context.Set<AssignmentResult>().FirstOrDefaultAsync(x =>
+            x.GroupAssignmentId == groupAssignment.Id && x.LearnerId == learner.Id);
+        result.Should().NotBeNull();
+        result!.Rate.Should().Be(5);
+    }
+
+    /// <summary>
+    /// SetRateAsync должен выбрасывать исключение для оценки 0 в пятибалльной шкале
+    /// </summary>
+    [Fact]
+    public async Task SetRateAsyncShouldThrowForInvalidFivePointScaleRate0()
+    {
+        // Arrange
+        var groupAssignment = entityProvider.Create<GroupAssignment>(x => x.RateType = RateType.FivePointScale);
+        var learner = entityProvider.Create<Learner>();
+        Context.AddRange(groupAssignment, learner);
+        await UnitOfWork.SaveChangesAsync();
+
+        // Act
+        var act = () => learnerService.SetRateAsync(groupAssignment.Id, learner.Id, 0, CancellationToken.None);
+
+        // Assert
+        await act.Should().ThrowAsync<SpongeBotValidationException>();
+    }
+
+    /// <summary>
+    /// SetRateAsync должен выбрасывать исключение для оценки 6 в пятибалльной шкале
+    /// </summary>
+    [Fact]
+    public async Task SetRateAsyncShouldThrowForInvalidFivePointScaleRate6()
+    {
+        // Arrange
+        var groupAssignment = entityProvider.Create<GroupAssignment>(x => x.RateType = RateType.FivePointScale);
+        var learner = entityProvider.Create<Learner>();
+        Context.AddRange(groupAssignment, learner);
+        await UnitOfWork.SaveChangesAsync();
+
+        // Act
+        var act = () => learnerService.SetRateAsync(groupAssignment.Id, learner.Id, 6, CancellationToken.None);
+
+        // Assert
+        await act.Should().ThrowAsync<SpongeBotValidationException>();
+    }
+
+    /// <summary>
+    /// SetRateAsync должен выбрасывать исключение для оценки -1 в пятибалльной шкале
+    /// </summary>
+    [Fact]
+    public async Task SetRateAsyncShouldThrowForInvalidFivePointScaleRateMinus1()
+    {
+        // Arrange
+        var groupAssignment = entityProvider.Create<GroupAssignment>(x => x.RateType = RateType.FivePointScale);
+        var learner = entityProvider.Create<Learner>();
+        Context.AddRange(groupAssignment, learner);
+        await UnitOfWork.SaveChangesAsync();
+
+        // Act
+        var act = () => learnerService.SetRateAsync(groupAssignment.Id, learner.Id, -1, CancellationToken.None);
+
+        // Assert
+        await act.Should().ThrowAsync<SpongeBotValidationException>();
+    }
+
+    /// <summary>
+    /// SetRateAsync должен обновлять существующий результат вместо создания нового
+    /// </summary>
+    [Fact]
+    public async Task SetRateAsyncShouldUpdateExistingResult()
+    {
+        // Arrange
+        var groupAssignment = entityProvider.Create<GroupAssignment>(x => x.RateType = RateType.FivePointScale);
+        var learner = entityProvider.Create<Learner>();
+        var existingResult = new AssignmentResult
+        {
+            GroupAssignmentId = groupAssignment.Id,
+            LearnerId = learner.Id,
+            Rate = 2
+        };
+        Context.AddRange(groupAssignment, learner, existingResult);
+        await UnitOfWork.SaveChangesAsync();
+
+        // Act
+        await learnerService.SetRateAsync(groupAssignment.Id, learner.Id, 5, CancellationToken.None);
+
+        // Assert
+        var results = await Context.Set<AssignmentResult>().Where(x =>
+            x.GroupAssignmentId == groupAssignment.Id && x.LearnerId == learner.Id).ToListAsync();
+        results.Should().HaveCount(1);
+        results[0].Rate.Should().Be(5);
+    }
+
+    /// <summary>
+    /// SetRateAsync должен выбрасывать исключение для несуществующего GroupAssignment
+    /// </summary>
+    [Fact]
+    public async Task SetRateAsyncShouldThrowForNonExistentGroupAssignment()
+    {
+        // Arrange
+        var nonExistentId = Random.Shared.Next(1000, 2000);
+
+        // Act
+        var act = () => learnerService.SetRateAsync(nonExistentId, 1, 5, CancellationToken.None);
+
+        // Assert
+        await act.Should().ThrowAsync<SpongeBotNotFoundByIdException<GroupAssignment>>();
     }
 }

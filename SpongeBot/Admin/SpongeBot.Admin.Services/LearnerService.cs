@@ -6,6 +6,7 @@ using NgSoftware.SpongeBot.Admin.Services.Contracts;
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Exceptions;
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.Learner;
 using NgSoftware.SpongeBot.Common.Core;
+using NgSoftware.SpongeBot.Common.Core.Contracts.Models;
 using NgSoftware.SpongeBot.Context.Contracts;
 
 namespace NgSoftware.SpongeBot.Admin.Services;
@@ -18,6 +19,9 @@ public sealed class LearnerService : ILearnerService, IAdminServicesAnchor
     private readonly ILearnerWriteRepository learnerWriteRepository;
     private readonly IGroupReadRepository groupReadRepository;
     private readonly IUnitOfWork unitOfWork;
+    private readonly IGroupAssignmentReadRepository groupAssignmentReadRepository;
+    private readonly IAssignmentResultReadRepository assignmentResultReadRepository;
+    private readonly IAssignmentResultWriteRepository assignmentResultWriteRepository;
 
     /// <summary>
     /// Инициализирует новый экземпляр <see cref="LearnerService"/>
@@ -26,13 +30,19 @@ public sealed class LearnerService : ILearnerService, IAdminServicesAnchor
         IMapper mapper,
         ILearnerWriteRepository learnerWriteRepository,
         IGroupReadRepository groupReadRepository,
-        IUnitOfWork unitOfWork)
+        IUnitOfWork unitOfWork,
+        IGroupAssignmentReadRepository groupAssignmentReadRepository,
+        IAssignmentResultReadRepository assignmentResultReadRepository,
+        IAssignmentResultWriteRepository assignmentResultWriteRepository)
     {
         this.learnerReadRepository = learnerReadRepository;
         this.mapper = mapper;
         this.learnerWriteRepository = learnerWriteRepository;
         this.groupReadRepository = groupReadRepository;
         this.unitOfWork = unitOfWork;
+        this.groupAssignmentReadRepository = groupAssignmentReadRepository;
+        this.assignmentResultReadRepository = assignmentResultReadRepository;
+        this.assignmentResultWriteRepository = assignmentResultWriteRepository;
     }
 
     async Task<IReadOnlyCollection<GroupMember>> ILearnerService.GetAllByGroupIdAsync(int groupId, CancellationToken cancellationToken)
@@ -92,6 +102,38 @@ public sealed class LearnerService : ILearnerService, IAdminServicesAnchor
         learner.DeletedAt = null;
 
         learnerWriteRepository.Update(learner);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+    }
+
+    async Task ILearnerService.SetRateAsync(int groupAssignmentId, int learnerId, int rate, CancellationToken cancellationToken)
+    {
+        var groupAssignment = await groupAssignmentReadRepository.GetByIdAsync(groupAssignmentId, cancellationToken)
+            .OrThrowIfNull(() => new SpongeBotNotFoundByIdException<GroupAssignment>(groupAssignmentId));
+
+        var normalizedRate = groupAssignment.RateType switch
+        {
+            RateType.Binary => rate > 2 ? 5 : 2,
+            RateType.FivePointScale => rate is >= 1 and <= 5
+                ? rate
+                : throw new SpongeBotValidationException(
+                    [new InvalidateItemModel("Rate", "Оценка должна быть от 1 до 5 для пятибалльной шкалы")]),
+            _ => throw new ArgumentOutOfRangeException()
+        };
+
+        var result = await assignmentResultReadRepository.GetByGroupAssignmentIdAndLearnerIdAsync(
+            groupAssignmentId, learnerId, cancellationToken);
+
+        if (result == null)
+        {
+            result = new AssignmentResult
+            {
+                GroupAssignmentId = groupAssignmentId,
+                LearnerId = learnerId
+            };
+            assignmentResultWriteRepository.Add(result);
+        }
+
+        result.Rate = normalizedRate;
         await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 }
