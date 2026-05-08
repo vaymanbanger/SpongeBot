@@ -41,4 +41,9 @@ public class AssignmentGradeModel
     /// Тип оценки
     /// </summary>
     public RateType RateType { get; set; }
+
+    /// <summary>
+    /// Порядок задания в группе
+    /// </summary>
+    public int Order { get; set; }
 }

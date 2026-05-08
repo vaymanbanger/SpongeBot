@@ -3,13 +3,17 @@
 
 @if (Model.Learners.Any())
 {
+    var assignmentsList = Model.Assignments.ToList();
     <div class="table-responsive">
         <table class="table table-bordered table-hover">
             <thead>
                 <tr>
                     <th class="align-middle">Участник</th>
-                    @foreach (var assignment in Model.Assignments)
+                    @for (var i = 0; i < assignmentsList.Count; i++)
                     {
+                        var assignment = assignmentsList[i];
+                        var isFirst = i == 0;
+                        var isLast = i == assignmentsList.Count - 1;
                         <th class="text-center position-relative" style="background-color: @assignment.Color">
                             <div class="d-flex justify-content-between align-items-center">
                                 <span>@assignment.Name</span>
@@ -18,6 +22,7 @@
                                     <div class="dropdown">
                                         <a class="text-decoration-none text-dark dropdown-toggle ms-2"
                                            data-bs-toggle="dropdown"
+                                           data-bs-container="body"
                                            aria-expanded="false"
                                            style="cursor: pointer; font-size: 0.8em;">
                                             ▼
@@ -26,6 +31,59 @@
                                             <li>
                                                 <a class="dropdown-item" asp-controller="GroupAssignment" asp-action="Edit" asp-route-groupId="@Model.GroupId" asp-route-groupAssignmentId="@assignment.GroupAssignmentId">
                                                     Редактировать
+                                                </a>
+                                            </li>
+                                            <li><hr class="dropdown-divider"></li>
+                                            @if (!isFirst)
+                                            {
+                                                var leftNeighborIndex = i - 1;
+                                                var newOrder = (leftNeighborIndex > 0) ? assignmentsList[leftNeighborIndex - 1].Order : 0;
+                                                <li>
+                                                    <form asp-controller="GroupAssignment" asp-action="Move"
+                                                          asp-route-groupId="@Model.GroupId"
+                                                          asp-route-groupAssignmentId="@assignment.GroupAssignmentId"
+                                                          method="post" style="display:inline;">
+                                                        <input type="hidden" name="NewOrder" value="@newOrder" />
+                                                        <button type="submit" class="dropdown-item">Переместить влево</button>
+                                                    </form>
+                                                </li>
+                                            }
+                                            else
+                                            {
+                                                <li><span class="dropdown-item disabled">Переместить влево</span></li>
+                                            }
+                                            @if (!isLast)
+                                            {
+                                                var rightNeighbor = assignmentsList[i + 1];
+                                                <li>
+                                                    <form asp-controller="GroupAssignment" asp-action="Move"
+                                                          asp-route-groupId="@Model.GroupId"
+                                                          asp-route-groupAssignmentId="@assignment.GroupAssignmentId"
+                                                          method="post" style="display:inline;">
+                                                        <input type="hidden" name="NewOrder" value="@rightNeighbor.Order" />
+                                                        <button type="submit" class="dropdown-item">Переместить вправо</button>
+                                                    </form>
+                                                </li>
+                                            }
+                                            else
+                                            {
+                                                <li><span class="dropdown-item disabled">Переместить вправо</span></li>
+                                            }
+                                            <li><hr class="dropdown-divider"></li>
+                                            <li>
+                                                <a class="dropdown-item" href="javascript:void(0)">
+                                                    @(assignment.StartDate.HasValue ? "Отменить Задание" : "Запустить Задание")
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a class="dropdown-item disabled" href="#" tabindex="-1" aria-disabled="true">
+                                                    Отправить в канал
+                                                </a>
+                                            </li>
+                                            <li><hr class="dropdown-divider"></li>
+                                            <li>
+                                                <a class="dropdown-item text-danger" href="#" data-bs-toggle="modal" data-bs-target="#deleteModal-@assignment.GroupAssignmentId">
+                                                    Удалить
                                                 </a>
                                             </li>
                                         </ul>
@@ -72,6 +130,35 @@
             </tbody>
         </table>
     </div>
+
+    @if (Model.ShowEditControls)
+    {
+        foreach (var assignment in assignmentsList)
+        {
+            <div class="modal fade" id="deleteModal-@assignment.GroupAssignmentId" tabindex="-1">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Удаление задания</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            Вы уверены, что хотите удалить задание "@assignment.Name"?
+                        </div>
+                        <div class="modal-footer">
+                            <form asp-controller="GroupAssignment" asp-action="Delete"
+                                  asp-route-groupId="@Model.GroupId"
+                                  asp-route-groupAssignmentId="@assignment.GroupAssignmentId"
+                                  method="post">
+                                <button type="submit" class="btn btn-danger">Удалить</button>
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    }
 }
 else
 {
