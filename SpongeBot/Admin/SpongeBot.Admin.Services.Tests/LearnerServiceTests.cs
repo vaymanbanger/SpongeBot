@@ -40,7 +40,8 @@ public class LearnerServiceTests : SpongeBotContextInMemory
             UnitOfWork,
             new GroupAssignmentReadRepository(Context),
             new AssignmentResultReadRepository(Context),
-            new AssignmentResultWriteRepository(WriterContext));
+            new AssignmentResultWriteRepository(WriterContext),
+            []);
     }
 
     /// <summary>
