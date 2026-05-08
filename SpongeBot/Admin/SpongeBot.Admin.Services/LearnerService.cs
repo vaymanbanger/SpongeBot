@@ -128,7 +128,7 @@ public sealed class LearnerService : ILearnerService, IAdminServicesAnchor
             result = new AssignmentResult
             {
                 GroupAssignmentId = groupAssignmentId,
-                LearnerId = learnerId
+                LearnerId = learnerId,
                 Rate = normalizedRate
             };
             assignmentResultWriteRepository.Add(result);
