@@ -129,12 +129,16 @@ public sealed class LearnerService : ILearnerService, IAdminServicesAnchor
             {
                 GroupAssignmentId = groupAssignmentId,
                 LearnerId = learnerId
+                Rate = normalizedRate
             };
             assignmentResultWriteRepository.Add(result);
         }
+        else
+        {
+            result.Rate = normalizedRate;
+            assignmentResultWriteRepository.Update(result);
+        }
 
-        result.Rate = normalizedRate;
-        assignmentResultWriteRepository.Update(result);
         await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 }
