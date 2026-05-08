@@ -117,7 +117,7 @@ public sealed class LearnerService : ILearnerService, IAdminServicesAnchor
                 ? rate
                 : throw new SpongeBotValidationException(
                     [new InvalidateItemModel("Rate", "Оценка должна быть от 1 до 5 для пятибалльной шкалы")]),
-            _ => throw new ArgumentOutOfRangeException()
+            _ => throw new ArgumentOutOfRangeException(nameof(groupAssignment.RateType), groupAssignment.RateType, "Неизвестный тип оценивания")
         };
 
         var result = await assignmentResultReadRepository.GetByGroupAssignmentIdAndLearnerIdAsync(
@@ -134,6 +134,7 @@ public sealed class LearnerService : ILearnerService, IAdminServicesAnchor
         }
 
         result.Rate = normalizedRate;
+        assignmentResultWriteRepository.Update(result);
         await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 }
