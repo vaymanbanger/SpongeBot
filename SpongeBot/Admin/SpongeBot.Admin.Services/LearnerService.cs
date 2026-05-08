@@ -5,6 +5,7 @@ using NgSoftware.SpongeBot.Admin.Repositories.Contracts.WriteRepositories;
 using NgSoftware.SpongeBot.Admin.Services.Contracts;
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Exceptions;
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.Learner;
+using NgSoftware.SpongeBot.Admin.Verifiers.Contracts;
 using NgSoftware.SpongeBot.Common.Core;
 using NgSoftware.SpongeBot.Common.Core.Contracts.Models;
 using NgSoftware.SpongeBot.Context.Contracts;
@@ -22,6 +23,7 @@ public sealed class LearnerService : ILearnerService, IAdminServicesAnchor
     private readonly IGroupAssignmentReadRepository groupAssignmentReadRepository;
     private readonly IAssignmentResultReadRepository assignmentResultReadRepository;
     private readonly IAssignmentResultWriteRepository assignmentResultWriteRepository;
+    private readonly IEnumerable<IVerifier> verifiers;
 
     /// <summary>
     /// Инициализирует новый экземпляр <see cref="LearnerService"/>
@@ -33,7 +35,8 @@ public sealed class LearnerService : ILearnerService, IAdminServicesAnchor
         IUnitOfWork unitOfWork,
         IGroupAssignmentReadRepository groupAssignmentReadRepository,
         IAssignmentResultReadRepository assignmentResultReadRepository,
-        IAssignmentResultWriteRepository assignmentResultWriteRepository)
+        IAssignmentResultWriteRepository assignmentResultWriteRepository,
+        IEnumerable<IVerifier> verifiers)
     {
         this.learnerReadRepository = learnerReadRepository;
         this.mapper = mapper;
@@ -43,6 +46,7 @@ public sealed class LearnerService : ILearnerService, IAdminServicesAnchor
         this.groupAssignmentReadRepository = groupAssignmentReadRepository;
         this.assignmentResultReadRepository = assignmentResultReadRepository;
         this.assignmentResultWriteRepository = assignmentResultWriteRepository;
+        this.verifiers = verifiers;
     }
 
     async Task<IReadOnlyCollection<GroupMember>> ILearnerService.GetAllByGroupIdAsync(int groupId, CancellationToken cancellationToken)
@@ -140,5 +144,82 @@ public sealed class LearnerService : ILearnerService, IAdminServicesAnchor
         }
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
+    }
+
+    async Task<LearnerPerformanceModel> ILearnerService.GetPerformanceAsync(
+        int learnerId, int groupId, CancellationToken cancellationToken)
+    {
+        var learnerData = await learnerReadRepository.GetPerformanceDataAsync(learnerId, groupId, cancellationToken)
+            .OrThrowIfNull(() => new SpongeBotNotFoundByIdException<Learner>(learnerId));
+
+        var assignmentsData = await learnerReadRepository.GetAssignmentsPerformanceDataAsync(learnerId, groupId,
+            cancellationToken);
+
+        var verifierDict = verifiers.ToDictionary(v => v.Id);
+
+        var assignments = assignmentsData.Select(ad =>
+        {
+            var verifiersWithState = ad.VerifierIds
+                .Where(vid => verifierDict.ContainsKey(vid))
+                .Select(vid => verifierDict[vid])
+                .Select(v => new VerifierWithStateModel
+                {
+                    Id = v.Id,
+                    Name = v.Name,
+                    Icon = v.Icon,
+                    VerificationState = GetVerifierState(ad.VerificationState, v.Id),
+                    Color = GetColorForState(GetVerifierState(ad.VerificationState, v.Id))
+                }).ToList();
+
+            return new AssignmentPerformanceModel
+            {
+                GroupAssignmentId = ad.GroupAssignmentId,
+                AssignmentName = ad.AssignmentName,
+                StartDate = ad.StartDate,
+                EndDate = ad.EndDate,
+                RateType = ad.RateType,
+                CurrentRate = ad.CurrentRate,
+                Verifiers = verifiersWithState
+            };
+        }).ToList();
+
+        return new LearnerPerformanceModel
+        {
+            LearnerName = $"{learnerData.LastName} {learnerData.FirstName} {learnerData.Patronymic}".Trim(),
+            GroupId = groupId,
+            GroupName = learnerData.GroupName,
+            Assignments = assignments
+        };
+    }
+
+    private static string GetVerifierState(string? verificationState, Guid verifierId)
+    {
+        if (string.IsNullOrEmpty(verificationState))
+        {
+            return "Неизвестно";
+        }
+
+        var states = verificationState.Split(';', StringSplitOptions.RemoveEmptyEntries);
+        foreach (var state in states)
+        {
+            var parts = state.Split(':');
+            if (parts.Length == 2 && Guid.TryParse(parts[0], out var id) && id == verifierId)
+            {
+                return parts[1];
+            }
+        }
+
+        return "Неизвестно";
+    }
+
+    private static string GetColorForState(string state)
+    {
+        return state switch
+        {
+            "Выполнен" => "green",
+            "Не пройден" => "red",
+            "В процессе" => "yellow",
+            _ => "gray"
+        };
     }
 }
