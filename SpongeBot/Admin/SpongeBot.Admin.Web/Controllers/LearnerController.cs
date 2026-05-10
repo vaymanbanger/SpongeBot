@@ -145,4 +145,27 @@ public sealed class LearnerController : Controller
 
         return RedirectToAction(nameof(Index), new { groupId });
     }
+
+    /// <summary>
+    /// Отображение успеваемости обучающегося
+    /// </summary>
+    [HttpGet("group/{groupId:int}/learners/{learnerId:int}/performance")]
+    public async Task<IActionResult> Performance(int groupId, int learnerId, CancellationToken cancellationToken)
+    {
+        var performance = await learnerService.GetPerformanceAsync(learnerId, groupId, cancellationToken);
+        var viewModel = mapper.Map<LearnerPerformanceViewModel>(performance);
+
+        return View(viewModel);
+    }
+
+    /// <summary>
+    /// Установка оценки обучающемуся
+    /// </summary>
+    [HttpPost("group/{groupId:int}/learners/{learnerId:int}/performance/set-rate")]
+    [IgnoreAntiforgeryToken]
+    public async Task<IActionResult> SetRate(int groupId, int learnerId, int groupAssignmentId, int rate, CancellationToken cancellationToken)
+    {
+        await learnerService.SetRateAsync(groupAssignmentId, learnerId, rate, cancellationToken);
+        return RedirectToAction(nameof(Performance), new { groupId, learnerId });
+    }
 }

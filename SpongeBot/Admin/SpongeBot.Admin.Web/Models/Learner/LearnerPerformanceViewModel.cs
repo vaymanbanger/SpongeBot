@@ -11,6 +11,11 @@ public class LearnerPerformanceViewModel
     public string LearnerName { get; set; } = string.Empty;
 
     /// <summary>
+    /// Идентификатор обучающегося
+    /// </summary>
+    public int LearnerId { get; set; }
+
+    /// <summary>
     /// Идентификатор группы
     /// </summary>
     public int GroupId { get; set; }
