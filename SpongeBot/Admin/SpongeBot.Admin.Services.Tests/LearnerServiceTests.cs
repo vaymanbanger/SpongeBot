@@ -472,4 +472,20 @@ public class LearnerServiceTests : SpongeBotContextInMemory
         // Assert
         await act.Should().ThrowAsync<SpongeBotNotFoundByIdException<GroupAssignment>>();
     }
+
+    /// <summary>
+    /// GetPerformanceAsync должен выбрасывать исключение для несуществующего ученика
+    /// </summary>
+    [Fact]
+    public async Task GetPerformanceAsyncShouldThrowForNonExistentLearner()
+    {
+        // Arrange
+        var nonExistentId = Random.Shared.Next(1000, 2000);
+
+        // Act
+        var act = () => learnerService.GetPerformanceAsync(nonExistentId, 1, CancellationToken.None);
+
+        // Assert
+        await act.Should().ThrowAsync<SpongeBotNotFoundByIdException<Learner>>();
+    }
 }

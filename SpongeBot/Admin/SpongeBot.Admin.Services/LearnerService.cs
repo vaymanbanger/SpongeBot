@@ -181,6 +181,7 @@ public sealed class LearnerService : ILearnerService, IAdminServicesAnchor
         return new LearnerPerformanceModel
         {
             LearnerName = $"{learnerData.LastName} {learnerData.FirstName} {learnerData.Patronymic}".Trim(),
+            LearnerId = learnerId,
             GroupId = groupId,
             GroupName = learnerData.GroupName,
             Assignments = assignments
