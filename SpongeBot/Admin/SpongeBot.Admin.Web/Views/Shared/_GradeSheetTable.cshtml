@@ -98,7 +98,11 @@
                 @foreach (var learner in Model.Learners)
                 {
                     <tr>
-                        <td class="align-middle">@learner.LastName @learner.FirstName @learner.Patronymic</td>
+                        <td class="align-middle">
+                            <a asp-controller="Learner" asp-action="Performance" asp-route-groupId="@Model.GroupId" asp-route-learnerId="@learner.Id">
+                                @learner.LastName @learner.FirstName @learner.Patronymic
+                            </a>
+                        </td>
                         @foreach (var assignment in Model.Assignments)
                         {
                             <td class="text-center">
