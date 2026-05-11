@@ -1,7 +1,9 @@
 using AutoMapper;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using NgSoftware.SpongeBot.Admin.Entities;
 using NgSoftware.SpongeBot.Admin.Services.Contracts;
+using NgSoftware.SpongeBot.Admin.Services.Contracts.Exceptions;
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.Learner;
 using NgSoftware.SpongeBot.Admin.Web.Models.Learner;
 using NgSoftware.SpongeBot.Common.Core.Contracts;
@@ -162,10 +164,20 @@ public sealed class LearnerController : Controller
     /// Установка оценки обучающемуся
     /// </summary>
     [HttpPost("group/{groupId:int}/learners/{learnerId:int}/performance/set-rate")]
-    [IgnoreAntiforgeryToken]
     public async Task<IActionResult> SetRate(int groupId, int learnerId, int groupAssignmentId, int rate, CancellationToken cancellationToken)
     {
-        await learnerService.SetRateAsync(groupAssignmentId, learnerId, rate, cancellationToken);
-        return RedirectToAction(nameof(Performance), new { groupId, learnerId });
+        try
+        {
+            await learnerService.SetRateAsync(groupAssignmentId, learnerId, rate, cancellationToken);
+            return Json(new { success = true });
+        }
+        catch (SpongeBotNotFoundByIdException<GroupAssignment> ex)
+        {
+            return NotFound(new { success = false, error = ex.Message });
+        }
+        catch (SpongeBotValidationException ex)
+        {
+            return BadRequest(new { success = false, error = string.Join("; ", ex.Errors.Select(e => e.Message)) });
+        }
     }
 }

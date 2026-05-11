@@ -13,6 +13,7 @@
 </nav>
 
 <h2 class="mb-4">@Model.LearnerName</h2>
+@Html.AntiForgeryToken()
 
 <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
     @foreach (var assignment in Model.Assignments)
@@ -30,9 +31,9 @@
                         {
                             var textClass = verifier.VerificationState switch
                             {
-                                "Выполнен" => "text-success",
-                                "Не пройден" => "text-danger",
-                                "В процессе" => "text-secondary",
+                                "Completed" => "text-success",
+                                "Failed" => "text-danger",
+                                "InProgress" => "text-secondary",
                                 _ => "text-secondary"
                             };
                             <span class="@textClass fs-5" title="@verifier.Name: @verifier.VerificationState">@verifier.Icon</span>
@@ -43,7 +44,7 @@
                     <select class="form-select form-select-sm"
                             onchange="saveRate(this, '@assignment.GroupAssignmentId', '@Model.LearnerId', '@Model.GroupId')">
                         <option value="">Оценить</option>
-                        @if (assignment.RateType == RateType.Binary)
+                        @if (assignment.RateType == nameof(RateType.Binary))
                         {
                             <option value="5" selected="@(assignment.CurrentRate == 5)">Зачтено (5)</option>
                             <option value="2" selected="@(assignment.CurrentRate == 2)">Незачтено (2)</option>
@@ -76,19 +77,23 @@
                 formData.append('groupAssignmentId', groupAssignmentId);
                 formData.append('rate', rate);
 
+                const token = document.querySelector('[name="__RequestVerificationToken"]').value;
+
                 const response = await fetch(
                     `/group/${groupId}/learners/${learnerId}/performance/set-rate`,
                     {
                         method: 'POST',
                         headers: {
-                            'Content-Type': 'application/x-www-form-urlencoded'
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                            'RequestVerificationToken': token
                         },
                         body: formData
                     }
                 );
 
                 if (!response.ok) {
-                    throw new Error('Save failed');
+                    const error = await response.json();
+                    throw new Error(error.error ?? 'Save failed');
                 }
 
                 select.classList.add('is-valid');

@@ -641,6 +641,144 @@ public class LearnerServiceTests : SpongeBotContextInMemory
         verifierStates[verifierId2].Color.Should().Be("red");
     }
 
+    /// <summary>
+    /// GetPerformanceAsync должен выбросить исключение для несуществующей группы
+    /// </summary>
+    [Fact]
+    public async Task GetPerformanceAsyncShouldThrowForNonExistentGroup()
+    {
+        var learner = entityProvider.Create<Learner>();
+        Context.Add(learner);
+        await Context.SaveChangesAsync();
+
+        var act = () => learnerService.GetPerformanceAsync(learner.Id, 99999, CancellationToken.None);
+
+        await act.Should().ThrowAsync<SpongeBotNotFoundByIdException<Learner>>();
+    }
+
+    /// <summary>
+    /// GetPerformanceAsync должен вернуть null для оценки, если результат отсутствует
+    /// </summary>
+    [Fact]
+    public async Task GetPerformanceAsyncShouldReturnNullRateWhenNoResult()
+    {
+        var verifierId = Guid.NewGuid();
+        var verifiers = new List<IVerifier>
+        {
+            new VerifierStub(verifierId, "Test Verifier", "🔍")
+        };
+        var localLearnerService = CreateLearnerService(verifiers);
+
+        var group = entityProvider.Create<Group>(x => x.Name = "TestGroup");
+        var learner = entityProvider.Create<Learner>(x =>
+        {
+            x.GroupId = group.Id;
+            x.DeletedAt = null;
+        });
+        var assignment = entityProvider.Create<Assignment>(x => x.Name = "No Result Assignment");
+        var groupAssignment = entityProvider.Create<GroupAssignment>(x =>
+        {
+            x.GroupId = group.Id;
+            x.AssignmentId = assignment.Id;
+            x.Assignment = assignment;
+            x.Order = 1;
+            x.RateType = RateType.FivePointScale;
+            assignment.VerifierIds = [verifierId];
+        });
+
+        group.Learners = [learner];
+        group.GroupAssignments = [groupAssignment];
+        assignment.GroupAssignments = [groupAssignment];
+
+        Context.AddRange(group, learner, assignment, groupAssignment);
+        await Context.SaveChangesAsync();
+
+        var result = await localLearnerService.GetPerformanceAsync(learner.Id, group.Id, CancellationToken.None);
+
+        result.Assignments.Should().HaveCount(1);
+        result.Assignments.First().CurrentRate.Should().BeNull();
+    }
+
+    /// <summary>
+    /// GetPerformanceAsync должен вернуть несколько заданий
+    /// </summary>
+    [Fact]
+    public async Task GetPerformanceAsyncShouldReturnMultipleAssignments()
+    {
+        var verifierId = Guid.NewGuid();
+        var verifiers = new List<IVerifier>
+        {
+            new VerifierStub(verifierId, "Verifier", "🔍")
+        };
+        var localLearnerService = CreateLearnerService(verifiers);
+
+        var group = entityProvider.Create<Group>(x => x.Name = "MultiGroup");
+        var learner = entityProvider.Create<Learner>(x =>
+        {
+            x.GroupId = group.Id;
+            x.DeletedAt = null;
+        });
+        var assignment1 = entityProvider.Create<Assignment>(x =>
+        {
+            x.Name = "Assignment 1";
+            x.VerifierIds = [verifierId];
+        });
+        var assignment2 = entityProvider.Create<Assignment>(x =>
+        {
+            x.Name = "Assignment 2";
+            x.VerifierIds = [verifierId];
+        });
+        var groupAssignment1 = entityProvider.Create<GroupAssignment>(x =>
+        {
+            x.GroupId = group.Id;
+            x.AssignmentId = assignment1.Id;
+            x.Assignment = assignment1;
+            x.Order = 1;
+            x.RateType = RateType.FivePointScale;
+        });
+        var groupAssignment2 = entityProvider.Create<GroupAssignment>(x =>
+        {
+            x.GroupId = group.Id;
+            x.AssignmentId = assignment2.Id;
+            x.Assignment = assignment2;
+            x.Order = 2;
+            x.RateType = RateType.Binary;
+        });
+
+        group.Learners = [learner];
+        group.GroupAssignments = [groupAssignment1, groupAssignment2];
+        assignment1.GroupAssignments = [groupAssignment1];
+        assignment2.GroupAssignments = [groupAssignment2];
+
+        Context.AddRange(group, learner, assignment1, assignment2, groupAssignment1, groupAssignment2);
+        await Context.SaveChangesAsync();
+
+        var result1 = new AssignmentResult
+        {
+            LearnerId = learner.Id,
+            GroupAssignmentId = groupAssignment1.Id,
+            Rate = 4,
+            VerificationState = $"{verifierId}:Выполнен"
+        };
+        var result2 = new AssignmentResult
+        {
+            LearnerId = learner.Id,
+            GroupAssignmentId = groupAssignment2.Id,
+            Rate = 2,
+            VerificationState = $"{verifierId}:Не пройден"
+        };
+        groupAssignment1.Results = [result1];
+        groupAssignment2.Results = [result2];
+        Context.AddRange(result1, result2);
+        await Context.SaveChangesAsync();
+
+        var result = await localLearnerService.GetPerformanceAsync(learner.Id, group.Id, CancellationToken.None);
+
+        result.Assignments.Should().HaveCount(2);
+        result.Assignments.Should().ContainSingle(a => a.AssignmentName == "Assignment 1" && a.CurrentRate == 4);
+        result.Assignments.Should().ContainSingle(a => a.AssignmentName == "Assignment 2" && a.CurrentRate == 2);
+    }
+
     private ILearnerService CreateLearnerService(IEnumerable<IVerifier> verifiers)
     {
         var expression = new MapperConfigurationExpression();

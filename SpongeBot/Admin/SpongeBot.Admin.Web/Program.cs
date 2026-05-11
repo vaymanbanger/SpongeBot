@@ -1,4 +1,5 @@
 using NgSoftware.SpongeBot.Admin.Web.DI;
+using NgSoftware.SpongeBot.Admin.Web.Filters;
 using NgSoftware.SpongeBot.Common.Mvc.Extensions;
 using NgSoftware.SpongeBot.Context;
 using NgSoftware.SpongeBot.Context.Extensions;
@@ -31,6 +32,7 @@ public class Program
         {
             opts.Conventions.Add(new RouteTokenTransformerConvention(new KebabCaseRouteTransformer()));
             opts.Filters.Add(new Microsoft.AspNetCore.Mvc.AutoValidateAntiforgeryTokenAttribute());
+            opts.Filters.Add<SpongeBotExceptionFilter>();
         });
         builder.Services.AddSpongeBotContext(builder.Environment.IsDevelopment());
         builder.Services.RegisterModule<ApiModule>();
