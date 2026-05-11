@@ -1,5 +1,3 @@
-using NgSoftware.SpongeBot.Admin.Entities;
-
 namespace NgSoftware.SpongeBot.Admin.Services.Contracts.Models.Learner;
 
 /// <summary>
@@ -30,7 +28,7 @@ public class AssignmentPerformanceModel
     /// <summary>
     /// Тип оценки
     /// </summary>
-    public RateType RateType { get; set; }
+    public string RateType { get; set; } = string.Empty;
 
     /// <summary>
     /// Текущая оценка

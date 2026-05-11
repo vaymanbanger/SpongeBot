@@ -44,6 +44,7 @@ public class LearnerReadRepository : ILearnerReadRepository, IAdminRepositoriesA
     Task<LearnerPerformanceData?> ILearnerReadRepository.GetPerformanceDataAsync(int learnerId, int groupId,
         CancellationToken cancellationToken)
         => reader.Read<Learner>()
+            .NotDeletedAt()
             .Where(l => l.Id == learnerId && l.GroupId == groupId)
             .Select(l => new LearnerPerformanceData
             {
