@@ -114,8 +114,8 @@ public class GroupAssignmentStartModelValidatorTests : SpongeBotContextInMemory
         var model = entityProvider.Create<GroupAssignmentStartModel>(x =>
         {
             x.GroupAssignmentId = ga.Id;
-            x.StartDate = DateTime.Today.AddDays(7);
-            x.EndDate = DateTime.Today;
+            x.StartDate = DateTimeOffset.UtcNow.AddDays(7);
+            x.EndDate = DateTimeOffset.UtcNow;
         });
 
         // Act
@@ -141,8 +141,8 @@ public class GroupAssignmentStartModelValidatorTests : SpongeBotContextInMemory
         {
             x.GroupId = group.Id;
             x.AssignmentId = assignment.Id;
-            x.StartDate = DateTime.UtcNow;
-            x.EndDate = DateTime.UtcNow.AddDays(7);
+            x.StartDate = DateTimeOffset.UtcNow;
+            x.EndDate = DateTimeOffset.UtcNow.AddDays(7);
         });
         Context.Add(ga);
         await UnitOfWork.SaveChangesAsync();
@@ -150,8 +150,8 @@ public class GroupAssignmentStartModelValidatorTests : SpongeBotContextInMemory
         var model = entityProvider.Create<GroupAssignmentStartModel>(x =>
         {
             x.GroupAssignmentId = ga.Id;
-            x.StartDate = DateTime.Today;
-            x.EndDate = DateTime.Today.AddDays(7);
+            x.StartDate = DateTimeOffset.UtcNow;
+            x.EndDate = DateTimeOffset.UtcNow.AddDays(7);
         });
 
         // Act
@@ -181,12 +181,12 @@ public class GroupAssignmentStartModelValidatorTests : SpongeBotContextInMemory
         Context.Add(ga);
         await UnitOfWork.SaveChangesAsync();
 
-        var today = DateTime.Today;
+        var now = DateTimeOffset.UtcNow;
         var model = entityProvider.Create<GroupAssignmentStartModel>(x =>
         {
             x.GroupAssignmentId = ga.Id;
-            x.StartDate = today;
-            x.EndDate = today;
+            x.StartDate = now;
+            x.EndDate = now;
         });
 
         // Act

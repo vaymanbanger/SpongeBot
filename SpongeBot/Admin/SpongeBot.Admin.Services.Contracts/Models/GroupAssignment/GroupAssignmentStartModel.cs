@@ -13,10 +13,10 @@ public class GroupAssignmentStartModel
     /// <summary>
     /// Дата начала приёма работ
     /// </summary>
-    public DateTime StartDate { get; set; }
+    public DateTimeOffset StartDate { get; set; }
 
     /// <summary>
     /// Дата окончания приёма работ
     /// </summary>
-    public DateTime EndDate { get; set; }
+    public DateTimeOffset EndDate { get; set; }
 }

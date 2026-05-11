@@ -17,14 +17,11 @@ public class GroupAssignmentStartModelValidator : AbstractValidator<GroupAssignm
         RuleFor(x => x.GroupAssignmentId)
             .GreaterThan(0).WithMessage("Идентификатор задания группы должен быть больше нуля")
             .MustAsync(async (groupAssignmentId, ct) =>
-                await groupAssignmentReadRepository.GetByIdAsync(groupAssignmentId, ct) is not null)
-            .WithMessage("Задание группы не найдено")
-            .MustAsync(async (_, groupAssignmentId, ct) =>
             {
-                var assignment = await groupAssignmentReadRepository.GetByIdAsync(groupAssignmentId, ct);
-                return assignment?.StartDate == null;
+                var entity = await groupAssignmentReadRepository.GetByIdAsync(groupAssignmentId, ct);
+                return entity is not null && entity.StartDate == null;
             })
-            .WithMessage("Задание уже запущено");
+            .WithMessage("Задание группы не найдено или уже запущено");
 
         RuleFor(x => x.StartDate)
             .LessThanOrEqualTo(x => x.EndDate)

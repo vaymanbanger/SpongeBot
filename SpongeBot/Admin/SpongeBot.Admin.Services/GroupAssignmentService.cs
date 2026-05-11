@@ -133,13 +133,6 @@ public class GroupAssignmentService : IGroupAssignmentService, IAdminServicesAnc
         var entity = await groupAssignmentReadRepository.GetByIdAsync(model.GroupAssignmentId, cancellationToken)
             .OrThrowIfNull(() => new SpongeBotNotFoundByIdException<GroupAssignment>(model.GroupAssignmentId));
 
-        if (entity.StartDate.HasValue)
-        {
-            throw new SpongeBotValidationException([
-                new InvalidateItemModel(nameof(model.GroupAssignmentId), "Задание уже запущено")
-            ]);
-        }
-
         entity.StartDate = model.StartDate;
         entity.EndDate = model.EndDate;
 
