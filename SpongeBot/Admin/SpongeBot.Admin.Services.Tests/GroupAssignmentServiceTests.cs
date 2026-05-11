@@ -934,4 +934,175 @@ public class GroupAssignmentServiceTests : SpongeBotContextInMemory
         // Assert
         await act.Should().ThrowAsync<SpongeBotNotFoundByIdException<GroupAssignment>>();
     }
+
+    /// <summary>
+    /// Успешный запуск задания
+    /// </summary>
+    [Fact]
+    public async Task StartAssignmentAsyncShouldWork()
+    {
+        // Arrange
+        var group = entityProvider.Create<Group>();
+        var assignment = entityProvider.Create<Assignment>();
+        Context.AddRange(group, assignment);
+        await UnitOfWork.SaveChangesAsync();
+
+        var ga = entityProvider.Create<GroupAssignment>(x =>
+        {
+            x.GroupId = group.Id;
+            x.AssignmentId = assignment.Id;
+            x.Order = defaultStep;
+        });
+        Context.Add(ga);
+        await UnitOfWork.SaveChangesAsync();
+
+        var startDate = DateTime.UtcNow;
+        var endDate = DateTime.UtcNow.AddDays(7);
+        var model = new GroupAssignmentStartModel
+        {
+            GroupAssignmentId = ga.Id,
+            StartDate = startDate,
+            EndDate = endDate
+        };
+
+        // Act
+        await service.StartAssignmentAsync(model, CancellationToken.None);
+
+        // Assert
+        var result = await Context.Set<GroupAssignment>().FirstAsync(x => x.Id == ga.Id, CancellationToken.None);
+        result.StartDate.Should().Be(startDate);
+        result.EndDate.Should().Be(endDate);
+    }
+
+    /// <summary>
+    /// Запуск несуществующего задания → исключение
+    /// </summary>
+    [Fact]
+    public async Task StartAssignmentAsyncShouldThrow_WhenNotFound()
+    {
+        // Arrange
+        var model = new GroupAssignmentStartModel
+        {
+            GroupAssignmentId = -1,
+            StartDate = DateTime.UtcNow,
+            EndDate = DateTime.UtcNow.AddDays(7)
+        };
+
+        // Act
+        var act = () => service.StartAssignmentAsync(model, CancellationToken.None);
+
+        // Assert
+        await act.Should().ThrowAsync<SpongeBotNotFoundByIdException<GroupAssignment>>();
+    }
+
+    /// <summary>
+    /// Запуск уже запущенного задания → исключение
+    /// </summary>
+    [Fact]
+    public async Task StartAssignmentAsyncShouldThrowWhenAlreadyStarted()
+    {
+        // Arrange
+        var group = entityProvider.Create<Group>();
+        var assignment = entityProvider.Create<Assignment>();
+        Context.AddRange(group, assignment);
+        await UnitOfWork.SaveChangesAsync();
+
+        var ga = entityProvider.Create<GroupAssignment>(x =>
+        {
+            x.GroupId = group.Id;
+            x.AssignmentId = assignment.Id;
+            x.Order = defaultStep;
+            x.StartDate = DateTime.UtcNow.AddDays(-1);
+            x.EndDate = DateTime.UtcNow.AddDays(6);
+        });
+        Context.Add(ga);
+        await UnitOfWork.SaveChangesAsync();
+
+        var model = new GroupAssignmentStartModel
+        {
+            GroupAssignmentId = ga.Id,
+            StartDate = DateTime.UtcNow,
+            EndDate = DateTime.UtcNow.AddDays(7)
+        };
+
+        // Act
+        var act = () => service.StartAssignmentAsync(model, CancellationToken.None);
+
+        // Assert
+        await act.Should().ThrowAsync<SpongeBotValidationException>();
+    }
+
+    /// <summary>
+    /// Успешная отмена задания
+    /// </summary>
+    [Fact]
+    public async Task StopAssignmentAsyncShouldWork()
+    {
+        // Arrange
+        var group = entityProvider.Create<Group>();
+        var assignment = entityProvider.Create<Assignment>();
+        Context.AddRange(group, assignment);
+        await UnitOfWork.SaveChangesAsync();
+
+        var ga = entityProvider.Create<GroupAssignment>(x =>
+        {
+            x.GroupId = group.Id;
+            x.AssignmentId = assignment.Id;
+            x.Order = defaultStep;
+            x.StartDate = DateTime.UtcNow;
+            x.EndDate = DateTime.UtcNow.AddDays(7);
+        });
+        Context.Add(ga);
+        await UnitOfWork.SaveChangesAsync();
+
+        // Act
+        await service.StopAssignmentAsync(ga.Id, CancellationToken.None);
+
+        // Assert
+        var result = await Context.Set<GroupAssignment>().FirstAsync(x => x.Id == ga.Id, CancellationToken.None);
+        result.StartDate.Should().BeNull();
+        result.EndDate.Should().BeNull();
+    }
+
+    /// <summary>
+    /// Отмена несуществующего задания → исключение
+    /// </summary>
+    [Fact]
+    public async Task StopAssignmentAsyncShouldThrow_WhenNotFound()
+    {
+        // Arrange
+        // Act
+        var act = () => service.StopAssignmentAsync(-1, CancellationToken.None);
+
+        // Assert
+        await act.Should().ThrowAsync<SpongeBotNotFoundByIdException<GroupAssignment>>();
+    }
+
+    /// <summary>
+    /// Отмена незапущенного задания → исключение
+    /// </summary>
+    [Fact]
+    public async Task StopAssignmentAsyncShouldThrow_WhenNotStarted()
+    {
+        // Arrange
+        var group = entityProvider.Create<Group>();
+        var assignment = entityProvider.Create<Assignment>();
+        Context.AddRange(group, assignment);
+        await UnitOfWork.SaveChangesAsync();
+
+        var ga = entityProvider.Create<GroupAssignment>(x =>
+        {
+            x.GroupId = group.Id;
+            x.AssignmentId = assignment.Id;
+            x.Order = defaultStep;
+        });
+        Context.Add(ga);
+        await UnitOfWork.SaveChangesAsync();
+
+        // Act
+        var act = () => service.StopAssignmentAsync(ga.Id, CancellationToken.None);
+
+        // Assert
+        await act.Should().ThrowAsync<SpongeBotValidationException>();
+    }
 }

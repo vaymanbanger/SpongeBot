@@ -128,6 +128,44 @@ public class GroupAssignmentService : IGroupAssignmentService, IAdminServicesAnc
         return entity is null ? null : mapper.Map<GroupAssignmentEditModel>(entity);
     }
 
+    async Task IGroupAssignmentService.StartAssignmentAsync(GroupAssignmentStartModel model, CancellationToken cancellationToken)
+    {
+        var entity = await groupAssignmentReadRepository.GetByIdAsync(model.GroupAssignmentId, cancellationToken)
+            .OrThrowIfNull(() => new SpongeBotNotFoundByIdException<GroupAssignment>(model.GroupAssignmentId));
+
+        if (entity.StartDate.HasValue)
+        {
+            throw new SpongeBotValidationException([
+                new InvalidateItemModel(nameof(model.GroupAssignmentId), "Задание уже запущено")
+            ]);
+        }
+
+        entity.StartDate = model.StartDate;
+        entity.EndDate = model.EndDate;
+
+        groupAssignmentWriteRepository.Update(entity);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+    }
+
+    async Task IGroupAssignmentService.StopAssignmentAsync(int groupAssignmentId, CancellationToken cancellationToken)
+    {
+        var entity = await groupAssignmentReadRepository.GetByIdAsync(groupAssignmentId, cancellationToken)
+            .OrThrowIfNull(() => new SpongeBotNotFoundByIdException<GroupAssignment>(groupAssignmentId));
+
+        if (!entity.StartDate.HasValue)
+        {
+            throw new SpongeBotValidationException([
+                new InvalidateItemModel(nameof(groupAssignmentId), "Задание не запущено")
+            ]);
+        }
+
+        entity.StartDate = null;
+        entity.EndDate = null;
+
+        groupAssignmentWriteRepository.Update(entity);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+    }
+
     private void ResolveInsertOrder(
         IReadOnlyCollection<GroupAssignment> existing,
         int leftOrder,
