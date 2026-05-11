@@ -1,3 +1,5 @@
+using NgSoftware.SpongeBot.Admin.Entities;
+
 namespace NgSoftware.SpongeBot.Admin.Services.Contracts.Models.Learner;
 
 /// <summary>
@@ -28,5 +30,5 @@ public class VerifierWithStateModel
     /// <summary>
     /// Состояние верификации
     /// </summary>
-    public string VerificationState { get; set; } = string.Empty;
+    public VerificationResultState VerificationState { get; set; }
 }

@@ -1,4 +1,3 @@
-using NgSoftware.SpongeBot.Admin.Entities;
 using NgSoftware.SpongeBot.Admin.Web.Models.Verifier;
 
 namespace NgSoftware.SpongeBot.Admin.Web.Models.Learner;
@@ -31,7 +30,7 @@ public class AssignmentPerformanceCardViewModel
     /// <summary>
     /// Тип оценки
     /// </summary>
-    public RateType RateType { get; set; }
+    public string RateType { get; set; } = string.Empty;
 
     /// <summary>
     /// Текущая оценка

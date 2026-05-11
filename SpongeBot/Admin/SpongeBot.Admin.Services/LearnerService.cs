@@ -155,15 +155,19 @@ public sealed class LearnerService : ILearnerService, IAdminServicesAnchor
         var assignments = assignmentsData.Select(ad =>
         {
             var verifiersWithState = ad.VerifierIds
-                .Where(vid => verifierDict.ContainsKey(vid))
-                .Select(vid => verifierDict[vid])
-                .Select(v => new VerifierWithStateModel
+                .Select(vid => verifierDict.GetValueOrDefault(vid))
+                .OfType<IVerifier>()
+                .Select(v =>
                 {
-                    Id = v.Id,
-                    Name = v.Name,
-                    Icon = v.Icon,
-                    VerificationState = GetVerifierState(ad.VerificationState, v.Id),
-                    Color = GetColorForState(GetVerifierState(ad.VerificationState, v.Id))
+                    var verifierState = VerificationStateParser.Parse(ad.VerificationState, v.Id);
+                    return new VerifierWithStateModel
+                    {
+                        Id = v.Id,
+                        Name = v.Name,
+                        Icon = v.Icon,
+                        VerificationState = verifierState,
+                        Color = VerificationStateParser.GetColor(verifierState)
+                    };
                 }).ToList();
 
             return new AssignmentPerformanceModel
@@ -172,7 +176,7 @@ public sealed class LearnerService : ILearnerService, IAdminServicesAnchor
                 AssignmentName = ad.AssignmentName,
                 StartDate = ad.StartDate,
                 EndDate = ad.EndDate,
-                RateType = ad.RateType,
+                RateType = ad.RateType.ToString(),
                 CurrentRate = ad.CurrentRate,
                 Verifiers = verifiersWithState
             };
@@ -188,34 +192,4 @@ public sealed class LearnerService : ILearnerService, IAdminServicesAnchor
         };
     }
 
-    private static string GetVerifierState(string? verificationState, Guid verifierId)
-    {
-        if (string.IsNullOrEmpty(verificationState))
-        {
-            return "Неизвестно";
-        }
-
-        var states = verificationState.Split(';', StringSplitOptions.RemoveEmptyEntries);
-        foreach (var state in states)
-        {
-            var parts = state.Split(':');
-            if (parts.Length == 2 && Guid.TryParse(parts[0], out var id) && id == verifierId)
-            {
-                return parts[1];
-            }
-        }
-
-        return "Неизвестно";
-    }
-
-    private static string GetColorForState(string state)
-    {
-        return state switch
-        {
-            "Выполнен" => "green",
-            "Не пройден" => "red",
-            "В процессе" => "yellow",
-            _ => "gray"
-        };
-    }
 }
