@@ -90,7 +90,8 @@ public class MvcProfile : Profile
 
         CreateMap<LearnerPerformanceModel, LearnerPerformanceViewModel>(MemberList.Destination);
         CreateMap<AssignmentPerformanceModel, AssignmentPerformanceCardViewModel>(MemberList.Destination);
-        CreateMap<VerifierWithStateModel, VerifierWithStateViewModel>(MemberList.Destination);
+        CreateMap<VerifierWithStateModel, VerifierWithStateViewModel>(MemberList.Destination)
+            .ForMember(dest => dest.VerificationState, opt => opt.MapFrom(src => src.VerificationState.ToString()));
 
         // GroupAssignment mappings
         CreateMap<AvailableAssignmentModel, AvailableAssignmentViewModel>(MemberList.Destination).ReverseMap();
