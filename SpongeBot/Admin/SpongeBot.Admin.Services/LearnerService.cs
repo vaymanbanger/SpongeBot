@@ -5,7 +5,9 @@ using NgSoftware.SpongeBot.Admin.Repositories.Contracts.WriteRepositories;
 using NgSoftware.SpongeBot.Admin.Services.Contracts;
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Exceptions;
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.Learner;
+using NgSoftware.SpongeBot.Admin.Verifiers.Contracts;
 using NgSoftware.SpongeBot.Common.Core;
+using NgSoftware.SpongeBot.Common.Core.Contracts.Models;
 using NgSoftware.SpongeBot.Context.Contracts;
 
 namespace NgSoftware.SpongeBot.Admin.Services;
@@ -18,6 +20,10 @@ public sealed class LearnerService : ILearnerService, IAdminServicesAnchor
     private readonly ILearnerWriteRepository learnerWriteRepository;
     private readonly IGroupReadRepository groupReadRepository;
     private readonly IUnitOfWork unitOfWork;
+    private readonly IGroupAssignmentReadRepository groupAssignmentReadRepository;
+    private readonly IAssignmentResultReadRepository assignmentResultReadRepository;
+    private readonly IAssignmentResultWriteRepository assignmentResultWriteRepository;
+    private readonly IEnumerable<IVerifier> verifiers;
 
     /// <summary>
     /// Инициализирует новый экземпляр <see cref="LearnerService"/>
@@ -26,13 +32,21 @@ public sealed class LearnerService : ILearnerService, IAdminServicesAnchor
         IMapper mapper,
         ILearnerWriteRepository learnerWriteRepository,
         IGroupReadRepository groupReadRepository,
-        IUnitOfWork unitOfWork)
+        IUnitOfWork unitOfWork,
+        IGroupAssignmentReadRepository groupAssignmentReadRepository,
+        IAssignmentResultReadRepository assignmentResultReadRepository,
+        IAssignmentResultWriteRepository assignmentResultWriteRepository,
+        IEnumerable<IVerifier> verifiers)
     {
         this.learnerReadRepository = learnerReadRepository;
         this.mapper = mapper;
         this.learnerWriteRepository = learnerWriteRepository;
         this.groupReadRepository = groupReadRepository;
         this.unitOfWork = unitOfWork;
+        this.groupAssignmentReadRepository = groupAssignmentReadRepository;
+        this.assignmentResultReadRepository = assignmentResultReadRepository;
+        this.assignmentResultWriteRepository = assignmentResultWriteRepository;
+        this.verifiers = verifiers;
     }
 
     async Task<IReadOnlyCollection<GroupMember>> ILearnerService.GetAllByGroupIdAsync(int groupId, CancellationToken cancellationToken)
@@ -94,4 +108,93 @@ public sealed class LearnerService : ILearnerService, IAdminServicesAnchor
         learnerWriteRepository.Update(learner);
         await unitOfWork.SaveChangesAsync(cancellationToken);
     }
+
+    async Task ILearnerService.SetRateAsync(int groupAssignmentId, int learnerId, int rate, CancellationToken cancellationToken)
+    {
+        var groupAssignment = await groupAssignmentReadRepository.GetByIdAsync(groupAssignmentId, cancellationToken)
+            .OrThrowIfNull(() => new SpongeBotNotFoundByIdException<GroupAssignment>(groupAssignmentId));
+
+        var normalizedRate = groupAssignment.RateType switch
+        {
+            RateType.Binary => rate > 2 ? 5 : 2,
+            RateType.FivePointScale => rate is >= 1 and <= 5
+                ? rate
+                : throw new SpongeBotValidationException(
+                    [new InvalidateItemModel("Rate", "Оценка должна быть от 1 до 5 для пятибалльной шкалы")]),
+            _ => throw new ArgumentOutOfRangeException(nameof(groupAssignment.RateType), groupAssignment.RateType, "Неизвестный тип оценивания")
+        };
+
+        var result = await assignmentResultReadRepository.GetByGroupAssignmentIdAndLearnerIdAsync(
+            groupAssignmentId, learnerId, cancellationToken);
+
+        if (result == null)
+        {
+            result = new AssignmentResult
+            {
+                GroupAssignmentId = groupAssignmentId,
+                LearnerId = learnerId,
+                Rate = normalizedRate
+            };
+            assignmentResultWriteRepository.Add(result);
+        }
+        else
+        {
+            result.Rate = normalizedRate;
+            assignmentResultWriteRepository.Update(result);
+        }
+
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+    }
+
+    async Task<LearnerPerformanceModel> ILearnerService.GetPerformanceAsync(
+        int learnerId, int groupId, CancellationToken cancellationToken)
+    {
+        var learnerData = await learnerReadRepository.GetPerformanceDataAsync(learnerId, groupId, cancellationToken)
+            .OrThrowIfNull(() => new SpongeBotNotFoundByIdException<Learner>(learnerId));
+
+        var assignmentsData = await learnerReadRepository.GetAssignmentsPerformanceDataAsync(learnerId, groupId,
+            cancellationToken);
+
+        var verifierDict = verifiers.ToDictionary(v => v.Id);
+
+        var assignments = assignmentsData.Select(ad =>
+        {
+            var verifiersWithState = ad.VerifierIds
+                .Select(vid => verifierDict.GetValueOrDefault(vid))
+                .OfType<IVerifier>()
+                .Select(v =>
+                {
+                    var verifierState = VerificationStateParser.Parse(ad.VerificationState, v.Id);
+                    return new VerifierWithStateModel
+                    {
+                        Id = v.Id,
+                        Name = v.Name,
+                        Icon = v.Icon,
+                        VerificationState = verifierState,
+                        Color = VerificationStateParser.GetColor(verifierState)
+                    };
+                }).ToList();
+
+            return new AssignmentPerformanceModel
+            {
+                GroupAssignmentId = ad.GroupAssignmentId,
+                AssignmentName = ad.AssignmentName,
+                StartDate = ad.StartDate,
+                EndDate = ad.EndDate,
+                RateType = ad.RateType.ToString(),
+                CurrentRate = ad.CurrentRate,
+                Verifiers = verifiersWithState
+            };
+        }).ToList();
+
+        return new LearnerPerformanceModel
+        {
+            LearnerName = $"{learnerData.LastName} {learnerData.FirstName} {learnerData.Patronymic}".Trim(),
+            LearnerId = learnerId,
+            GroupId = groupId,
+            GroupName = learnerData.GroupName,
+            Assignments = assignments
+        };
+    }
+
 }
