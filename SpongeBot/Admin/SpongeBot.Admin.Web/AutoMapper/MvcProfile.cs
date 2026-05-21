@@ -11,6 +11,7 @@ using NgSoftware.SpongeBot.Admin.Web.Models.Assignment;
 using NgSoftware.SpongeBot.Admin.Web.Models.Group;
 using NgSoftware.SpongeBot.Admin.Web.Models.Learner;
 using NgSoftware.SpongeBot.Admin.Web.Models.GroupAssignment;
+using NgSoftware.SpongeBot.Admin.Web.Models.Verifier;
 
 namespace NgSoftware.SpongeBot.Admin.Web.AutoMapper;
 
@@ -86,6 +87,11 @@ public class MvcProfile : Profile
         CreateMap<LearnerGradeModel, LearnerGradeViewModel>(MemberList.Destination)
             .ForMember(dest => dest.AssignmentResults, opt => opt.MapFrom(src => src.AssignmentResults));
         CreateMap<GradeSheetModel, GradeSheetViewModel>(MemberList.Destination);
+
+        CreateMap<LearnerPerformanceModel, LearnerPerformanceViewModel>(MemberList.Destination);
+        CreateMap<AssignmentPerformanceModel, AssignmentPerformanceCardViewModel>(MemberList.Destination);
+        CreateMap<VerifierWithStateModel, VerifierWithStateViewModel>(MemberList.Destination)
+            .ForMember(dest => dest.VerificationState, opt => opt.MapFrom(src => src.VerificationState.ToString()));
 
         // GroupAssignment mappings
         CreateMap<AvailableAssignmentModel, AvailableAssignmentViewModel>(MemberList.Destination).ReverseMap();
