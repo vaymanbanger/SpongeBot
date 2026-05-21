@@ -1,0 +1,113 @@
+@model NgSoftware.SpongeBot.Admin.Web.Models.Learner.LearnerPerformanceViewModel
+@using NgSoftware.SpongeBot.Admin.Entities
+@{
+    ViewData["Title"] = $"SpongeBot - {Model.LearnerName}";
+}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-controller="Group" asp-action="Index">
+                <i class="bi bi-house-door"></i> Группы</a></li>
+        <li class="breadcrumb-item"><a asp-controller="Group" asp-action="Details" asp-route-groupId="@Model.GroupId">@Model.GroupName</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@Model.LearnerName</li>
+    </ol>
+</nav>
+
+<h2 class="mb-4">@Model.LearnerName</h2>
+@Html.AntiForgeryToken()
+
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+    @foreach (var assignment in Model.Assignments)
+    {
+        <div class="col">
+            <div class="card h-100">
+                <div class="card-header fw-bold">@assignment.AssignmentName</div>
+                <div class="card-body">
+                    <p class="card-text mb-2">
+                        @assignment.StartDate?.ToString("dd.MM.yyyy") — @assignment.EndDate?.ToString("dd.MM.yyyy")
+                    </p>
+                    <hr class="my-2">
+                    <div class="d-flex gap-2 mb-3">
+                        @foreach (var verifier in assignment.Verifiers)
+                        {
+                            var textClass = verifier.VerificationState switch
+                            {
+                                "Completed" => "text-success",
+                                "Failed" => "text-danger",
+                                "InProgress" => "text-secondary",
+                                _ => "text-secondary"
+                            };
+                            <span class="@textClass fs-5" title="@verifier.Name: @verifier.VerificationState">@verifier.Icon</span>
+                        }
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <select class="form-select form-select-sm"
+                            onchange="saveRate(this, '@assignment.GroupAssignmentId', '@Model.LearnerId', '@Model.GroupId')">
+                        <option value="">Оценить</option>
+                        @if (assignment.RateType == nameof(RateType.Binary))
+                        {
+                            <option value="5" selected="@(assignment.CurrentRate == 5)">Зачтено (5)</option>
+                            <option value="2" selected="@(assignment.CurrentRate == 2)">Незачтено (2)</option>
+                        }
+                        else
+                        {
+                            @for (var i = 1; i <= 5; i++)
+                            {
+                                <option value="@i" selected="@(assignment.CurrentRate == i)">@i</option>
+                            }
+                        }
+                    </select>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        async function saveRate(select, groupAssignmentId, learnerId, groupId) {
+            const rate = select.value;
+            if (!rate) return;
+
+            select.disabled = true;
+            select.classList.remove('is-valid', 'is-invalid');
+
+            try {
+                const formData = new URLSearchParams();
+                formData.append('groupAssignmentId', groupAssignmentId);
+                formData.append('rate', rate);
+
+                const token = document.querySelector('[name="__RequestVerificationToken"]').value;
+
+                const response = await fetch(
+                    `/group/${groupId}/learners/${learnerId}/performance/set-rate`,
+                    {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                            'RequestVerificationToken': token
+                        },
+                        body: formData
+                    }
+                );
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.error ?? 'Save failed');
+                }
+
+                select.classList.add('is-valid');
+                setTimeout(() => select.classList.remove('is-valid'), 2000);
+            } catch (error) {
+                console.error('Error saving rate:', error);
+                select.classList.add('is-invalid');
+                setTimeout(() => {
+                    select.value = '';
+                    select.classList.remove('is-invalid');
+                }, 2000);
+            } finally {
+                select.disabled = false;
+            }
+        }
+    </script>
+}
