@@ -30,12 +30,12 @@ public class AssignmentGradeViewModel
     /// <summary>
     /// Дата начала
     /// </summary>
-    public DateTime? StartDate { get; set; }
+    public DateTimeOffset? StartDate { get; set; }
 
     /// <summary>
     /// Дата окончания
     /// </summary>
-    public DateTime? EndDate { get; set; }
+    public DateTimeOffset? EndDate { get; set; }
 
     /// <summary>
     /// Тип оценивания

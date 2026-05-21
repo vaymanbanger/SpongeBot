@@ -41,4 +41,14 @@ public interface IGroupAssignmentService
     /// Получить задание группы по идентификатору для редактирования
     /// </summary>
     Task<GroupAssignmentEditModel?> GetGroupAssignmentByIdAsync(int groupAssignmentId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Запустить задание в группе
+    /// </summary>
+    Task StartAssignmentAsync(GroupAssignmentStartModel model, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Отменить задание в группе
+    /// </summary>
+    Task StopAssignmentAsync(int groupAssignmentId, CancellationToken cancellationToken);
 }

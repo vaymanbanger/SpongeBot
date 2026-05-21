@@ -35,12 +35,12 @@ public class GroupAssignmentEditViewModel
     /// <summary>
     /// Дата начала задания в группе
     /// </summary>
-    public DateTime? StartDate { get; set; }
+    public DateTimeOffset? StartDate { get; set; }
 
     /// <summary>
     /// Дата окончания задания в группе
     /// </summary>
-    public DateTime? EndDate { get; set; }
+    public DateTimeOffset? EndDate { get; set; }
 
     /// <summary>
     /// Порядок задания в группе
