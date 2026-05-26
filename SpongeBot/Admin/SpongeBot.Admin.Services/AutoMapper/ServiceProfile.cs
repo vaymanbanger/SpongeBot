@@ -83,6 +83,10 @@ public class ServiceProfile : Profile
 
         // Repository DTO -> Service Model
         CreateMap<AvailableAssignmentData, AvailableAssignmentModel>(MemberList.Destination).ReverseMap();
+        CreateMap<NotStartedGroupAssignmentData, NotStartedGroupAssignmentModel>(MemberList.Destination)
+            .ForMember(dest => dest.Picture, opt => opt.MapFrom(src =>
+                src.Picture != null ? Convert.ToBase64String(src.Picture) : null));
+
         CreateMap<Services.Contracts.Models.GroupAssignment.GroupAssignmentCreateModel, NgSoftware.SpongeBot.Admin.Repositories.Contracts.Models.GroupAssignment.GroupAssignmentCreateModel>(MemberList.Destination).ReverseMap();
         CreateMap<Services.Contracts.Models.GroupAssignment.GroupAssignmentEditModel, NgSoftware.SpongeBot.Admin.Repositories.Contracts.Models.GroupAssignment.GroupAssignmentEditModel>(MemberList.Destination).ReverseMap();
         CreateMap<Services.Contracts.Models.GroupAssignment.GroupAssignmentMoveModel, NgSoftware.SpongeBot.Admin.Repositories.Contracts.Models.GroupAssignment.GroupAssignmentMoveModel>(MemberList.Destination).ReverseMap();

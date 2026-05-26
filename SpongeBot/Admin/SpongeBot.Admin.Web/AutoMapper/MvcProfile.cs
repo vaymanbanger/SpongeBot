@@ -98,5 +98,7 @@ public class MvcProfile : Profile
         CreateMap<GroupAssignmentCreateViewModel, GroupAssignmentCreateModel>(MemberList.Destination).ReverseMap();
         CreateMap<GroupAssignmentEditViewModel, GroupAssignmentEditModel>(MemberList.Destination).ReverseMap();
         CreateMap<GroupAssignmentMoveViewModel, GroupAssignmentMoveModel>(MemberList.Destination).ReverseMap();
+        CreateMap<NotStartedGroupAssignmentModel, NotStartedGroupAssignmentViewModel>(MemberList.Destination).ReverseMap();
+        CreateMap<GroupAssignmentStartViewModel, GroupAssignmentStartModel>(MemberList.Destination).ReverseMap();
     }
 }

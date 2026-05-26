@@ -23,4 +23,9 @@ public interface IGroupAssignmentReadRepository
     /// Получить данные конкретного задания группы
     /// </summary>
     Task<GroupAssignment?> GetByIdAsync(int id, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Получить незапущенные назначения заданий группы
+    /// </summary>
+    Task<IReadOnlyCollection<NotStartedGroupAssignmentData>> GetNotStartedByGroupIdAsync(int groupId, CancellationToken cancellationToken);
 }

@@ -70,11 +70,23 @@
                                                 <li><span class="dropdown-item disabled">Переместить вправо</span></li>
                                             }
                                             <li><hr class="dropdown-divider"></li>
-                                            <li>
-                                                <a class="dropdown-item" href="javascript:void(0)">
-                                                    @(assignment.StartDate.HasValue ? "Отменить Задание" : "Запустить Задание")
-                                                </a>
-                                            </li>
+                                            @if (!assignment.StartDate.HasValue)
+                                            {
+                                                <li>
+                                                    <a class="dropdown-item" asp-controller="GroupAssignment" asp-action="Start"
+                                                       asp-route-groupId="@Model.GroupId">
+                                                        Запустить Задание
+                                                    </a>
+                                                </li>
+                                            }
+                                            else
+                                            {
+                                                <li>
+                                                    <a class="dropdown-item" href="javascript:void(0)">
+                                                        Отменить Задание
+                                                    </a>
+                                                </li>
+                                            }
                                             <li>
                                                 <a class="dropdown-item disabled" href="#" tabindex="-1" aria-disabled="true">
                                                     Отправить в канал

@@ -42,7 +42,7 @@ public sealed class LearnerController : Controller
     public async Task<IActionResult> Index(int groupId, CancellationToken cancellationToken)
     {
         var learners = await learnerService.GetAllByGroupIdAsync(groupId, cancellationToken);
-        var group = await groupService.GetByIdAsync(groupId, cancellationToken);
+        var group = await groupService.GetWithArchiveByIdAsync(groupId, cancellationToken);
         var learnerIndex = new LearnerIndexViewModel
         {
             GroupId = groupId,
@@ -60,7 +60,7 @@ public sealed class LearnerController : Controller
     public async Task<IActionResult> Update(int groupId, int learnerId, CancellationToken cancellationToken)
     {
         var learner = await learnerService.GetByIdAsync(learnerId, cancellationToken);
-        var group = await groupService.GetByIdAsync(groupId, cancellationToken);
+        var group = await groupService.GetWithArchiveByIdAsync(groupId, cancellationToken);
         var learnerUpdate = new LearnerUpdateViewModel
         {
             GroupId = groupId,
@@ -79,6 +79,9 @@ public sealed class LearnerController : Controller
     {
         if (!ModelState.IsValid)
         {
+            var group = await groupService.GetWithArchiveByIdAsync(groupId, cancellationToken);
+            model.GroupId = groupId;
+            model.GroupName = group?.Name ?? string.Empty;
             return View(nameof(Update), model);
         }
 
@@ -117,7 +120,7 @@ public sealed class LearnerController : Controller
     public async Task<IActionResult> Add(int groupId, CancellationToken cancellationToken)
     {
         var learner = new LearnerEditViewModel();
-        var group = await groupService.GetByIdAsync(groupId, cancellationToken);
+        var group = await groupService.GetWithArchiveByIdAsync(groupId, cancellationToken);
         var learnerAdd = new LearnerUpdateViewModel
         {
             GroupId = groupId,
@@ -136,6 +139,9 @@ public sealed class LearnerController : Controller
     {
         if (!ModelState.IsValid)
         {
+            var group = await groupService.GetWithArchiveByIdAsync(groupId, cancellationToken);
+            model.GroupId = groupId;
+            model.GroupName = group?.Name ?? string.Empty;
             return View(nameof(Update), model);
         }
 

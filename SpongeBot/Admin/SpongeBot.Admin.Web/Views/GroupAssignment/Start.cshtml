@@ -1,0 +1,169 @@
+@model NgSoftware.SpongeBot.Admin.Web.Models.GroupAssignment.StartAssignmentFormViewModel
+@using NgSoftware.SpongeBot.Admin.Web.Models.GroupAssignment
+@{
+    ViewData["Title"] = $"Запуск задания в группе {Model.GroupName}";
+}
+
+<div class="container">
+    <div class="row justify-content-center mt-4">
+        <div class="col-md-8">
+            <div class="card bg-light border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h4 class="card-title text-center mb-4">Запуск задания в группе</h4>
+                    <form asp-controller="GroupAssignment" asp-action="Start" asp-route-groupId="@Model.GroupId"
+                          method="post">
+                        <input type="hidden" name="groupId" value="@Model.GroupId"/>
+                        @if (!ViewData.ModelState.IsValid)
+                        {
+                            <div class="row mb-3">
+                                <div class="col-sm-9 offset-sm-3">
+                                    <div asp-validation-summary="All" class="alert alert-danger"></div>
+                                </div>
+                            </div>
+                        }
+
+                        <div class="row mb-3 align-items-center">
+                            <label asp-for="StartModel.GroupAssignmentId" class="col-sm-3 col-form-label">Задание</label>
+                            <div class="col-sm-9">
+                                <select asp-for="StartModel.GroupAssignmentId" class="form-control shadow-sm"
+                                        id="assignmentSelect">
+                                    <option value=""> Выберите задание</option>
+                                    @foreach (var assignment in Model.NotStartedAssignments)
+                                    {
+                                        <option value="@assignment.GroupAssignmentId">@assignment.AssignmentName</option>
+                                    }
+                                </select>
+                                <span class="text-danger" asp-validation-for="StartModel.GroupAssignmentId"></span>
+                            </div>
+                        </div>
+
+                        <div id="assignmentDescription" class="text-muted small mb-3 ms-4"></div>
+
+                        <div id="assignmentImage" class="mb-3 ms-4" style="display:none;">
+                            <img id="assignmentImageTag" src="" alt="Изображение задания" class="img-fluid rounded shadow-sm" style="max-height: 200px;"/>
+                        </div>
+
+                        <div id="verifierIcons" class="d-flex gap-1 flex-wrap mb-3 ms-4"></div>
+
+                        <div id="telegramPresenter" class="mb-3 ms-4" style="display:none;">
+                            <small class="text-info"><strong>Telegram:</strong> <span id="telegramPresenterText"></span></small>
+                        </div>
+
+                        <div class="row mb-3 align-items-center">
+                            <label asp-for="StartModel.StartDate" class="col-sm-3 col-form-label">Дата начала</label>
+                            <div class="col-sm-9">
+                                <input asp-for="StartModel.StartDate" class="form-control shadow-sm" type="datetime-local"
+                                       id="startDateInput"/>
+                                <span class="text-danger" asp-validation-for="StartModel.StartDate"></span>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3 align-items-center">
+                            <label asp-for="StartModel.EndDate" class="col-sm-3 col-form-label">Дата окончания</label>
+                            <div class="col-sm-9">
+                                <input asp-for="StartModel.EndDate" class="form-control shadow-sm" type="datetime-local"
+                                       id="endDateInput"/>
+                                <span class="text-danger" asp-validation-for="StartModel.EndDate"></span>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-sm-9 offset-sm-3">
+                                <button type="submit" class="btn btn-primary px-4">Начать</button>
+                                <button type="button" class="btn btn-outline-secondary px-4 ms-2" disabled
+                                        title="Функционал в разработке">
+                                    Отправить в канал
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        var notStartedAssignments = @Json.Serialize(Model.NotStartedAssignments);
+        var verifierData = @Json.Serialize(Model.AvailableVerifiers);
+
+        var startDateInput = document.getElementById('startDateInput');
+        var endDateInput = document.getElementById('endDateInput');
+
+        function formatDateForInput(date) {
+            var year = date.getFullYear();
+            var month = String(date.getMonth() + 1).padStart(2, '0');
+            var day = String(date.getDate()).padStart(2, '0');
+            var hours = String(date.getHours()).padStart(2, '0');
+            var minutes = String(date.getMinutes()).padStart(2, '0');
+            return year + '-' + month + '-' + day + 'T' + hours + ':' + minutes;
+        }
+
+        function updateEndDate() {
+            var assignmentSelect = document.getElementById('assignmentSelect');
+            var assignmentId = parseInt(assignmentSelect.value);
+            var assignment = notStartedAssignments.find(function(a) { return a.groupAssignmentId === assignmentId; });
+            if (!assignment) return;
+
+            var startDate = new Date(startDateInput.value);
+            if (isNaN(startDate.getTime())) return;
+
+            var endDate = new Date(startDate.getTime() + assignment.workDays * 24 * 60 * 60 * 1000);
+            endDateInput.value = formatDateForInput(endDate);
+        }
+
+        document.getElementById('assignmentSelect').addEventListener('change', function () {
+            var assignmentId = parseInt(this.value);
+            var assignment = notStartedAssignments.find(function(a) { return a.groupAssignmentId === assignmentId; });
+            var descDiv = document.getElementById('assignmentDescription');
+            var verifierDiv = document.getElementById('verifierIcons');
+            var imageDiv = document.getElementById('assignmentImage');
+            var imageTag = document.getElementById('assignmentImageTag');
+            var telegramDiv = document.getElementById('telegramPresenter');
+            var telegramText = document.getElementById('telegramPresenterText');
+
+            descDiv.textContent = assignment ? assignment.description || '' : '';
+            verifierDiv.innerHTML = '';
+
+            if (assignment && assignment.picture) {
+                imageTag.src = 'data:image/png;base64,' + assignment.picture;
+                imageDiv.style.display = 'block';
+            } else {
+                imageDiv.style.display = 'none';
+            }
+
+            if (assignment && assignment.telegramPresenter) {
+                telegramText.textContent = assignment.telegramPresenter;
+                telegramDiv.style.display = 'block';
+            } else {
+                telegramDiv.style.display = 'none';
+            }
+
+            if (assignment && assignment.verifierIds) {
+                assignment.verifierIds.forEach(function (verifierId) {
+                    var verifier = verifierData.find(function (v) { return v.id === verifierId; });
+                    if (verifier) {
+                        var badge = document.createElement('span');
+                        badge.className = 'badge bg-light text-dark border';
+                        badge.textContent = verifier.icon + ' ' + verifier.name;
+                        verifierDiv.appendChild(badge);
+                    }
+                });
+            }
+
+            updateEndDate();
+        });
+
+        startDateInput.addEventListener('change', updateEndDate);
+
+        if (!startDateInput.value) {
+            var now = new Date();
+            startDateInput.value = formatDateForInput(now);
+        }
+
+        window.addEventListener('load', function () {
+            document.getElementById('assignmentSelect').dispatchEvent(new Event('change'));
+        });
+    </script>
+}

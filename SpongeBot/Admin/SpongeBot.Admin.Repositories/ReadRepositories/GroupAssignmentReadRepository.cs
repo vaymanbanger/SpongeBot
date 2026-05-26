@@ -42,4 +42,24 @@ public class GroupAssignmentReadRepository(IReader reader) : IGroupAssignmentRea
             .NotDeletedAt()
             .ById(id)
             .SingleOrDefaultAsync(cancellationToken);
+
+    Task<IReadOnlyCollection<NotStartedGroupAssignmentData>> IGroupAssignmentReadRepository.GetNotStartedByGroupIdAsync(int groupId, CancellationToken cancellationToken)
+    {
+        return reader.Read<GroupAssignment>()
+            .NotDeletedAt()
+            .Include(x => x.Assignment)
+            .Where(x => x.GroupId == groupId && x.StartDate == null)
+            .Select(x => new NotStartedGroupAssignmentData
+            {
+                GroupAssignmentId = x.Id,
+                AssignmentId = x.Assignment!.Id,
+                AssignmentName = x.Assignment!.Name,
+                Description = x.Assignment!.Description,
+                WorkDays = x.Assignment!.WorkDays,
+                TelegramPresenter = x.Assignment!.TelegramPresenter,
+                Picture = x.Assignment!.Picture,
+                VerifierIds = x.Assignment!.VerifierIds,
+            })
+            .ToReadOnlyCollectionAsync(cancellationToken);
+    }
 }

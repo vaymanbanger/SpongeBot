@@ -192,6 +192,48 @@ public class GroupAssignmentController : Controller
         return RedirectToAction("Details", "Group", new { groupId });
     }
 
+    /// <summary>
+    /// Форма запуска задания в группе
+    /// </summary>
+    [HttpGet("start")]
+    public async Task<IActionResult> Start(int groupId, CancellationToken cancellationToken)
+    {
+        var group = await groupService.GetWithArchiveByIdAsync(groupId, cancellationToken);
+        if (group is null)
+        {
+            return NotFound();
+        }
+
+        var model = await BuildStartFormViewModel(groupId, cancellationToken: cancellationToken);
+        return View(model);
+    }
+
+    /// <summary>
+    /// Запуск задания в группе
+    /// </summary>
+    [HttpPost("start")]
+    public async Task<IActionResult> Start(StartAssignmentFormViewModel formModel,
+        [FromRoute(Name = "groupId")] int groupId,
+        CancellationToken cancellationToken)
+    {
+        var validationModel = mapper.Map<GroupAssignmentStartModel>(formModel.StartModel);
+        var validationResult = await validateService.ValidateAsync(validationModel, cancellationToken);
+        if (!validationResult.IsValid)
+        {
+            var viewModel = await BuildStartFormViewModel(
+                groupId,
+                formModel.StartModel,
+                cancellationToken);
+
+            ModelState.AddServerErrors(validationResult.Errors);
+            return View("Start", viewModel);
+        }
+
+        await groupAssignmentService.StartAssignmentAsync(validationModel, cancellationToken);
+
+        return RedirectToAction("Details", "Group", new { groupId });
+    }
+
     private async Task<GroupAssignmentAddFormViewModel> BuildAddFormViewModel(
         int groupId,
         GroupAssignmentCreateViewModel? createModel = null,
@@ -237,6 +279,28 @@ public class GroupAssignmentController : Controller
             GroupAssignments = groupAssignments.Select(x =>
                 new GroupAssignmentViewModel { Id = x.Id, Name = x.Name, Order = x.Order }).ToList(),
             EditModel = editModel ?? mapper.Map<GroupAssignmentEditViewModel>(groupAssignment)
+        };
+    }
+
+    private async Task<StartAssignmentFormViewModel> BuildStartFormViewModel(
+        int groupId,
+        GroupAssignmentStartViewModel? startModel = null,
+        CancellationToken cancellationToken = default)
+    {
+        var group = await groupService.GetWithArchiveByIdAsync(groupId, cancellationToken);
+        var notStartedAssignments = await groupAssignmentService.GetNotStartedGroupAssignmentsAsync(groupId, cancellationToken);
+
+        return new StartAssignmentFormViewModel
+        {
+            GroupId = groupId,
+            GroupName = group.Name,
+            NotStartedAssignments = mapper.Map<IReadOnlyCollection<NotStartedGroupAssignmentViewModel>>(notStartedAssignments),
+            AvailableVerifiers = verifiers.Select(v =>
+                new VerifierViewModel { Id = v.Id, Icon = v.Icon, Name = v.Name }).ToList(),
+            StartModel = startModel ?? new GroupAssignmentStartViewModel
+            {
+                StartDate = DateTimeOffset.Now,
+            },
         };
     }
 }

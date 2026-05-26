@@ -159,6 +159,13 @@ public class GroupAssignmentService : IGroupAssignmentService, IAdminServicesAnc
         await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 
+    async Task<IReadOnlyCollection<NotStartedGroupAssignmentModel>> IGroupAssignmentService.GetNotStartedGroupAssignmentsAsync(
+        int groupId, CancellationToken cancellationToken)
+    {
+        var data = await groupAssignmentReadRepository.GetNotStartedByGroupIdAsync(groupId, cancellationToken);
+        return mapper.Map<IReadOnlyCollection<NotStartedGroupAssignmentModel>>(data);
+    }
+
     private void ResolveInsertOrder(
         IReadOnlyCollection<GroupAssignment> existing,
         int leftOrder,
