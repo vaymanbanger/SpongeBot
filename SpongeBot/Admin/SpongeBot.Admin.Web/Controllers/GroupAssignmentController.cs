@@ -193,6 +193,17 @@ public class GroupAssignmentController : Controller
     }
 
     /// <summary>
+    /// Отмена задания в группе
+    /// </summary>
+    [HttpPost("{groupAssignmentId:int}/stop")]
+    public async Task<IActionResult> Stop(int groupId, int groupAssignmentId, CancellationToken cancellationToken)
+    {
+        await groupAssignmentService.StopAssignmentAsync(groupAssignmentId, cancellationToken);
+
+        return RedirectToAction("Details", "Group", new { groupId });
+    }
+
+    /// <summary>
     /// Форма запуска задания в группе
     /// </summary>
     [HttpGet("start")]
@@ -234,6 +245,9 @@ public class GroupAssignmentController : Controller
         return RedirectToAction("Details", "Group", new { groupId });
     }
 
+    private List<VerifierViewModel> GetAvailableVerifiers()
+        => verifiers.Select(v => new VerifierViewModel { Id = v.Id, Icon = v.Icon, Name = v.Name }).ToList();
+
     private async Task<GroupAssignmentAddFormViewModel> BuildAddFormViewModel(
         int groupId,
         GroupAssignmentCreateViewModel? createModel = null,
@@ -253,8 +267,7 @@ public class GroupAssignmentController : Controller
             GroupAssignments = groupAssignments.Select(x
                 => new GroupAssignmentViewModel { Id = x.Id, Name = x.Name, Order = x.Order }).ToList(),
             CreateModel = createModel ?? new GroupAssignmentCreateViewModel { GroupId = groupId },
-            AvailableVerifiers = verifiers.Select(v =>
-                new VerifierViewModel { Id = v.Id, Icon = v.Icon, Name = v.Name }).ToList(),
+            AvailableVerifiers = GetAvailableVerifiers(),
             SelectedExistingAssignmentId = selectedExistingAssignmentId,
             InsertPosition = insertPosition
         };
@@ -294,9 +307,8 @@ public class GroupAssignmentController : Controller
         {
             GroupId = groupId,
             GroupName = group.Name,
-            NotStartedAssignments = mapper.Map<IReadOnlyCollection<NotStartedGroupAssignmentViewModel>>(notStartedAssignments),
-            AvailableVerifiers = verifiers.Select(v =>
-                new VerifierViewModel { Id = v.Id, Icon = v.Icon, Name = v.Name }).ToList(),
+            AvailableAssignments = mapper.Map<IReadOnlyCollection<AvailableAssignmentViewModel>>(notStartedAssignments),
+            AvailableVerifiers = GetAvailableVerifiers(),
             StartModel = startModel ?? new GroupAssignmentStartViewModel
             {
                 StartDate = DateTimeOffset.Now,
