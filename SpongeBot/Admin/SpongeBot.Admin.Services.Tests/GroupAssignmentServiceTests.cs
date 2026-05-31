@@ -1105,4 +1105,34 @@ public class GroupAssignmentServiceTests : SpongeBotContextInMemory
         // Assert
         await act.Should().ThrowAsync<SpongeBotValidationException>();
     }
+
+    /// <summary>
+    /// Отмена просроченного задания → исключение
+    /// </summary>
+    [Fact]
+    public async Task StopAssignmentAsyncShouldThrow_WhenAssignmentExpired()
+    {
+        // Arrange
+        var group = entityProvider.Create<Group>();
+        var assignment = entityProvider.Create<Assignment>();
+        Context.AddRange(group, assignment);
+        await UnitOfWork.SaveChangesAsync();
+
+        var ga = entityProvider.Create<GroupAssignment>(x =>
+        {
+            x.GroupId = group.Id;
+            x.AssignmentId = assignment.Id;
+            x.Order = defaultStep;
+            x.StartDate = DateTimeOffset.UtcNow.AddDays(-14);
+            x.EndDate = DateTimeOffset.UtcNow.AddDays(-1);
+        });
+        Context.Add(ga);
+        await UnitOfWork.SaveChangesAsync();
+
+        // Act
+        var act = () => service.StopAssignmentAsync(ga.Id, CancellationToken.None);
+
+        // Assert
+        await act.Should().ThrowAsync<SpongeBotValidationException>();
+    }
 }

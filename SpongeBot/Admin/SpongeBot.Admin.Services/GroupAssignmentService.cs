@@ -159,6 +159,13 @@ public class GroupAssignmentService : IGroupAssignmentService, IAdminServicesAnc
             ]);
         }
 
+        if (entity.EndDate.HasValue && entity.EndDate.Value < DateTimeOffset.UtcNow)
+        {
+            throw new SpongeBotValidationException([
+                new InvalidateItemModel(nameof(groupAssignmentId), "Нельзя отменить задание, срок выполнения которого истёк")
+            ]);
+        }
+
         entity.StartDate = null;
         entity.EndDate = null;
 
