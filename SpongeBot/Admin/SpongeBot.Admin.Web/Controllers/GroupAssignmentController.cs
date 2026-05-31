@@ -234,6 +234,7 @@ public class GroupAssignmentController : Controller
             var viewModel = await BuildStartFormViewModel(
                 groupId,
                 formModel.StartModel,
+                selectedGroupAssignmentId: formModel.SelectedGroupAssignmentId,
                 cancellationToken: cancellationToken);
 
             ModelState.AddServerErrors(validationResult.Errors);
