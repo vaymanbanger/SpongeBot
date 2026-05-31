@@ -128,7 +128,7 @@
             verifierDiv.innerHTML = '';
 
             if (assignment && assignment.picture) {
-                imageTag.src = 'data:image/jpeg;base64,' + assignment.picture;
+                imageTag.src = assignment.picture.startsWith('data:') ? assignment.picture : 'data:image/png;base64,' + assignment.picture;
                 imageDiv.style.display = 'block';
             } else {
                 imageDiv.style.display = 'none';
