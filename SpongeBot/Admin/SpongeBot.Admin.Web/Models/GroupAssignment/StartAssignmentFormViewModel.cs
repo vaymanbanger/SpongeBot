@@ -20,7 +20,7 @@ public class StartAssignmentFormViewModel
     /// <summary>
     /// Незапущенные задания группы
     /// </summary>
-    public IReadOnlyCollection<NotStartedGroupAssignmentViewModel> NotStartedAssignments { get; set; } = [];
+    public IReadOnlyCollection<AvailableAssignmentViewModel> AvailableAssignments { get; set; } = [];
 
     /// <summary>
     /// Доступные верификаторы
@@ -31,4 +31,9 @@ public class StartAssignmentFormViewModel
     /// Модель формы запуска
     /// </summary>
     public GroupAssignmentStartViewModel StartModel { get; set; } = new();
+
+    /// <summary>
+    /// Идентификатор предвыбранного задания (для перехода из контекстного меню)
+    /// </summary>
+    public int? SelectedGroupAssignmentId { get; set; }
 }

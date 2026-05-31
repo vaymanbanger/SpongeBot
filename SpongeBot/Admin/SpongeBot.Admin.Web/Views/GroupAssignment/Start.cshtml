@@ -27,17 +27,18 @@
                             <div class="col-sm-9">
                                 <select asp-for="StartModel.GroupAssignmentId" class="form-control shadow-sm"
                                         id="assignmentSelect">
-                                    <option value=""> Выберите задание</option>
-                                    @foreach (var assignment in Model.NotStartedAssignments)
+                                    <option value="">Выберите задание</option>
+                                    @foreach (var assignment in Model.AvailableAssignments)
                                     {
-                                        <option value="@assignment.GroupAssignmentId">@assignment.AssignmentName</option>
+                                        var isSelected = Model.SelectedGroupAssignmentId.HasValue && Model.SelectedGroupAssignmentId.Value == assignment.GroupAssignmentId;
+                                        <!option value="@assignment.GroupAssignmentId" @(isSelected ? "selected" : "")>@assignment.Name</!option>
                                     }
                                 </select>
                                 <span class="text-danger" asp-validation-for="StartModel.GroupAssignmentId"></span>
                             </div>
                         </div>
 
-                        <div id="assignmentDescription" class="text-muted small mb-3 ms-4"></div>
+                        <div id="assignmentDescription" class="mb-3 ms-4"></div>
 
                         <div id="assignmentImage" class="mb-3 ms-4" style="display:none;">
                             <img id="assignmentImageTag" src="" alt="Изображение задания" class="img-fluid rounded shadow-sm" style="max-height: 200px;"/>
@@ -45,27 +46,27 @@
 
                         <div id="verifierIcons" class="d-flex gap-1 flex-wrap mb-3 ms-4"></div>
 
-                        <div id="telegramPresenter" class="mb-3 ms-4" style="display:none;">
-                            <small class="text-info"><strong>Telegram:</strong> <span id="telegramPresenterText"></span></small>
-                        </div>
+        <div id="telegramPresenter" class="mb-3 ms-4" style="display:none;">
+            <strong>Telegram:</strong> <span id="telegramPresenterText"></span>
+        </div>
 
-                        <div class="row mb-3 align-items-center">
-                            <label asp-for="StartModel.StartDate" class="col-sm-3 col-form-label">Дата начала</label>
-                            <div class="col-sm-9">
-                                <input asp-for="StartModel.StartDate" class="form-control shadow-sm" type="datetime-local"
-                                       id="startDateInput"/>
-                                <span class="text-danger" asp-validation-for="StartModel.StartDate"></span>
-                            </div>
-                        </div>
-
-                        <div class="row mb-3 align-items-center">
-                            <label asp-for="StartModel.EndDate" class="col-sm-3 col-form-label">Дата окончания</label>
-                            <div class="col-sm-9">
-                                <input asp-for="StartModel.EndDate" class="form-control shadow-sm" type="datetime-local"
-                                       id="endDateInput"/>
-                                <span class="text-danger" asp-validation-for="StartModel.EndDate"></span>
-                            </div>
-                        </div>
+        <div class="row mb-3 align-items-center">
+            <label asp-for="StartModel.StartDate" class="col-sm-3 col-form-label">Дата начала</label>
+            <div class="col-sm-4">
+                <input asp-for="StartModel.StartDate" class="form-control shadow-sm" type="datetime-local"
+                       id="startDateInput"/>
+                <span class="text-danger" asp-validation-for="StartModel.StartDate"></span>
+            </div>
+            <div class="col-sm-1 text-center align-self-center">
+                <span class="fs-5">→</span>
+            </div>
+            <label asp-for="StartModel.EndDate" class="col-sm-2 col-form-label text-end">Дата окончания</label>
+            <div class="col-sm-4">
+                <input asp-for="StartModel.EndDate" class="form-control shadow-sm" type="datetime-local"
+                       id="endDateInput"/>
+                <span class="text-danger" asp-validation-for="StartModel.EndDate"></span>
+            </div>
+        </div>
 
                         <div class="row mb-3">
                             <div class="col-sm-9 offset-sm-3">
@@ -85,7 +86,7 @@
 
 @section Scripts {
     <script>
-        var notStartedAssignments = @Json.Serialize(Model.NotStartedAssignments);
+        var availableAssignments = @Json.Serialize(Model.AvailableAssignments);
         var verifierData = @Json.Serialize(Model.AvailableVerifiers);
 
         var startDateInput = document.getElementById('startDateInput');
@@ -103,7 +104,7 @@
         function updateEndDate() {
             var assignmentSelect = document.getElementById('assignmentSelect');
             var assignmentId = parseInt(assignmentSelect.value);
-            var assignment = notStartedAssignments.find(function(a) { return a.groupAssignmentId === assignmentId; });
+            var assignment = availableAssignments.find(function(a) { return a.groupAssignmentId === assignmentId; });
             if (!assignment) return;
 
             var startDate = new Date(startDateInput.value);
@@ -115,7 +116,7 @@
 
         document.getElementById('assignmentSelect').addEventListener('change', function () {
             var assignmentId = parseInt(this.value);
-            var assignment = notStartedAssignments.find(function(a) { return a.groupAssignmentId === assignmentId; });
+            var assignment = availableAssignments.find(function(a) { return a.groupAssignmentId === assignmentId; });
             var descDiv = document.getElementById('assignmentDescription');
             var verifierDiv = document.getElementById('verifierIcons');
             var imageDiv = document.getElementById('assignmentImage');
@@ -127,7 +128,7 @@
             verifierDiv.innerHTML = '';
 
             if (assignment && assignment.picture) {
-                imageTag.src = 'data:image/png;base64,' + assignment.picture;
+                imageTag.src = 'data:image/jpeg;base64,' + assignment.picture;
                 imageDiv.style.display = 'block';
             } else {
                 imageDiv.style.display = 'none';
@@ -155,7 +156,18 @@
             updateEndDate();
         });
 
-        startDateInput.addEventListener('change', updateEndDate);
+        function validateEndDate() {
+            var start = new Date(startDateInput.value);
+            var end = new Date(endDateInput.value);
+            if (!isNaN(start.getTime()) && !isNaN(end.getTime()) && end < start) {
+                endDateInput.setCustomValidity('Дата окончания должна быть не раньше даты начала');
+            } else {
+                endDateInput.setCustomValidity('');
+            }
+        }
+
+        startDateInput.addEventListener('change', function() { updateEndDate(); validateEndDate(); });
+        endDateInput.addEventListener('change', validateEndDate);
 
         if (!startDateInput.value) {
             var now = new Date();

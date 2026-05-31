@@ -207,7 +207,7 @@ public class GroupAssignmentController : Controller
     /// Форма запуска задания в группе
     /// </summary>
     [HttpGet("start")]
-    public async Task<IActionResult> Start(int groupId, CancellationToken cancellationToken)
+    public async Task<IActionResult> Start(int groupId, int? groupAssignmentId, CancellationToken cancellationToken)
     {
         var group = await groupService.GetWithArchiveByIdAsync(groupId, cancellationToken);
         if (group is null)
@@ -215,7 +215,7 @@ public class GroupAssignmentController : Controller
             return NotFound();
         }
 
-        var model = await BuildStartFormViewModel(groupId, cancellationToken: cancellationToken);
+        var model = await BuildStartFormViewModel(groupId, selectedGroupAssignmentId: groupAssignmentId, cancellationToken: cancellationToken);
         return View(model);
     }
 
@@ -234,7 +234,7 @@ public class GroupAssignmentController : Controller
             var viewModel = await BuildStartFormViewModel(
                 groupId,
                 formModel.StartModel,
-                cancellationToken);
+                cancellationToken: cancellationToken);
 
             ModelState.AddServerErrors(validationResult.Errors);
             return View("Start", viewModel);
@@ -298,6 +298,7 @@ public class GroupAssignmentController : Controller
     private async Task<StartAssignmentFormViewModel> BuildStartFormViewModel(
         int groupId,
         GroupAssignmentStartViewModel? startModel = null,
+        int? selectedGroupAssignmentId = null,
         CancellationToken cancellationToken = default)
     {
         var group = await groupService.GetWithArchiveByIdAsync(groupId, cancellationToken);
@@ -312,7 +313,9 @@ public class GroupAssignmentController : Controller
             StartModel = startModel ?? new GroupAssignmentStartViewModel
             {
                 StartDate = DateTimeOffset.Now,
+                GroupAssignmentId = selectedGroupAssignmentId ?? 0,
             },
+            SelectedGroupAssignmentId = selectedGroupAssignmentId,
         };
     }
 }
