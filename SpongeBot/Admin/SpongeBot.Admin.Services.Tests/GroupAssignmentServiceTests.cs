@@ -996,6 +996,43 @@ public class GroupAssignmentServiceTests : SpongeBotContextInMemory
     }
 
     /// <summary>
+    /// Запуск уже запущенного задания → исключение
+    /// </summary>
+    [Fact]
+    public async Task StartAssignmentAsyncShouldThrow_WhenAlreadyStarted()
+    {
+        // Arrange
+        var group = entityProvider.Create<Group>();
+        var assignment = entityProvider.Create<Assignment>();
+        Context.AddRange(group, assignment);
+        await UnitOfWork.SaveChangesAsync();
+
+        var ga = entityProvider.Create<GroupAssignment>(x =>
+        {
+            x.GroupId = group.Id;
+            x.AssignmentId = assignment.Id;
+            x.Order = defaultStep;
+            x.StartDate = DateTimeOffset.UtcNow;
+            x.EndDate = DateTimeOffset.UtcNow.AddDays(7);
+        });
+        Context.Add(ga);
+        await UnitOfWork.SaveChangesAsync();
+
+        var model = new GroupAssignmentStartModel
+        {
+            GroupAssignmentId = ga.Id,
+            StartDate = DateTimeOffset.UtcNow,
+            EndDate = DateTimeOffset.UtcNow.AddDays(14)
+        };
+
+        // Act
+        var act = () => service.StartAssignmentAsync(model, CancellationToken.None);
+
+        // Assert
+        await act.Should().ThrowAsync<SpongeBotValidationException>();
+    }
+
+    /// <summary>
     /// Успешная отмена задания
     /// </summary>
     [Fact]

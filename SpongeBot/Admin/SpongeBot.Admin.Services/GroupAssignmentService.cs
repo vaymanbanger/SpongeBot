@@ -133,6 +133,13 @@ public class GroupAssignmentService : IGroupAssignmentService, IAdminServicesAnc
         var entity = await groupAssignmentReadRepository.GetByIdAsync(model.GroupAssignmentId, cancellationToken)
             .OrThrowIfNull(() => new SpongeBotNotFoundByIdException<GroupAssignment>(model.GroupAssignmentId));
 
+        if (entity.StartDate != null)
+        {
+            throw new SpongeBotValidationException([
+                new InvalidateItemModel(nameof(model.GroupAssignmentId), "Задание уже запущено")
+            ]);
+        }
+
         entity.StartDate = model.StartDate;
         entity.EndDate = model.EndDate;
 
@@ -159,11 +166,11 @@ public class GroupAssignmentService : IGroupAssignmentService, IAdminServicesAnc
         await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 
-    async Task<IReadOnlyCollection<NotStartedGroupAssignmentModel>> IGroupAssignmentService.GetNotStartedGroupAssignmentsAsync(
+    async Task<IReadOnlyCollection<AvailableAssignmentModel>> IGroupAssignmentService.GetNotStartedGroupAssignmentsAsync(
         int groupId, CancellationToken cancellationToken)
     {
         var data = await groupAssignmentReadRepository.GetNotStartedByGroupIdAsync(groupId, cancellationToken);
-        return mapper.Map<IReadOnlyCollection<NotStartedGroupAssignmentModel>>(data);
+        return mapper.Map<IReadOnlyCollection<AvailableAssignmentModel>>(data);
     }
 
     private void ResolveInsertOrder(
