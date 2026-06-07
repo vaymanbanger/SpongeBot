@@ -69,14 +69,20 @@ public class AddGroupRequestService : IAddGroupRequestService, IAdminServicesAnc
 
     async Task<AddGroupRequestModel> IAddGroupRequestService.Update(AddGroupRequestModel model, CancellationToken cancellationToken)
     {
-        _ = await addGroupRequestReadRepository.GetById(model.Id, cancellationToken)
+        var existing = await addGroupRequestReadRepository.GetById(model.Id, cancellationToken)
             .OrThrowIfNull(() => new SpongeBotNotFoundException(NotFoundMessage(model.Id)));
-        var request = MapUpdateRequest(model);
 
-        addGroupRequestWriteRepository.Update(request);
+        existing.Name = model.Name;
+        existing.Description = model.Description;
+        existing.TelegramChatId = model.TelegramChatId;
+        var learners = model.Learners.Split('\n').Where(x => !string.IsNullOrWhiteSpace(x)).ToList();
+        existing.Learners = string.Join('\n', learners);
+        existing.LearnersCount = learners.Count;
+
+        addGroupRequestWriteRepository.Update(existing);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return mapper.Map<AddGroupRequestModel>(request);
+        return mapper.Map<AddGroupRequestModel>(existing);
     }
 
     async Task<GroupModel> IAddGroupRequestService.Accept(AddGroupRequestModelForAccept model, CancellationToken cancellationToken)
@@ -109,7 +115,7 @@ public class AddGroupRequestService : IAddGroupRequestService, IAdminServicesAnc
 
         foreach (var learner in group.Learners)
         {
-            learner.GroupId = group.Id;
+            learner.Group = group;
             learnerWriteRepository.Add(learner);
         }
 

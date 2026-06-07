@@ -19,6 +19,7 @@
 <div class="container my-2">
     <div class="p-4 bg-body-tertiary rounded-3 border" style="background-color: #f0f0f0;">
         <form class="needs-validation" id="requestForm" method="post">
+            @Html.AntiForgeryToken()
             <div class="row mb-4">
                 <label for="requestName" class="col-sm-2 col-form-label">Наименование группы</label>
                 <div class="col-sm-10">
