@@ -1,10 +1,15 @@
 namespace NgSoftware.SpongeBot.Admin.Services.Contracts.Models.GroupAssignment;
 
 /// <summary>
-/// Модель доступного задания для добавления в группу
+/// Модель доступного задания для группы
 /// </summary>
 public class AvailableAssignmentModel
 {
+    /// <summary>
+    /// Идентификатор назначения задания в группе (заполняется для незапущенных заданий)
+    /// </summary>
+    public int GroupAssignmentId { get; set; }
+
     /// <summary>
     /// Идентификатор задания
     /// </summary>
@@ -19,6 +24,21 @@ public class AvailableAssignmentModel
     /// Описание задания
     /// </summary>
     public string Description { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Количество дней для выполнения
+    /// </summary>
+    public int WorkDays { get; set; }
+
+    /// <summary>
+    /// Текст описания для Telegram
+    /// </summary>
+    public string TelegramPresenter { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Изображение задания (base64 строка)
+    /// </summary>
+    public string? Picture { get; set; }
 
     /// <summary>
     /// Идентификаторы привязанных верификаторов

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using NgSoftware.SpongeBot.Admin.Entities;
 using NgSoftware.SpongeBot.Admin.Services.Contracts;
+using NgSoftware.SpongeBot.Admin.Services.Contracts.Exceptions;
 using NgSoftware.SpongeBot.Admin.Services.Contracts.Models.AddGroupRequest;
 using NgSoftware.SpongeBot.Admin.Web.Filters;
 using NgSoftware.SpongeBot.Admin.Web.Models.AddGroupRequest;
@@ -122,7 +123,20 @@ public class AddGroupRequestController : Controller
 
         var requestModel = mapper.Map<AddGroupRequestModelForAccept>(model);
         requestModel.Learners = parserService.ParseLearners(model.Learners);
-        await addGroupRequestService.Accept(requestModel, cancellationToken);
+
+        try
+        {
+            await addGroupRequestService.Accept(requestModel, cancellationToken);
+        }
+        catch (SpongeBotValidationException ex)
+        {
+            foreach (var error in ex.Errors)
+            {
+                ModelState.AddModelError(error.Field, error.Message);
+            }
+
+            return View("Details", model);
+        }
 
         return RedirectToAction(nameof(Index), nameof(Group));
     }

@@ -43,17 +43,17 @@ public class GroupAssignmentReadRepository(IReader reader) : IGroupAssignmentRea
             .ById(id)
             .SingleOrDefaultAsync(cancellationToken);
 
-    Task<IReadOnlyCollection<NotStartedGroupAssignmentData>> IGroupAssignmentReadRepository.GetNotStartedByGroupIdAsync(int groupId, CancellationToken cancellationToken)
+    Task<IReadOnlyCollection<AvailableAssignmentData>> IGroupAssignmentReadRepository.GetNotStartedByGroupIdAsync(int groupId, CancellationToken cancellationToken)
     {
         return reader.Read<GroupAssignment>()
             .NotDeletedAt()
-            .Include(x => x.Assignment)
             .Where(x => x.GroupId == groupId && x.StartDate == null)
-            .Select(x => new NotStartedGroupAssignmentData
+            .OrderBy(x => x.Order)
+            .Select(x => new AvailableAssignmentData
             {
                 GroupAssignmentId = x.Id,
-                AssignmentId = x.Assignment!.Id,
-                AssignmentName = x.Assignment!.Name,
+                Id = x.Assignment!.Id,
+                Name = x.Assignment!.Name,
                 Description = x.Assignment!.Description,
                 WorkDays = x.Assignment!.WorkDays,
                 TelegramPresenter = x.Assignment!.TelegramPresenter,

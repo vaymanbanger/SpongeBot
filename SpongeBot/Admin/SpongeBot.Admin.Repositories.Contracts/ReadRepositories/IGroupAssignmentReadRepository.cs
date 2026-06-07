@@ -27,5 +27,5 @@ public interface IGroupAssignmentReadRepository
     /// <summary>
     /// Получить незапущенные назначения заданий группы
     /// </summary>
-    Task<IReadOnlyCollection<NotStartedGroupAssignmentData>> GetNotStartedByGroupIdAsync(int groupId, CancellationToken cancellationToken);
+    Task<IReadOnlyCollection<AvailableAssignmentData>> GetNotStartedByGroupIdAsync(int groupId, CancellationToken cancellationToken);
 }

@@ -55,5 +55,5 @@ public interface IGroupAssignmentService
     /// <summary>
     /// Получить незапущенные назначения заданий группы
     /// </summary>
-    Task<IReadOnlyCollection<NotStartedGroupAssignmentModel>> GetNotStartedGroupAssignmentsAsync(int groupId, CancellationToken cancellationToken);
+    Task<IReadOnlyCollection<AvailableAssignmentModel>> GetNotStartedGroupAssignmentsAsync(int groupId, CancellationToken cancellationToken);
 }
