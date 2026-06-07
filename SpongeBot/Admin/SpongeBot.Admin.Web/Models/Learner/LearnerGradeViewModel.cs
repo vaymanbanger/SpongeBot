@@ -1,3 +1,5 @@
+using NgSoftware.SpongeBot.Admin.Entities;
+
 namespace NgSoftware.SpongeBot.Admin.Web.Models.Learner;
 
 /// <summary>
@@ -29,4 +31,9 @@ public class LearnerGradeViewModel
     /// Результаты по заданиям (ключ - идентификатор задания, значение - оценка)
     /// </summary>
     public Dictionary<int, int?> AssignmentResults { get; set; } = new();
+
+    /// <summary>
+    /// Результаты верификации по заданиям (ключ - идентификатор задания, значение - оценка верификации)
+    /// </summary>
+    public Dictionary<int, VerifierRate?> VerifierRates { get; set; } = new();
 }

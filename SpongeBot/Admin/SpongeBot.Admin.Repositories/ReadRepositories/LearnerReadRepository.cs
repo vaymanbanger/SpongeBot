@@ -95,6 +95,7 @@ public class LearnerReadRepository : ILearnerReadRepository, IAdminRepositoriesA
                 VerificationState = r.VerificationState,
                 VerificationStartTime = r.VerificationStartTime,
                 VerificationEndTime = r.VerificationEndTime,
+                VerifierRate = r.VerifierRate,
             }).ToList(),
         };
 }

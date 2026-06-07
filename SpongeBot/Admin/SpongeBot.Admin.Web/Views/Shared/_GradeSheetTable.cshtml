@@ -107,7 +107,8 @@
                         {
                             <td class="text-center">
                                 @{
-                                    learner.AssignmentResults.TryGetValue(assignment.Id, out var rate);
+                                    learner.AssignmentResults.TryGetValue(assignment.GroupAssignmentId, out var rate);
+                                    learner.VerifierRates.TryGetValue(assignment.GroupAssignmentId, out var verifierRate);
                                 }
                                 @if (rate.HasValue)
                                 {
@@ -125,6 +126,18 @@
                                         {
                                             <i class="bi bi-x-circle text-danger"></i>
                                         }
+                                    }
+                                }
+                                @if (verifierRate.HasValue)
+                                {
+                                    <br />
+                                    @if (verifierRate.Value == VerifierRate.Success)
+                                    {
+                                        <small class="text-success">✓</small>
+                                    }
+                                    else if (verifierRate.Value == VerifierRate.Failed)
+                                    {
+                                        <small class="text-danger">✗</small>
                                     }
                                 }
                             </td>

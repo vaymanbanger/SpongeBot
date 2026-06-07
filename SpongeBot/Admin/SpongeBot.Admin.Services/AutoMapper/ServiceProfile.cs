@@ -70,7 +70,9 @@ public class ServiceProfile : Profile
 
         CreateMap<LearnerWithResultsData, LearnerGradeModel>(MemberList.Destination)
             .ForMember(dest => dest.AssignmentResults,
-                opt => opt.MapFrom(src => src.Results.ToDictionary(r => r.GroupAssignmentId, r => r.Rate)));
+                opt => opt.MapFrom(src => src.Results.ToDictionary(r => r.GroupAssignmentId, r => r.Rate)))
+            .ForMember(dest => dest.VerifierRates,
+                opt => opt.MapFrom(src => src.Results.ToDictionary(r => r.GroupAssignmentId, r => r.VerifierRate)));
 
         // GroupAssignment mappings
 
