@@ -66,26 +66,40 @@ function actionSelectionForm(actionUrl) {
     }
 
     const formData = new FormData(form);
-    const tokenInput = form.querySelector('[name="__RequestVerificationToken"]');
-    if (tokenInput) {
-        formData.append('__RequestVerificationToken', tokenInput.value);
-    }
 
     fetch(actionUrl, {
         method: 'POST',
         body: formData,
     })
         .then(async response => {
-            const contentType = response.headers.get('content-type');
+            if (!response.ok) {
+                try {
+                    const contentType = response.headers.get('content-type');
+                    if (contentType && contentType.includes('application/json')) {
+                        const json = await response.json();
+                        if (Array.isArray(json)) {
+                            const errorMessages = json.map(e => `${e.field}: ${e.message}`).join('\n');
+                            alert('Ошибка валидации:\n' + errorMessages);
+                        } else {
+                            alert('Не удалось выполнить действие. Код ошибки: ' + response.status);
+                        }
+                    } else {
+                        alert('Не удалось выполнить действие. Код ошибки: ' + response.status);
+                    }
+                } catch {
+                    alert('Не удалось выполнить действие. Код ошибки: ' + response.status);
+                }
+                return;
+            }
 
+            if (response.redirected) {
+                window.location.href = response.url;
+                return;
+            }
+
+            const contentType = response.headers.get('content-type');
             if (contentType && contentType.includes('text/html')) {
                 const html = await response.text();
-
-                if (response.redirected) {
-                    window.location.href = response.url;
-                    return;
-                }
-
                 const parser = new DOMParser();
                 const doc = parser.parseFromString(html, 'text/html');
                 const scrollY = window.scrollY;
@@ -95,8 +109,8 @@ function actionSelectionForm(actionUrl) {
                 window.location.reload();
             }
         })
-        .catch(error => {
-            console.error('Ошибка:', error);
-            alert('Не удалось выполнить действие.');
+        .catch((error) => {
+            console.error('actionSelectionForm error:', error);
+            alert('Не удалось выполнить действие. Проверьте подключение к сети.');
         });
 }
