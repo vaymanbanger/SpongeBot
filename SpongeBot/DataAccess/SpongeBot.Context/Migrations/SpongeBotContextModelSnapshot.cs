@@ -148,6 +148,9 @@ namespace NgSoftware.SpongeBot.Context.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
 
+                    b.Property<int?>("VerifierRate")
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
 
                     b.HasIndex("GroupAssignmentId");

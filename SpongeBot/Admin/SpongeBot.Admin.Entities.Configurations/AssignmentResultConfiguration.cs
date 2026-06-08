@@ -18,6 +18,8 @@ public class AssignmentResultConfiguration : IEntityTypeConfiguration<Assignment
         builder.Property(e => e.VerificationState)
             .HasMaxLength(50);
 
+        builder.Property(e => e.VerifierRate);
+
         builder.HasOne(e => e.Learner)
             .WithMany(e => e.AssignmentResults)
             .HasForeignKey(e => e.LearnerId)
