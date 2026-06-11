@@ -34,6 +34,7 @@ public class LearnerReadRepository : ILearnerReadRepository, IAdminRepositoriesA
 
     Task<IReadOnlyCollection<LearnerWithResultsData>> ILearnerReadRepository.GetLearnersWithResultsAsync(int groupId, CancellationToken cancellationToken)
         => reader.Read<Learner>()
+            .NotDeletedAt()
             .Where(x => x.GroupId == groupId)
             .OrderBy(x => x.LastName)
             .ThenBy(x => x.FirstName)
@@ -95,6 +96,7 @@ public class LearnerReadRepository : ILearnerReadRepository, IAdminRepositoriesA
                 VerificationState = r.VerificationState,
                 VerificationStartTime = r.VerificationStartTime,
                 VerificationEndTime = r.VerificationEndTime,
+                VerifierRate = r.VerifierRate,
             }).ToList(),
         };
 }

@@ -70,7 +70,9 @@ public class ServiceProfile : Profile
 
         CreateMap<LearnerWithResultsData, LearnerGradeModel>(MemberList.Destination)
             .ForMember(dest => dest.AssignmentResults,
-                opt => opt.MapFrom(src => src.Results.ToDictionary(r => r.GroupAssignmentId, r => r.Rate)));
+                opt => opt.MapFrom(src => src.Results.ToDictionary(r => r.GroupAssignmentId, r => r.Rate)))
+            .ForMember(dest => dest.VerifierRates,
+                opt => opt.MapFrom(src => src.Results.ToDictionary(r => r.GroupAssignmentId, r => r.VerifierRate)));
 
         // GroupAssignment mappings
 
@@ -85,7 +87,7 @@ public class ServiceProfile : Profile
             .ForMember(dest => dest.Picture, opt => opt.MapFrom(src => src.Assignment!.Picture))
             .ForMember(dest => dest.VerifierIds, opt => opt.MapFrom(src => src.Assignment!.VerifierIds));
 
-        // Repository DTO -> Service Model
+
         CreateMap<AvailableAssignmentData, AvailableAssignmentModel>(MemberList.Destination)
             .ForMember(dest => dest.Picture, opt => opt.MapFrom(src =>
                 src.Picture != null ? Convert.ToBase64String(src.Picture) : null))

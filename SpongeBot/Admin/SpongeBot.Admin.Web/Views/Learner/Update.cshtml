@@ -31,6 +31,9 @@
 <div class="container my-2">
     <div class="p-4 bg-body-tertiary rounded-3 border" style="background-color: #f0f0f0;">
         <form method="post" action="@actionLinkUrl" class="needs-validation" id="requestForm">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="GroupId"/>
+            <input type="hidden" asp-for="GroupName"/>
             <input type="hidden" asp-for="Learner.Id"/>
 
             <div class="row mb-4">

@@ -1,3 +1,5 @@
+using NgSoftware.SpongeBot.Admin.Entities;
+
 namespace NgSoftware.SpongeBot.Admin.Repositories.Contracts.Models.GradeSheet;
 
 /// <summary>
@@ -29,4 +31,9 @@ public class LearnerAssignmentResultData
     /// Время окончания проверки
     /// </summary>
     public DateTimeOffset? VerificationEndTime { get; set; }
+
+    /// <summary>
+    /// Итоговая оценка верификации
+    /// </summary>
+    public VerifierRate? VerifierRate { get; set; }
 }

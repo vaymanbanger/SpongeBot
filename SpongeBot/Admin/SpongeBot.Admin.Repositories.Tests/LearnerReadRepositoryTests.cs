@@ -210,6 +210,7 @@ public class LearnerReadRepositoryTests : SpongeBotContextInMemory
             x.LearnerId = learner.Id;
             x.GroupAssignmentId = groupAssignment.Id;
             x.Rate = 5;
+            x.VerifierRate = VerifierRate.Success;
         });
         learner.AssignmentResults = [result];
         group.Learners = [learner];
@@ -226,6 +227,7 @@ public class LearnerReadRepositoryTests : SpongeBotContextInMemory
         learners.First().Id.Should().Be(learner.Id);
         learners.First().Results.Should().HaveCount(1);
         learners.First().Results.First().Rate.Should().Be(5);
+        learners.First().Results.First().VerifierRate.Should().Be(VerifierRate.Success);
     }
 
     /// <summary>

@@ -139,6 +139,42 @@ public class AddGroupRequestServiceTests : SpongeBotContextInMemory
     }
 
     /// <summary>
+    /// Принятие запроса должно создать группу с learners без дублирования
+    /// </summary>
+    [Fact]
+    public async Task AcceptShouldCreateGroupWithLearnersWithoutDuplication()
+    {
+        // Arrange
+        var request = entityProvider.Create<AddGroupRequest>();
+        Context.Add(request);
+        await UnitOfWork.SaveChangesAsync();
+
+        var acceptModel = new AddGroupRequestModelForAccept
+        {
+            Id = request.Id,
+            Name = request.Name,
+            Description = request.Description,
+            TelegramChatId = request.TelegramChatId,
+            Learners =
+            [
+                new LearnerCreateModel { FirstName = "Иван", LastName = "Иванов", Patronymic = "Иванович" },
+                new LearnerCreateModel { FirstName = "Пётр", LastName = "Петров" },
+            ]
+        };
+
+        // Act
+        var result = await service.Accept(acceptModel, CancellationToken.None);
+
+        // Assert
+        var group = Context.Set<Group>().FirstOrDefault();
+        group.Should().NotBeNull();
+        var learners = Context.Set<Learner>().ToList();
+        learners.Should().HaveCount(2, $"expected 2 learners but found {learners.Count}: {string.Join(", ", learners.Select(l => $"{l.FirstName} {l.LastName} (GroupId={l.GroupId})"))}");
+        learners.First().FirstName.Should().Be("Иван");
+        learners.Last().FirstName.Should().Be("Пётр");
+    }
+
+    /// <summary>
     /// Получение всех запросов должно вернуть результат
     /// </summary>
     [Fact]
@@ -280,6 +316,39 @@ public class AddGroupRequestServiceTests : SpongeBotContextInMemory
         await act.Should().ThrowAsync<SpongeBotNotFoundException>();
         var writtenValue = Context.Set<AddGroupRequest>().First();
         writtenValue.Should().BeEquivalentTo(entity);
+    }
+
+    /// <summary>
+    /// Обновление должно сохранять неизменными поля, не указанные в модели
+    /// </summary>
+    [Fact]
+    public async Task UpdateShouldPreserveUnchangedFields()
+    {
+        // Arrange
+        var entity = entityProvider.Create<AddGroupRequest>(x =>
+        {
+            x.Learners = "Студент Один\nСтудент Два";
+            x.LearnersCount = 2;
+        });
+        Context.Add(entity);
+        await UnitOfWork.SaveChangesAsync();
+        var originalLearners = entity.Learners;
+        var request = entityProvider.Create<AddGroupRequestModel>(x =>
+        {
+            x.Id = entity.Id;
+            x.Name = "UpdatedName";
+            x.Learners = "Новый Студент";
+        });
+
+        // Act
+        await service.Update(request, CancellationToken.None);
+
+        // Assert
+        var writtenValue = Context.Set<AddGroupRequest>().First();
+        writtenValue.Name.Should().Be("UpdatedName");
+        writtenValue.Learners.Should().Be("Новый Студент");
+        writtenValue.LearnersCount.Should().Be(1);
+        writtenValue.Id.Should().Be(entity.Id);
     }
 
     /// <summary>
