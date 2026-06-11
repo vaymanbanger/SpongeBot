@@ -51,4 +51,9 @@ public interface IGroupAssignmentService
     /// Отменить задание в группе
     /// </summary>
     Task StopAssignmentAsync(int groupAssignmentId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Получить незапущенные назначения заданий группы
+    /// </summary>
+    Task<IReadOnlyCollection<AvailableAssignmentModel>> GetNotStartedGroupAssignmentsAsync(int groupId, CancellationToken cancellationToken);
 }

@@ -78,13 +78,23 @@ public class ServiceProfile : Profile
 
         // Entity -> Repository DTO
         CreateMap<GroupAssignment, AvailableAssignmentData>(MemberList.Destination)
+            .ForMember(dest => dest.GroupAssignmentId, opt => opt.MapFrom(src => src.Id))
             .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.AssignmentId))
             .ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.Assignment!.Name))
             .ForMember(dest => dest.Description, opt => opt.MapFrom(src => src.Assignment!.Description))
+            .ForMember(dest => dest.WorkDays, opt => opt.MapFrom(src => src.Assignment!.WorkDays))
+            .ForMember(dest => dest.TelegramPresenter, opt => opt.MapFrom(src => src.Assignment!.TelegramPresenter))
+            .ForMember(dest => dest.Picture, opt => opt.MapFrom(src => src.Assignment!.Picture))
             .ForMember(dest => dest.VerifierIds, opt => opt.MapFrom(src => src.Assignment!.VerifierIds));
 
-        // Repository DTO -> Service Model
-        CreateMap<AvailableAssignmentData, AvailableAssignmentModel>(MemberList.Destination).ReverseMap();
+
+        CreateMap<AvailableAssignmentData, AvailableAssignmentModel>(MemberList.Destination)
+            .ForMember(dest => dest.Picture, opt => opt.MapFrom(src =>
+                src.Picture != null ? Convert.ToBase64String(src.Picture) : null))
+            .ReverseMap()
+            .ForMember(dest => dest.Picture, opt => opt.MapFrom(src =>
+                src.Picture != null ? Convert.FromBase64String(src.Picture) : null));
+
         CreateMap<Services.Contracts.Models.GroupAssignment.GroupAssignmentCreateModel, NgSoftware.SpongeBot.Admin.Repositories.Contracts.Models.GroupAssignment.GroupAssignmentCreateModel>(MemberList.Destination).ReverseMap();
         CreateMap<Services.Contracts.Models.GroupAssignment.GroupAssignmentEditModel, NgSoftware.SpongeBot.Admin.Repositories.Contracts.Models.GroupAssignment.GroupAssignmentEditModel>(MemberList.Destination).ReverseMap();
         CreateMap<Services.Contracts.Models.GroupAssignment.GroupAssignmentMoveModel, NgSoftware.SpongeBot.Admin.Repositories.Contracts.Models.GroupAssignment.GroupAssignmentMoveModel>(MemberList.Destination).ReverseMap();
