@@ -85,7 +85,8 @@ public class MvcProfile : Profile
 
         CreateMap<AssignmentGradeModel, AssignmentGradeViewModel>(MemberList.Destination);
         CreateMap<LearnerGradeModel, LearnerGradeViewModel>(MemberList.Destination)
-            .ForMember(dest => dest.AssignmentResults, opt => opt.MapFrom(src => src.AssignmentResults));
+            .ForMember(dest => dest.AssignmentResults, opt => opt.MapFrom(src => src.AssignmentResults))
+            .ForMember(dest => dest.VerifierRates, opt => opt.MapFrom(src => src.VerifierRates));
         CreateMap<GradeSheetModel, GradeSheetViewModel>(MemberList.Destination);
 
         CreateMap<LearnerPerformanceModel, LearnerPerformanceViewModel>(MemberList.Destination);
@@ -98,5 +99,6 @@ public class MvcProfile : Profile
         CreateMap<GroupAssignmentCreateViewModel, GroupAssignmentCreateModel>(MemberList.Destination).ReverseMap();
         CreateMap<GroupAssignmentEditViewModel, GroupAssignmentEditModel>(MemberList.Destination).ReverseMap();
         CreateMap<GroupAssignmentMoveViewModel, GroupAssignmentMoveModel>(MemberList.Destination).ReverseMap();
+        CreateMap<GroupAssignmentStartViewModel, GroupAssignmentStartModel>(MemberList.Destination).ReverseMap();
     }
 }

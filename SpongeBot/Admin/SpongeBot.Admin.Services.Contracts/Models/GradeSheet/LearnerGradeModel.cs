@@ -1,3 +1,5 @@
+using NgSoftware.SpongeBot.Admin.Entities;
+
 namespace NgSoftware.SpongeBot.Admin.Services.Contracts.Models.GradeSheet;
 
 /// <summary>
@@ -30,4 +32,10 @@ public class LearnerGradeModel
     /// Ключ — идентификатор назначения задания в группе, значение — оценка
     /// </summary>
     public Dictionary<int, int?> AssignmentResults { get; set; } = new();
+
+    /// <summary>
+    /// Словарь итоговых оценок верификации
+    /// Ключ — идентификатор назначения задания в группе, значение — оценка верификации
+    /// </summary>
+    public Dictionary<int, VerifierRate?> VerifierRates { get; set; } = new();
 }

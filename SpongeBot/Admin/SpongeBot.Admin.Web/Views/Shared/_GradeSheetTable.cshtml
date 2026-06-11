@@ -70,11 +70,38 @@
                                                 <li><span class="dropdown-item disabled">Переместить вправо</span></li>
                                             }
                                             <li><hr class="dropdown-divider"></li>
-                                            <li>
-                                                <a class="dropdown-item" href="javascript:void(0)">
-                                                    @(assignment.StartDate.HasValue ? "Отменить Задание" : "Запустить Задание")
-                                                </a>
-                                            </li>
+                                            @if (!assignment.StartDate.HasValue)
+                                            {
+                                                <li>
+                                                    <a class="dropdown-item" asp-controller="GroupAssignment" asp-action="Start"
+                                                       asp-route-groupId="@Model.GroupId"
+                                                       asp-route-groupAssignmentId="@assignment.GroupAssignmentId">
+                                                        Запустить Задание
+                                                    </a>
+                                                </li>
+                                            }
+                                            else
+                                            {
+                                                var isExpired = assignment.EndDate.HasValue && assignment.EndDate.Value < DateTimeOffset.UtcNow;
+                                                if (isExpired)
+                                                {
+                                                    <li>
+                                                        <a class="dropdown-item disabled" href="#" tabindex="-1" aria-disabled="true">
+                                                            Отменить Задание
+                                                        </a>
+                                                    </li>
+                                                }
+                                                else
+                                                {
+                                                    <li>
+                                                        <a class="dropdown-item text-danger" href="#"
+                                                           data-bs-toggle="modal"
+                                                           data-bs-target="#stopModal-@assignment.GroupAssignmentId">
+                                                            Отменить Задание
+                                                        </a>
+                                                    </li>
+                                                }
+                                            }
                                             <li>
                                                 <a class="dropdown-item disabled" href="#" tabindex="-1" aria-disabled="true">
                                                     Отправить в канал
@@ -107,7 +134,8 @@
                         {
                             <td class="text-center">
                                 @{
-                                    learner.AssignmentResults.TryGetValue(assignment.Id, out var rate);
+                                    learner.AssignmentResults.TryGetValue(assignment.GroupAssignmentId, out var rate);
+                                    learner.VerifierRates.TryGetValue(assignment.GroupAssignmentId, out var verifierRate);
                                 }
                                 @if (rate.HasValue)
                                 {
@@ -125,6 +153,18 @@
                                         {
                                             <i class="bi bi-x-circle text-danger"></i>
                                         }
+                                    }
+                                }
+                                @if (verifierRate.HasValue)
+                                {
+                                    <br />
+                                    @if (verifierRate.Value == VerifierRate.Success)
+                                    {
+                                        <small class="text-success">✓</small>
+                                    }
+                                    else if (verifierRate.Value == VerifierRate.Failed)
+                                    {
+                                        <small class="text-danger">✗</small>
                                     }
                                 }
                             </td>
@@ -161,6 +201,39 @@
                     </div>
                 </div>
             </div>
+        }
+
+        foreach (var assignment in assignmentsList)
+        {
+            if (assignment.StartDate.HasValue)
+            {
+                var isExpired = assignment.EndDate.HasValue && assignment.EndDate.Value < DateTimeOffset.UtcNow;
+                if (!isExpired)
+                {
+                    <div class="modal fade" id="stopModal-@assignment.GroupAssignmentId" tabindex="-1">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title">Отмена задания</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body">
+                                    Вы уверены, что хотите отменить задание? Все результаты обучающихся будут сохранены, но новые подачи на проверку приниматься не будут.
+                                </div>
+                                <div class="modal-footer">
+                                    <form asp-controller="GroupAssignment" asp-action="Stop"
+                                          asp-route-groupId="@Model.GroupId"
+                                          asp-route-groupAssignmentId="@assignment.GroupAssignmentId"
+                                          method="post">
+                                        <button type="submit" class="btn btn-danger">Отменить</button>
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
         }
     }
 }

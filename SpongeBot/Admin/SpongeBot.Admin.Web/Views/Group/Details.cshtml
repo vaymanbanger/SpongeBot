@@ -64,7 +64,7 @@
                         Добавить задание
                     </a>
                 </li>
-                <li><a class="dropdown-item" href="#">Запустить задание</a></li>
+                <li><a class="dropdown-item" asp-controller="GroupAssignment" asp-action="Start" asp-route-groupId="@Model.Group.Id">Запустить задание</a></li>
             </ul>
         </div>
     </div>
