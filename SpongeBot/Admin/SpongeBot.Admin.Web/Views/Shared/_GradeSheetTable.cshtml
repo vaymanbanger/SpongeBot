@@ -126,9 +126,16 @@
                 {
                     <tr>
                         <td class="align-middle">
-                            <a asp-controller="Learner" asp-action="Performance" asp-route-groupId="@Model.GroupId" asp-route-learnerId="@learner.Id">
-                                @learner.LastName @learner.FirstName @learner.Patronymic
-                            </a>
+                            @if (Model.ShowEditControls)
+                            {
+                                <a asp-controller="Learner" asp-action="Performance" asp-route-groupId="@Model.GroupId" asp-route-learnerId="@learner.Id">
+                                    @learner.LastName @learner.FirstName @learner.Patronymic
+                                </a>
+                            }
+                            else
+                            {
+                                <text>@learner.LastName @learner.FirstName @learner.Patronymic</text>
+                            }
                         </td>
                         @foreach (var assignment in Model.Assignments)
                         {
@@ -155,9 +162,8 @@
                                         }
                                     }
                                 }
-                                @if (verifierRate.HasValue)
+                                else if (verifierRate.HasValue)
                                 {
-                                    <br />
                                     @if (verifierRate.Value == VerifierRate.Success)
                                     {
                                         <small class="text-success">✓</small>

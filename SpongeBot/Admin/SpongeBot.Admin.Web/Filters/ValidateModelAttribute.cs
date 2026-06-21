@@ -30,6 +30,12 @@ public class ValidateModelAttribute<TModel> : ActionFilterAttribute
     /// </summary>
     public override async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
     {
+        if (!context.ModelState.IsValid)
+        {
+            context.Result = CreateViewResult(FindViewModel(context), context.ModelState);
+            return;
+        }
+
         var mapper = context.HttpContext.RequestServices.GetRequiredService<IMapper>();
         var validateService = context.HttpContext.RequestServices
             .GetRequiredService<IValidateService>();
@@ -48,17 +54,31 @@ public class ValidateModelAttribute<TModel> : ActionFilterAttribute
         if (!validationResult.IsValid)
         {
             context.ModelState.AddServerErrors(validationResult.Errors);
-            context.Result = new ViewResult
-            {
-                ViewName = viewName,
-                ViewData = new ViewDataDictionary(new EmptyModelMetadataProvider(), context.ModelState)
-                {
-                    Model = viewModel
-                }
-            };
+            context.Result = CreateViewResult(viewModel, context.ModelState);
             return;
         }
 
         await next();
+    }
+
+    private static object? FindViewModel(ActionExecutingContext context)
+    {
+        return context.ActionArguments.Values
+            .FirstOrDefault(a => a is not null
+                && a is not CancellationToken
+                && a.GetType().IsClass
+                && a.GetType() != typeof(string));
+    }
+
+    private ViewResult CreateViewResult(object? model, ModelStateDictionary modelState)
+    {
+        return new ViewResult
+        {
+            ViewName = viewName,
+            ViewData = new ViewDataDictionary(new EmptyModelMetadataProvider(), modelState)
+            {
+                Model = model
+            }
+        };
     }
 }

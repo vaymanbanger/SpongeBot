@@ -140,7 +140,7 @@
                     });
                     toast.show();
                 }
-            } else if (!response.ok) {
+            } else {
                 const html = await response.text();
                 document.open();
                 document.write(html);
